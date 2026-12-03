@@ -92,9 +92,9 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/marukogatano_hhh.webp':''
+    'images/web/marukogatano_hh.webp':''
   },
-  gallery:['images/web/marukogatano_hhh.webp'],description:'わたしが最も好きなゲンゴロウです。体表は非常に美しいエメラルドグリーンに明るい黄色の縁取りで、ほかの大型ゲンゴロウとは一線を画すような鮮やかさがあります。クロゲンゴロウより大きく、コガタノゲンゴロウよりも小さいくらい。ヒルムシロが生育する比較的大きな池でみつかるイメージです。\n\n原記載地は大阪府箕面。しかし、今やその地はもぬけの殻。コガタノゲンゴロウに比べて翅が小さく、飛翔することも少ないため、限られた池で一生を過ごす傾向があります。環境が悪化しても、容易に別の水域へ逃げにくいという性質が、本種の減少に関係しているのかもしれません。'},
+  gallery:['images/web/marukogatano_hh.webp'],description:'わたしが最も好きなゲンゴロウです。体表は非常に美しいエメラルドグリーンに明るい黄色の縁取りで、ほかの大型ゲンゴロウとは一線を画すような鮮やかさがあります。クロゲンゴロウより大きく、コガタノゲンゴロウよりも小さいくらい。ヒルムシロが生育する比較的大きな池でみつかるイメージです。\n\n原記載地は大阪府箕面。しかし、今やその地はもぬけの殻。コガタノゲンゴロウに比べて翅が小さく、飛翔することも少ないため、限られた池で一生を過ごす傾向があります。環境が悪化しても、容易に別の水域へ逃げにくいという性質が、本種の減少に関係しているのかもしれません。'},
 {id:'kuro',
   name:'クロゲンゴロウ',
   bodyLength:'20-25 mm',
@@ -264,7 +264,7 @@ const SPECIES=[
   galleryTitles:{
     'images/web/usuiroshima_h1.webp':''
   },
-  gallery:['images/web/usuiroshima_h1.webp'],description:'名のとおり淡い褐色の体表に細かな模様が広がる南方系のゲンゴロウ。コガタノゲンゴロウと同じように年々、北上しているような気もします。\n\n2025年には東京都港区からも記録しました。（ニッチェ・ライフ第14号を貼る予定）'},
+  gallery:['images/web/usuiroshima_h1.webp'],description:'名のとおり淡い褐色の体表に細かな模様が広がる南方系のゲンゴロウ。\n\n主に平地の湿地や休耕田に生息します。陸上越冬で知られるシマゲンゴロウ属ですが、本種は珍しく水中で越冬します。\n\nかつては九州でも個体数が激減した種ですが、コガタノゲンゴロウと同様に2000年代以降は一転して増加傾向にあります。\n\n近年では神奈川県でも継続的に確認されるようになっており、分布域の北上や新たな生息地への定着が注目されます。\nまた、東京都では長らく千代田区（皇居）からの記録のみが知られていましたが、2025年には東京都港区から本種を記録しました。（ニッチェ・ライフ第14号）コガタノゲンゴロウのように、今後さらに分布を拡大していくのか気になりますね。'},
 {id:'monji',
   name:'オオイチモンジシマゲンゴロウ',
   bodyLength:'15-17 mm',
@@ -618,7 +618,23 @@ const SPECIES=[
     'images/web/nachisesuji_b.webp':''
   },
   gallery:['images/web/nachisesuji_h1.webp','images/web/nachisesuji_hb.webp','images/web/nachisesuji_b.webp'],
-  description:'ぬた場の周囲の湿っている程度の環境において、落ち葉をひっくり返したりするといます。\n\n興味深いのは水たまりの中より、周辺の湿った領域に個体数が極めて多いこと。数日後、同じ採集地を訪れたときには水たまりがなくなっていたのに関わらず、本種は飛散せず、湿った落ち葉や石の下に隠れていたこと。こんなことより、水中の期間より陸上で暮らしている期間の方が長いのでは？と感じています。\n\n個体数は多いですが、生息は局所的です。\n\nトップ写真は広島県で採集した個体です。'
+  description:'ぬた場の周囲の湿っている程度の環境において、落ち葉をひっくり返したりするといます。\n\n興味深いのは水たまりの中より、周辺の湿った領域に個体数が極めて多いこと。数日後、同じ採集地を訪れたときには水たまりがなくなっていたのに関わらず、本種は飛散せず、湿った落ち葉や石の下に隠れていたこと。こんなことより、水中の期間より陸上で暮らしている期間の方が長いのでは？と感じています。\n\n本種と形態的に非常によく似た近縁種に、ヒコサンセスジゲンゴロウがいます。両種の識別には上翅の第2・第3条溝の長さの違いが用いられてきましたが、中間的な形態を示す個体も報告されており、形態変異に連続性が存在する可能性が指摘されています。また、両種のホロタイプ（原記載の基準となった標本）を直接比較しても、独立した種として区別すべきかについて決着には至っていません。そのため、今後は分子系統解析などによる分類学的な検証が期待されています。\n\nトップ写真は広島県で採集した個体です。水場付近の湿った落ち葉の下で得られました。'
+},
+
+{
+  id:'hikosansesuji',
+  name:'ヒコサンセスジゲンゴロウ',
+  bodyLength:'5.0 mm',
+  habitat:'本州・九州',
+  redList:'-',
+  latin:'Copelatus takakurai',
+  genus:'セスジゲンゴロウ属',
+  image:'images/web/hikosansesuji.webp',
+  imageLocation:'熊本県',
+  imageDate:'',
+  galleryTitles:{},
+  gallery:[],
+  description:'本種と形態的に非常によく似た近縁種に、ナチセスジゲンゴロウがいます。両種の識別には上翅の第2・第3条溝の長さの違いが用いられてきましたが、中間的な形態を示す個体も報告されており、形態変異に連続性が存在する可能性が指摘されています。また、両種のホロタイプ（原記載の基準となった標本）を直接比較しても、独立した種として区別すべきかについて決着には至っていません。そのため、今後は分子系統解析などによる分類学的な検証が期待されています。\n\nトップ写真は熊本県で採集した個体です。草地の窪地に形成される広大な水域があり、訪問時にはすっかり干上がっていましたが、その露出した地表で得られました。'
 },
 
 {id:'atohoshihiratamame',
@@ -673,21 +689,37 @@ const SPECIES=[
     'images/web/sawadamame_h.webp':''
   },
   gallery:['images/web/sawadamame_h.webp'],description:'主に河川の上流に生息します。山地の清流、とりわけ源流に近いような環境です。なので流水性ゲンゴロウの中でも上流に偏った生息をする種として知られています。体表は刻点が多くあるので、ザラザラしているように見えます。'},
+{
+  id:'kuromame',
+  name:'クロマメゲンゴロウ',
+  bodyLength:'6.5-7.5 mm',
+  habitat:'北海道・本州・九州・トカラ',
+  redList:'-',
+  latin:'Platambus stygius',
+  genus:'モンキマメゲンゴロウ属',
+  image:'images/web/kuromame.webp',
+  imageLocation:'新潟県 佐渡市',
+  imageDate:'',
+  galleryTitles:{},
+  gallery:[],
+  description:'主に林道の染み出し水や落ち葉の溜まった浅い水たまりに生息します。ホソクロマメゲンゴロウとよく似ていますが、斑点の形が違ったり、本種は体に厚みがあるため一応見た目でも見分けられます。が、雄交尾器を確認するのが確実です。\n\nトップ写真は新潟県佐渡市で採集された個体です。（譲渡個体）'
+},
+
 {id:'hosokuromame',
   name:'ホソクロマメゲンゴロウ',
   bodyLength:'7.0-8.0 mm',
   habitat:'北海道・本州・四国・九州',
   redList:'-',
   latin:'Platambus optatus',genus:'モンキマメゲンゴロウ属',image:'images/web/hosokuromame.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'広島県',
+  imageDate:'2026/7/5',
   galleryTitles:{
     'images/web/hosokuromame_h.webp':'',
     'images/web/hosokuromame_hb.webp':'',
     'images/web/hosokuromame_k.webp':'',
     'images/web/hosokuromame_b.webp':''
   },
-  gallery:['images/web/hosokuromame_h.webp','images/web/hosokuromame_hb.webp','images/web/hosokuromame_k.webp','images/web/hosokuromame_b.webp'],description:'山間部の湿地や落ち葉の溜まった染み出し水などに生息するゲンゴロウです。体は細長く、比較的光沢があります。お尻の模様が三角形なのでクロマメゲンゴロウと区別できますが、やはり雄交尾器を確認するのが確実です。'},
+  gallery:['images/web/hosokuromame_h.webp','images/web/hosokuromame_hb.webp','images/web/hosokuromame_k.webp','images/web/hosokuromame_b.webp'],description:'主に林道の染み出し水や落ち葉の溜まった浅い水たまりに生息します。クロマメゲンゴロウとよく似ていますが、斑点の形が違ったり、本種は薄いため一応見た目でも見分けられます。が、雄交尾器を確認するのが確実です。\n\nトップ写真は広島県呉市で採集した個体です。林道の染み出し水が溜まった水域で得られました。'},
 
 {id:'mame',
   name:'マメゲンゴロウ',

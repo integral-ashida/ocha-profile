@@ -1,0 +1,32 @@
+/* 標本箱の上、紹介文の右下に版と日付をまとめる。 */
+body[data-section="db"] .catalog-intro .catalog-copy .release-note {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25em 1.25em;
+  max-width: none;
+  margin: .65rem 0 0;
+  color: #46584c;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.release-note span, .release-note a { white-space: nowrap; }
+.release-note a { color: inherit; padding-block: .35rem; text-decoration: underline; text-underline-offset: .24em; }
+#catalog-groups .species-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border-left: 1px solid var(--line);
+}
+#catalog-groups .species-card { min-width: 0; padding: clamp(5px,1vw,14px); border-left: 0; }
+#catalog-groups .species-card figure { margin-bottom: .55rem; }
+#catalog-groups .species-card h3 {
+  /* 旧版の長名自動縮小スクリプトより、読み取れる文字サイズを優先。 */
+  font-size: clamp(.875rem,1.25vw,1.05rem) !important;
+  white-space: normal !important;
+  line-height: 1.5; overflow-wrap: anywhere; text-wrap: balance;
+}
+#catalog-groups .species-card .latin { font-size: .8125rem; line-height: 1.35; overflow-wrap: anywhere; }
+@media (min-width: 44rem) { #catalog-groups .species-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (min-width: 62rem) { #catalog-groups .species-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+@media (max-width: 21rem) { #catalog-groups .species-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
