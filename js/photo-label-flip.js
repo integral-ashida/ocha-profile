@@ -54,7 +54,7 @@
   function formatRecord(place, date, language) {
     if (language === 'ja' && translateDate(date)) {
       const [year, month, day] = date.split(/[/-]/);
-      date = year + '/' + month.padStart(2, '0') + '/' + day.padStart(2, '0');
+      date = year + '/' + Number(month) + '/' + Number(day);
     }
     if (!place) return date;
     if (!date) return place;
