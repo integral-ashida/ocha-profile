@@ -1,36 +1,13 @@
-// ひみつの部屋の記事。新しい記事をこの配列に追加します。
-// published:true で表示、false で下書き。下書きも公開コードから読めるので秘密は書かないでください。
-// idは重複しない半角英数字・ハイフン。dateは YYYY-MM-DD。
-// blocksは {type:'p',text:'本文'} / {type:'h2',text:'小見出し'} /
-// {type:'image',src:'images/web/写真.webp',alt:'写真の説明',caption:'キャプション'}。
-// 本文に半角の ' を入れる場合は \' と書くか、日本語の「」を使ってください。
+// 表示順は上から順。4本目以降は末尾のひな形をコピーしてください。
 window.OCHA_JOURNAL = {
-  intro: 'MM',
   posts: [
-    {
-      id: 'about-this-room',
-      published: true,
-      date: '',
-      title: 'やっぱり冒険していたい',
-      category: 'エッセイ',
-      summary: '水槽から多様性を学ぶ',
-      blocks: [
-        { type: 'p', text: '日々のことや考えていることを書き留める場所です。' },
-        { type: 'p', text: '記事はこの部屋の一覧に追加していきます。気になるタイトルから、どうぞ。' }
-      ]
-    },
-    {
-      id: 'first-note',
-      published: false,
-      date: '',
-      title: 'ここに記事のタイトル',
-      category: '日記',
-      summary: '一覧に表示する短い紹介文。空欄でも大丈夫です。',
-      blocks: [
-        { type: 'p', text: 'ここに本文を書いてください。段落を増やすときは、この行をコピーします。' },
-        { type: 'h2', text: '小見出し（不要ならこの行を削除）' },
-        { type: 'p', text: '続きの文章。' }
-      ]
-    }
+    { id: 'about-this-room', published: true, title: 'やっぱり冒険していたい',
+      summary: '水槽から多様性を学ぶ', url: 'https://note.com/integral_ashida/n/n8511dc1558da' },
+    { id: 'nobility', published: true, title: '貴族と平民',
+      url: 'https://note.com/preview/n4e74dce9f5c0?prev_access_key=130af84a462a003c0f1ea12a1f6724b9' },
+    { id: 'advice', published: true, title: '曖昧なアドバイス',
+      url: 'https://note.com/preview/n70260ad7cb12?prev_access_key=6736a78f06a36d27e1d55fb6cccb48f1' },
+    // タイトルとURLを入力し、published を true にすると一覧に出ます。
+    { id: 'note-4', published: false, title: '', url: '' },
   ]
 };

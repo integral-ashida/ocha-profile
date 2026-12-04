@@ -3,42 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>改定履歴｜日本の主なゲンゴロウ</title>
-  <meta name="description" content="日本の主なゲンゴロウの改定履歴。追加した種と、標本・採集記録の更新を新しい順に掲載しています。">
+  <title>更新履歴｜日本の主なゲンゴロウ</title>
+  <meta name="description" content="日本の主なゲンゴロウの更新履歴。追加した種と、標本・採集記録の更新を新しい順に掲載しています。">
   <style>
-    :root { color-scheme: light; color: #24372e; background: #fafbf8; font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
-    a:hover { color: #772d45; }
-    a:focus-visible { outline: 2px solid #772d45; outline-offset: 4px; }
-    .shell { width: min(60rem, 100% - 2.5rem); margin: auto; }
-    nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 4rem; }
-    nav a:first-child { font-weight: 750; text-decoration: none; font-size: 1.18rem; }
-    nav a:last-child, footer { font-size: .875rem; }
-    .cover { background: #e4eee4; }
-    .cover .shell { display: grid; grid-template-columns: 1fr minmax(9rem, 25%); align-items: center; gap: 1rem; padding-block: clamp(1.5rem,3.6vw,3rem); }
-    .cover p { margin: 0 0 .55rem; font-size: .875rem; letter-spacing: .08em; }
-    h1 { margin: 0; font: 600 clamp(2.35rem,6vw,4.4rem)/1.2 'Hiragino Mincho ProN','Yu Mincho',serif; letter-spacing: .04em; }
-    .cover img { width: 100%; height: auto; display: block; }
-    article { display: grid; grid-template-columns: minmax(8rem,23%) 1fr; gap: 2rem; padding-block: clamp(1.75rem,5vw,3.5rem); border-bottom: 1px solid #ccd7cc; }
-    article header { color: #3f5148; }
-    article header span { display: block; font-family: Georgia,serif; font-style: italic; }
-    article header b { font-size: clamp(2.1rem,5vw,3.7rem); font-weight: 400; line-height: 1; letter-spacing: -.055em; }
-    article:first-of-type header span { color: #713549; }
-    article time { display: block; margin-top: .55rem; font-size: .8125rem; font-variant-numeric: tabular-nums; }
-    h2 { margin: .05rem 0 0; font-size: clamp(1.15rem,2.5vw,1.55rem); line-height: 1.65; }
-    ul { margin: .85rem 0 0; padding: 0; list-style: none; }
-    li { padding: .35rem 0; font-size: 1rem; line-height: 1.75; }
-    li a { text-decoration-color: #8d9e91; }
-    footer { padding-block: 2rem 4rem; }
-    @media (max-width: 38rem) {
-      .cover .shell { grid-template-columns: 1fr 29%; }
-      article { grid-template-columns: 1fr; gap: .95rem; }
-      article header { display: flex; align-items: baseline; justify-content: space-between; }
-    }
+    :root { color: #26332c; background: white; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
+    body { max-width: 40rem; margin: auto; padding: 2rem clamp(1.25rem, 5vw, 3rem) 4rem; }
+    a { color: #304f42; text-underline-offset: .22em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    nav { font-size: .875rem; }
+    h1 { margin: 2.75rem 0 2rem; font-size: 1.75rem; }
+    article { margin: 0 0 1.75rem; }
+    h2 { margin: 0 0 .35rem; color: #546259; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    p { margin: 0; line-height: 1.8; }
   </style>
-  <script defer src="js/catalog-releases.js"></script>
+  <script defer src="js/catalog-releases.js?v=20261204"></script>
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3XXVHW8Y2G"></script>
 <script>
@@ -49,11 +27,13 @@
 </script>
 </head>
 <body>
-  <nav class="shell" aria-label="サイト内"><a href="index.html">お茶。</a><a href="db.html">図鑑の一覧へ</a></nav>
+  <nav><a href="db.html">日本の主なゲンゴロウへ戻る</a></nav>
   <main>
-    <header class="cover"><div class="shell"><div><p>日本の主なゲンゴロウ</p><h1>改定履歴</h1></div><img src="images/web/NOG.webp" alt="ゲンゴロウの標本箱"></div></header>
-    <div class="shell" id="releases"><noscript>ver 1.1　ヒコサンセスジゲンゴロウとクロマメゲンゴロウを追加しました。ひらがな検索に対応し、一覧と3種の解説を更新しました。<br>ver 1.0　『日本の主なゲンゴロウ』を公開しました。</noscript></div>
+    <h1>更新履歴</h1>
+    <div id="releases"></div>
+    <noscript>2026/12/4　一覧の配置と希少種のしおりを見直しました。<br>
+    2026/12/3　ヒコサンセスジゲンゴロウとクロマメゲンゴロウを追加しました。<br>
+    2026/10/31　『日本の主なゲンゴロウ』を公開しました。</noscript>
   </main>
-  <footer class="shell"><a href="db.html">日本の主なゲンゴロウに戻る</a></footer>
 </body>
 </html>

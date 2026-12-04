@@ -25,7 +25,7 @@ const PASSWORD = '0607';
     const list=document.querySelector('#journal-list'); list.replaceChildren();
     document.querySelector('#journal-empty').hidden=posts.length>0;
     for(const post of posts) {
-      const li=document.createElement('li'); const a=document.createElement('a'); a.href=`secret.html?post=${encodeURIComponent(post.id)}`;
+      const li=document.createElement('li'); const a=document.createElement('a'); a.href=post.url || `secret.html?post=${encodeURIComponent(post.id)}`;
       const h=document.createElement('h2'); h.textContent=post.title; a.append(meta(post),h);
       if(post.summary) { const p=document.createElement('p');p.textContent=post.summary;a.append(p); }
       li.append(a);list.append(li);
@@ -35,6 +35,7 @@ const PASSWORD = '0607';
     if(!id) { document.title='ひみつの部屋｜お茶。';return; }
     const post=posts.find(p=>p.id===id); postView.append(returnLink());
     if(!post) {const h=document.createElement('h2');h.textContent='この記事はまだ開けません。';postView.append(h);return;}
+    if (post.url) { location.replace(post.url); return; }
     document.title=`${post.title}｜ひみつの部屋`;
     const head=document.createElement('header');head.className='post-head'; const h=document.createElement('h2');h.textContent=post.title;head.append(meta(post),h);postView.append(head);
     const body=document.createElement('div');body.className='post-body';

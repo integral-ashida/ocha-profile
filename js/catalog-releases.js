@@ -1,64 +1,38 @@
-// 新版は先頭に追加します。先頭の版・日付は一覧にも表示されます。
+// 新しい更新を先頭に追加。リンクは { id, name } として文中に置けます。
 const catalogReleases = [
-  {
-    version: '1.1', date: '2026-12-03',
-    title: '2種を追加しました。',
-    changes: [
-      { text: 'ヒコサンセスジゲンゴロウ', species: 'hikosansesuji' },
-      { text: 'クロマメゲンゴロウ', species: 'kuromame' },
-      { text: 'ウスイロシマ、ナチセスジ、ホソクロマメの解説を更新しました。' },
-      { text: '一覧の写真を小さくし、ひらがなでも種を探せるようにしました。' }
-    ]
-  },
-  { version: '1.0', title: '『日本の主なゲンゴロウ』を公開しました。', changes: [] }
+  { date: '2026-12-04', text: ['一覧の配置と希少種のしおりを見直しました。'] },
+  { date: '2026-12-03', text: [
+    { id: 'hikosansesuji', name: 'ヒコサンセスジゲンゴロウ' }, 'と',
+    { id: 'kuromame', name: 'クロマメゲンゴロウ' }, 'を追加しました。ひらがな検索に対応し、3種の解説を更新しました。'
+  ] },
+  { date: '2026-10-31', text: ['『日本の主なゲンゴロウ』を公開しました。'] }
 ];
 (() => {
-  const latest = catalogReleases[0];
-  const dateLabel = iso => iso.split('-').map(Number).join('/');
-  const note = document.querySelector('.release-note');
-  if (note) {
-    const date = note.querySelector('time');
-    date.dateTime = latest.date;
-    date.textContent = dateLabel(latest.date);
-    note.querySelector('a').textContent = 'ver ' + latest.version;
+  function setDate(time, date) {
+    time.dateTime = date;
+    time.textContent = date.split('-').map(Number).join('/');
   }
-  const entries = document.querySelector('#releases');
-  if (!entries) return;
-  const element = (tag, text) => {
-    const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    return node;
-  };
-  const speciesLink = (id, text) => {
-    const link = element('a', text);
-    link.href = 'species-' + id + '.html';
-    return link;
-  };
-  for (const release of catalogReleases) {
-    const article = element('article');
-    const edition = element('header');
-    const version = element('span', 'ver ');
-    version.append(element('b', release.version));
-    edition.append(version);
-    if (release.date) {
-      const date = element('time', dateLabel(release.date));
-      date.dateTime = release.date;
-      edition.append(date);
-    }
-    const content = element('div');
-    const heading = element('h2');
-    heading.append(release.species ? speciesLink(release.species, release.title) : release.title);
-    content.append(heading);
-    if (release.changes.length) {
-      const list = element('ul');
-      for (const item of release.changes) {
-        const li = element('li');
-        li.append(item.species ? speciesLink(item.species, item.text) : item.text);
-        list.append(li);
+  const latest = document.querySelector('.release-note time');
+  if (latest) setDate(latest, catalogReleases[0].date);
+  const list = document.querySelector('#releases');
+  if (!list) return;
+  for (const entry of catalogReleases) {
+    const row = document.createElement('article');
+    const heading = document.createElement('h2');
+    const time = document.createElement('time');
+    setDate(time, entry.date);
+    heading.append(time);
+    const detail = document.createElement('p');
+    for (const part of entry.text) {
+      if (typeof part === 'string') detail.append(part);
+      else {
+        const link = document.createElement('a');
+        link.href = 'species-' + part.id + '.html';
+        link.textContent = part.name;
+        detail.append(link);
       }
-      content.append(list);
     }
-    article.append(edition, content);
-    entries.append(article);
+    row.append(heading, detail);
+    list.append(row);
   }
 })();
