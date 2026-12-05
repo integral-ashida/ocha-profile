@@ -138,9 +138,9 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/genmo_h1.webp':'',
-    'images/web/genmo_h2.webp':'',
-    'images/web/genmo_k.webp':''
+    'images/web/genmo_h1.webp':'背側',
+    'images/web/genmo_h2.webp':'腹側',
+    'images/web/genmo_k.webp':'雄交尾器'
   },
   gallery:['images/web/genmo_h1.webp','images/web/genmo_h2.webp','images/web/genmo_k.webp'],description:'モドキと言いますが、歴としたゲンゴロウの仲間です。メスは背中に10条の溝を持つのがモドキの特徴です。しかし、しばしば溝を持たないメスもいます。\n\n腹側に黒色の縞模様が目立つことから、近縁種のエゾゲンゴロウモドキとの区別が容易です。\n\nトップ写真は東北で採集した個体です。'},
 {id:'ezogenmo',
@@ -153,9 +153,9 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/ezogenmo_s1.webp':'',
-    'images/web/ezogenmo_s2.webp':'',
-    'images/web/ezogenmo_b.webp':''
+    'images/web/ezogenmo_s1.webp':'腹側',
+    'images/web/ezogenmo_s2.webp':'山形県（2025/6/14）',
+    'images/web/ezogenmo_b.webp':'生息環境'
   },
   gallery:['images/web/ezogenmo_s1.webp','images/web/ezogenmo_s2.webp','images/web/ezogenmo_b.webp'],description:'ゲンゴロウモドキによく似ていますが、腹側に黒色の縞模様が目立たないことから区別が容易です。さらに、ゲンゴロウモドキよりも横幅が広く、胸部下側の黄色の縁取りが太いイメージです。ゲンゴロウモドキと同様に、溝を持たないメスも存在しますが、かなり局所的で稀なように思います。以上、ゲンゴロウモドキと比べてばかりの説明でした。\n\nトップ写真は長野県で観察した個体です。'},
 {id:'shapu',
