@@ -1,8 +1,7 @@
 const catalogReleases = [
   { date: '2026-12-03', text: [
     { id: 'usuiroshima', name: 'ウスイロシマゲンゴロウ' }, 'と',
-    { id: 'hikosansesuji', name: 'ヒコサンセスジゲンゴロウ' }, 'と',
-    { id: 'kuromame', name: 'クロマメゲンゴロウ' }, 'を追加しました。ひらがな検索に対応し、3種の解説を更新しました。'
+    { id: 'kuromame', name: 'クロマメゲンゴロウ' }, 'の説明文を更新しました。'
   ] },
   { date: '2026-11-21', text: ['『日本の主なゲンゴロウ』を公開しました。'] }
 ];
