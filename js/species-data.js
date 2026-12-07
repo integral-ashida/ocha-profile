@@ -689,7 +689,7 @@ const SPECIES=[
     'images/web/kuromame_hb.webp':'腹側',
     'images/web/kuromame_k.webp':'雄交尾器'
   },
-  gallery:[],
+  gallery:['images/web/kuromame_hb.webp','images/web/kuromame_k.webp'],
   description:'主に林道の染み出し水や落ち葉の溜まった浅い水たまりに生息します。ホソクロマメゲンゴロウとよく似ていますが、斑点の形が違ったり、本種は体に厚みがあるため一応見た目でも見分けられます。が、雄交尾器を確認するのが確実です。\n\nトップ写真は新潟県佐渡市で採集された個体です。（譲渡個体）'
 },
 
