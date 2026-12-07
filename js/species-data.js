@@ -685,7 +685,7 @@ const SPECIES=[
   image:'images/web/kuromame.webp',
   imageLocation:'新潟県佐渡市',
   imageDate:'2026/5/16',
-  galleryTitles::{
+  galleryTitles:{
     'images/web/kuromame_hb.webp':'腹側',
     'images/web/kuromame_k.webp':'雄交尾器'
   },
