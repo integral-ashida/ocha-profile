@@ -170,9 +170,11 @@ const SPECIES=[
   imageDate:'',
   galleryTitles:{
     'images/web/shapugenmo_s1.webp':'',
-    'images/web/shapugenmo_h1.webp':''
+    'images/web/shapugenmo_h1.webp':'',
+    'images/web/shapugenmo_k1.webp':'雄交尾器',
+    'images/web/shapugenmo_k2.webp':'雄交尾器'
   },
-  gallery:['images/web/shapugenmo_s1.webp','images/web/shapugenmo_h1.webp'],description:'ほかのゲンゴロウモドキと比べてやや小型ですが異様な存在感があります。モドキの特徴である頭部の^マークは控えめです。腹側は黒色。脚は非常に長く、水中で静止するときは後脚を胸のあたりまで前に大きく引き寄せる独特な姿勢をとります。\n\n学術的には二亜種にわけることができ、関東に生息するアズマゲンゴロウモドキ（Dytiscus sharpi sharpi）と日本海側に生息するコゲンゴロウモドキ（Dytiscus sharpi validus）があります。アズマのメスには溝がない個体が散見されます。\n\n国内希少野生動植物種に指定されている大変珍しい種です。小学生のとき、ひと掬いで毎度5-6匹ほどタモ網に入る沼地をみつけたときには大興奮しました。'},
+  gallery:['images/web/shapugenmo_s1.webp','images/web/shapugenmo_h1.webp','images/web/shapugenmo_k1.webp','images/web/shapugenmo_k2.webp'],description:'ほかのゲンゴロウモドキと比べてやや小型ですが異様な存在感があります。モドキの特徴である頭部の^マークは控えめです。腹側は黒色。脚は非常に長く、水中で静止するときは後脚を胸のあたりまで前に大きく引き寄せる独特な姿勢をとります。\n\n学術的には二亜種にわけることができ、関東に生息するアズマゲンゴロウモドキ（Dytiscus sharpi sharpi）と日本海側に生息するコゲンゴロウモドキ（Dytiscus sharpi validus）があります。アズマのメスには溝がない個体が散見されます。\n\n国内希少野生動植物種に指定されている大変珍しい種です。小学生のとき、ひと掬いで毎度5-6匹ほどタモ網に入る沼地をみつけたときには大興奮しました。'},
 
 {id:'shima',
   name:'シマゲンゴロウ',
@@ -363,10 +365,9 @@ const SPECIES=[
   imageLocation:'三重県',
   imageDate:'2026/7/18',
   galleryTitles:{
-    'images/web/mumonchibikotsubu.webp':'',
-    'images/web/mumonchibikotsubu_b.webp':''
+    'images/web/mumonchibikotsubu_b.webp':'生息環境'
   },
-  gallery:['images/web/mumonchibikotsubu.webp','images/web/mumonchibikotsubu_b.webp'],description:'水生植物の豊かな浅い湿地に生息して、ガマやマコモの根際などに潜り込んでいるらしいです。マルケシゲンゴロウの仲間と一緒に得られることが多いです。\n\n1990年代から存在が知られているにも関わらず、現在も正式な学名が決まっていません。\n\nトップ写真は三重県で採集した個体です。'},
+  gallery:['images/web/mumonchibikotsubu_b.webp'],description:'水生植物の豊かな浅い湿地に生息して、ガマやマコモの根際などに潜り込んでいるらしいです。マルケシゲンゴロウの仲間と一緒に得られることが多いです。\n\n1990年代から存在が知られているにも関わらず、現在も正式な学名が決まっていません。\n\nトップ写真は三重県で採集した個体です。'},
 
 {id:'kotsubu',
   name:'コツブゲンゴロウ',
@@ -377,9 +378,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/kotsubu.webp':''
   },
-  gallery:['images/web/kotsubu.webp'],description:'全身が褐色で丸くなめらかです。ため池や水田の植物の根際などに生息します。幼虫は泥の中に生息しており、泥ごと掬うと発見できます。'},
+  gallery:[''],description:'全身が褐色で丸くなめらかです。ため池や水田の植物の根際などに生息します。幼虫は泥の中に生息しており、泥ごと掬うと発見できます。'},
 {id:'tuyakotsubu',
   name:'ツヤコツブゲンゴロウ',
   bodyLength:'3.2-3.5 mm',
@@ -389,22 +389,20 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/tsuyakotsubu.webp':''
   },
-  gallery:['images/web/tsuyakotsubu.webp'],description:'同属のムツボシツヤコツブゲンゴロウより大きいですが、斑点は小さいです。'},
+  gallery:[''],description:'同属のムツボシツヤコツブゲンゴロウより大きいですが、斑点は小さいです。'},
 
 {id:'kiboshikeshi',
   name:'キボシケシゲンゴロウ',
   bodyLength:'2.5 mm',
   habitat:'北海道・本州・四国・九州',
   redList:'-',
-  latin:'Allopachria flavomaculata',genus:'キボシケシゲンゴロウ属',image:'images/web/kiboshikeshi_h.webp',
+  latin:'Allopachria flavomaculata',genus:'キボシケシゲンゴロウ属',image:'images/web/kiboshikeshi.webp',
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/kiboshikeshi_h.webp':''
   },
-  gallery:['images/web/kiboshikeshi_h.webp'],description:'華やかな黄色い斑点をもつ、丸く厚みのあるゲンゴロウです。渓流の岩陰や根際など流れが緩やかな場所に生息します。東北で採集したときはキボシツブゲンゴロウと同じ場所に生息しており、個体数はキボシツブに比べてかなり少なかった記憶があります。'},
+  gallery:[''],description:'華やかな黄色い斑点をもつ、丸く厚みのあるゲンゴロウです。渓流の岩陰や根際など流れが緩やかな場所に生息します。東北で採集したときはキボシツブゲンゴロウと同じ場所に生息しており、個体数はキボシツブに比べてかなり少なかった記憶があります。'},
 
 {id:'komarukeshi',
   name:'コマルケシゲンゴロウ',
@@ -415,10 +413,9 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/komarukeshi.webp':'',
-    'images/web/komarukeshi_b.webp':''
+    'images/web/komarukeshi_b.webp':'生息環境'
   },
-  gallery:['images/web/komarukeshi.webp','images/web/komarukeshi_b.webp'],description:'オニギリマルケシゲンゴロウよりやや細いです。浅い湿地に生息し、オニギリマルケシゲンゴロウやムモンチビコツブゲンゴロウなどと一緒に得られるイメージです。'},
+  gallery:['images/web/komarukeshi_b.webp'],description:'オニギリマルケシゲンゴロウよりやや細いです。浅い湿地に生息し、オニギリマルケシゲンゴロウやムモンチビコツブゲンゴロウなどと一緒に得られるイメージです。'},
 {id:'onigirimarukeshi',
   name:'オニギリマルケシゲンゴロウ',
   bodyLength:'2.6 mm',
@@ -428,9 +425,9 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/onigirimarukeshi_s1.webp':''
+    'images/web/onigirimarukeshi_hb.webp':'腹側'
   },
-  gallery:['images/web/onigirimarukeshi_s1.webp'],description:'可愛らしい名のゲンゴロウです。しかし、決して全身がおにぎりの形に似ているから名付けられたのではありません。名の由来は腹側にある「前胸腹板突起」という構造がおにぎりのような形をしていることからです。\n\n以前はマルケシゲンゴロウという和名で扱われていましたが、分類学的な研究によって日本国内の個体群が新種として記載されました。\n\n浅い湿地に生息し、コマルケシゲンゴロウやムモンチビコツブゲンゴロウなどと一緒に得られるイメージです。'},
+  gallery:['images/web/onigirimarukeshi_hb.webp'],description:'可愛らしい名のゲンゴロウです。しかし、決して全身がおにぎりの形に似ているから名付けられたのではありません。名の由来は腹側にある「前胸腹板突起」という構造がおにぎりのような形をしていることからです。\n\n以前はマルケシゲンゴロウという和名で扱われていましたが、分類学的な研究によって日本国内の個体群が新種として記載されました。\n\n浅い湿地に生息し、コマルケシゲンゴロウやムモンチビコツブゲンゴロウなどと一緒に得られるイメージです。'},
 
 {id:'chibi',
   name:'チビゲンゴロウ',
@@ -454,7 +451,7 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/maruchibi_b.webp':''
+    'images/web/maruchibi_b.webp':'生息環境'
   },
   gallery:['images/web/maruchibi_b.webp'],description:'名のとおり丸くて小さいゲンゴロウです。深く広いため池にも生息しますが、どちらかといえば水生植物の豊かな浅い湿地を好むイメージです。冬でも採集できますが、個体数がかなり少ないように思えます。\n\n大きさは1.5-2.0mmでかなり小さい部類です。このような微小種は若いうちに楽しんでおきたいものです。'},
 
@@ -467,9 +464,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/tohokunagakeshi.webp':''
   },
-  gallery:['images/web/tohokunagakeshi.webp'],description:'細長い種が多いナガケシゲンゴロウ属のなかでもこの種は逆卵型で非常に特徴的です。黄褐色の斑点があります。\n\nトップ写真は山形県で採集した個体で、オオイチモンジシマゲンゴロウやクロズマメゲンゴロウと一緒に生息していました。'},
+  gallery:[''],description:'細長い種が多いナガケシゲンゴロウ属のなかでもこの種は逆卵型で非常に特徴的です。黄褐色の斑点があります。\n\nトップ写真は山形県で採集した個体で、オオイチモンジシマゲンゴロウやクロズマメゲンゴロウと一緒に生息していました。'},
 {id:'usuironagakeshi',
   name:'ウスイロナガケシゲンゴロウ',
   bodyLength:'3.4-3.8 mm',
@@ -479,9 +475,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/usuironagakeshi.webp':''
   },
-  gallery:['images/web/usuironagakeshi.webp'],description:'長野県を原産地としたナガケシゲンゴロウに対して、北海道から記載された前胸背側縁の丸みが強いものをウスイロナガケシゲンゴロウと区別しているらしいです。ただし、この２種は変異が大きく外見からのみでは明確に区別することはできません。そこで、大まかに生息域から判断して本州産=ナガケシ｜北海道産=ウスイロナガケシとされることが多いです。'},
+  gallery:[''],description:'長野県を原産地としたナガケシゲンゴロウに対して、北海道から記載された前胸背側縁の丸みが強いものをウスイロナガケシゲンゴロウと区別しているらしいです。ただし、この２種は変異が大きく外見からのみでは明確に区別することはできません。そこで、大まかに生息域から判断して本州産=ナガケシ｜北海道産=ウスイロナガケシとされることが多いです。'},
 {id:'watanabenagakeshi',
   name:'ワタナベナガケシゲンゴロウ',
   rare: true,
@@ -492,8 +487,8 @@ const SPECIES=[
   imageLocation:'北海道',
   imageDate:'1992/8/4',
   galleryTitles:{
-    'images/web/watanabenagakeshi_h1.webp':'',
-    'images/web/watanabenagakeshi_hb.webp':''
+    'images/web/watanabenagakeshi_h1.webp':'背側',
+    'images/web/watanabenagakeshi_hb.webp':'腹側'
   },
   gallery:['images/web/watanabenagakeshi_h1.webp','images/web/watanabenagakeshi_hb.webp'],description:'日本国内では北海道の大雪山のみに生息します。背側は光沢のない黒褐色で、点刻が密に分布し、灰白色の微細な毛が密生します。水生植物のないような岩場水域で暮らしているため、長い脚や鉤爪など特異性のある構造が目立ちます。1992年に北海道の大雪山で採集された１個体のみを所持しています。（譲渡個体）'},
 
@@ -503,12 +498,11 @@ const SPECIES=[
   habitat:'北海道・本州・四国',
   redList:'-',
   latin:'Neonectes natrix',genus:'ゴマダラチビゲンゴロウ属',image:'images/web/gomadarachibi.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'岐阜県',
+  imageDate:'2026/1/3',
   galleryTitles:{
-    'images/web/gomadarachibi.webp':''
   },
-  gallery:['images/web/gomadarachibi.webp'],description:'河川の中流域などの清流に生息し、砂や小石が溜まった浅瀬で見られます。モンキマメゲンゴロウやキベリマメゲンゴロウなどが一緒に得られることが多いです。また、福井県の夜叉ヶ池では、止水にも関わらず本種が多産しているらしいです。'},
+  gallery:[''],description:'河川の中流域などの清流に生息し、砂や小石が溜まった浅瀬で見られます。モンキマメゲンゴロウやキベリマメゲンゴロウなどが一緒に得られることが多いです。また、福井県の夜叉ヶ池では、止水にも関わらず本種が多産しているらしいです。'},
 
 {id:'tsubu',
   name:'ツブゲンゴロウ',
@@ -519,9 +513,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/tsubu.webp':''
   },
-  gallery:['images/web/tsubu.webp'],description:'微小種の代表とも言えるゲンゴロウです。逆卵型で綺麗な模様をしています。'},
+  gallery:[''],description:'微小種の代表とも言えるゲンゴロウです。逆卵型で綺麗な模様をしています。'},
 {id:'sharptsubu',
   name:'シャープツブゲンゴロウ',
   bodyLength:'3.5-4.2 mm',
@@ -531,9 +524,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/shaputsubu.webp':''
   },
-  gallery:['images/web/shaputsubu.webp'],description:'かつては、アヤナミツブゲンゴロウとも呼ばれていました。沖縄では普通種ですが、本州ではかなり珍しいイメージです。模様は個体変異が大きく、時折サザナミツブゲンゴロウと間違えそうになるような個体もいます。'},
+  gallery:[''],description:'かつては、アヤナミツブゲンゴロウとも呼ばれていました。沖縄では普通種ですが、本州ではかなり珍しいイメージです。模様は個体変異が大きく、時折サザナミツブゲンゴロウと間違えそうになるような個体もいます。'},
 
 {id:'kiboshitsubu',
   name:'キボシツブゲンゴロウ',
@@ -544,9 +536,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/kiboshitsubu.webp':''
   },
-  gallery:['images/web/kiboshitsubu.webp'],description:'渓流の岩陰や根際など流れが緩やかな場所に生息します。東北で採集したときはキボシケシゲンゴロウと一緒に生息していました。'},
+  gallery:[''],description:'渓流の岩陰や根際など流れが緩やかな場所に生息します。東北で採集したときはキボシケシゲンゴロウと一緒に生息していました。'},
 
 {id:'kosesuji',
   name:'コセスジゲンゴロウ',
@@ -559,9 +550,8 @@ const SPECIES=[
   imageLocation:'京都府',
   imageDate:'2024/9/8',
   galleryTitles:{
-    'images/web/kosesuji.webp':''
   },
-  gallery:['images/web/kosesuji.webp'],
+  gallery:[''],
   description:'近畿地方のごく限られた地域に分布します。1920年に大阪府摂津市のオス１匹をもとに記載されましたが、その後は1944年に同じく大阪府の淀川でメス１匹の採集記録しかありませんでした。長らく確認されておりませんでしたが、2000年と2004年に滋賀県の安曇川で発見、2012年には京都府の宇治川でも発見されました。\n\n昔は情報も少なく、かなり希少な種として知られていましたが、今では発見難易度も下がってきたように思えます。\n\n河川の増水によって出現する一時的な水域に生息します。羽化後は地中の蛹室に留まり、次の降雨や増水のタイミングを見計らって活動を開始するらしいです。飼育下では羽化後68日間も蛹室内に留まった記録があり、不安定な水域に適応した生態をもちます。\n\nトップ写真は京都府で採集した個体です。京都を訪れたとき、鴨川を散歩していたら偶然２個体得られました。'
 },
 
@@ -574,21 +564,19 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/hososesuji_h.webp':''
   },
-  gallery:['images/web/hososesuji_h.webp'],description:'国内のセスジゲンゴロウ属では最も広く見られる種で、北海道から九州まで分布します。南方系の種が多い本属において、北海道にまで分布を広げているのは本種だけであり、寒冷な環境にも適応していることがわかります。\n\n湿地や休耕田のほか、降雨によって一時的に生じた水たまりなどにも生息します。背中には６対の溝が刻まれています。\n\nトップ写真は東京都品川区で採集した個体です。'},
+  gallery:[''],description:'国内のセスジゲンゴロウ属では最も広く見られる種で、北海道から九州まで分布します。南方系の種が多い本属において、北海道にまで分布を広げているのは本種だけであり、寒冷な環境にも適応していることがわかります。\n\n湿地や休耕田のほか、降雨によって一時的に生じた水たまりなどにも生息します。背中には６対の溝が刻まれています。\n\nトップ写真は東京都品川区で採集した個体です。'},
 {id:'todasesuji',
   name:'トダセスジゲンゴロウ',
   bodyLength:'3.9-4.6 mm',
   habitat:'本州・四国',
   redList:'絶滅危惧II類（VU）',
   latin:'Copelatus nakamurai',genus:'セスジゲンゴロウ属',image:'images/web/todasesuji_h.webp',
-  imageLocation:'',
+  imageLocation:'東京都板橋区',
   imageDate:'',
   galleryTitles:{
-    'images/web/todasesuji_h.webp':'かつては、タテオビセスジゲンゴロウとも呼ばれていました。和名の「トダ」は埼玉県 戸田市に由来します。本種は1988年にCopelatus hasegawaiとして記載された際にこの和名が付けられましたが、のちに東京都を模式産地として1970年に記載されていたCopelatus nakamuraiと同種であることが判明しました。そのため、現在ではCopelatus nakamuraiが有効な学名として用いられています。が、和名にはトダを採用しているということです。'
   },
-  gallery:['images/web/todasesuji_h.webp'],description:'河川敷の木々に囲まれた薄暗い湿地に生息しているそうです。\n\nトップ写真は東京都板橋区で採集した個体です。'},
+  gallery:['images/web/todasesuji_h.webp'],description:'かつては、タテオビセスジゲンゴロウとも呼ばれていました。和名の「トダ」は埼玉県 戸田市に由来します。本種は1988年にCopelatus hasegawaiとして記載された際にこの和名が付けられましたが、のちに東京都を模式産地として1970年に記載されていたCopelatus nakamuraiと同種であることが判明しました。そのため、現在ではCopelatus nakamuraiが有効な学名として用いられています。が、和名にはトダを採用しているということです。\n\n河川敷の木々に囲まれた薄暗い湿地に生息しているそうです。\n\nトップ写真は東京都板橋区で採集した個体です。'},
 {id:'yaeyamasesuji',
   name:'ヤエヤマセスジゲンゴロウ',
   bodyLength:'4.8-5.8 mm',
@@ -598,9 +586,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/yaeyamasesuji.webp':''
   },
-  gallery:['images/web/yaeyamasesuji.webp'],description:'幼虫が陸上の湿った土の中で56日間生息したという研究報告があります。一時的に水がなくなるような環境に適応した結果なのかもしれません。'},
+  gallery:[''],description:'幼虫が陸上の湿った土の中で56日間生息したという研究報告があります。一時的に水がなくなるような環境に適応した結果なのかもしれません。'},
 
 {id:'nachisesuji',
   name:'ナチセスジゲンゴロウ',
@@ -646,9 +633,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/atohoshihiratamame.webp':''
   },
-  gallery:['images/web/atohoshihiratamame.webp'],description:'八重山の流水域に生息するゲンゴロウです。鮮やかな模様をもっているため比較的簡単に目に入ります。岩の下に隠れていることが多いです。'},
+  gallery:[''],description:'八重山の流水域に生息するゲンゴロウです。鮮やかな模様をもっているため比較的簡単に目に入ります。岩の下に隠れていることが多いです。'},
 
 {id:'monkimame',
   name:'モンキマメゲンゴロウ',
@@ -686,9 +672,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/sawadamame_h.webp':''
   },
-  gallery:['images/web/sawadamame_h.webp'],description:'主に河川の上流に生息します。山地の清流、とりわけ源流に近いような環境です。なので流水性ゲンゴロウの中でも上流に偏った生息をする種として知られています。体表は刻点が多くあるので、ザラザラしているように見えます。'},
+  gallery:[''],description:'主に河川の上流に生息します。山地の清流、とりわけ源流に近いような環境です。なので流水性ゲンゴロウの中でも上流に偏った生息をする種として知られています。体表は刻点が多くあるので、ザラザラしているように見えます。'},
 {
   id:'kuromame',
   name:'クロマメゲンゴロウ',
@@ -698,9 +683,12 @@ const SPECIES=[
   latin:'Platambus stygius',
   genus:'モンキマメゲンゴロウ属',
   image:'images/web/kuromame.webp',
-  imageLocation:'新潟県 佐渡市',
-  imageDate:'',
-  galleryTitles:{},
+  imageLocation:'新潟県佐渡市',
+  imageDate:'2026/5/16',
+  galleryTitles::{
+    'images/web/kuromame_hb.webp':'腹側',
+    'images/web/kuromame_k.webp':'雄交尾器'
+  },
   gallery:[],
   description:'主に林道の染み出し水や落ち葉の溜まった浅い水たまりに生息します。ホソクロマメゲンゴロウとよく似ていますが、斑点の形が違ったり、本種は体に厚みがあるため一応見た目でも見分けられます。が、雄交尾器を確認するのが確実です。\n\nトップ写真は新潟県佐渡市で採集された個体です。（譲渡個体）'
 },
@@ -716,7 +704,7 @@ const SPECIES=[
   galleryTitles:{
     'images/web/hosokuromame_h.webp':'',
     'images/web/hosokuromame_hb.webp':'',
-    'images/web/hosokuromame_k.webp':'',
+    'images/web/hosokuromame_k.webp':'雄交尾器',
     'images/web/hosokuromame_b.webp':''
   },
   gallery:['images/web/hosokuromame_h.webp','images/web/hosokuromame_hb.webp','images/web/hosokuromame_k.webp','images/web/hosokuromame_b.webp'],description:'主に林道の染み出し水や落ち葉の溜まった浅い水たまりに生息します。クロマメゲンゴロウとよく似ていますが、斑点の形が違ったり、本種は薄いため一応見た目でも見分けられます。が、雄交尾器を確認するのが確実です。\n\nトップ写真は広島県呉市で採集した個体です。林道の染み出し水が溜まった水域で得られました。'},
@@ -730,9 +718,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/mame_h.webp':''
   },
-  gallery:['images/web/mame_h.webp'],description:'池の浅い部分によく集まっているイメージです。冬でも元気に活動しています。'},
+  gallery:[''],description:'池の浅い部分によく集まっているイメージです。冬でも元気に活動しています。'},
 {id:'chairomame',
   name:'チャイロマメゲンゴロウ',
   bodyLength:'10-12 mm',
@@ -742,9 +729,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/chairomame.webp':''
   },
-  gallery:['images/web/chairomame.webp'],description:'クロズマメゲンゴロウに似ていますが、比較するとシュッとしており、上翅がかなり明るい茶色をしており、前胸の左右には黄褐色のアクセントがあります。'},
+  gallery:[''],description:'クロズマメゲンゴロウに似ていますが、比較するとシュッとしており、上翅がかなり明るい茶色をしており、前胸の左右には黄褐色のアクセントがあります。'},
 {id:'kurozumame',
   name:'クロズマメゲンゴロウ',
   bodyLength:'9.5-12 mm',
@@ -754,9 +740,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/kurozumame.webp':''
   },
-  gallery:['images/web/kurozumame.webp'],description:'体表の中央付近が大きく隆起しており厚みがあります。冬でも元気に活動しています。'},
+  gallery:[''],description:'体表の中央付近が大きく隆起しており厚みがあります。冬でも元気に活動しています。'},
 
 {id:'kiberikurohime',
   name:'キベリクロヒメゲンゴロウ',
@@ -767,8 +752,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/kiberikurohime_b1.webp':'',
-    'images/web/kiberikurohime_b2.webp':''
+    'images/web/kiberikurohime_b1.webp':'生息環境',
+    'images/web/kiberikurohime_b2.webp':'生息環境'
   },
   gallery:['images/web/kiberikurohime_b1.webp','images/web/kiberikurohime_b2.webp'],description:'背中が黄色のラインで縁取られているためキベリ（黄縁）です。水底に潜る性質があるように思います。その裏付けなのか、かつては、スナムグリゲンゴロウと呼ばれていました。生息は局所的ですが、かなり個体数が多いイメージです。\n\n唯一、クロヒメゲンゴロウ属の中で北海道以外にも生息する種。でしたが、2026年に日本国内（岩手県八幡平市）からカヤハシクロヒメゲンゴロウが記録されたことによって本州のクロヒメゲンゴロウ属が増えました。'},
 
@@ -781,11 +766,12 @@ const SPECIES=[
   latin:'Ilybius opacus',
   genus:'クロヒメゲンゴロウ属',
   image:'images/web/kayahashikurohime.webp',
-  imageLocation:'',
+  imageLocation:'岩手県',
   imageDate:'',
   galleryTitles:{'images/web/kayahashikurohime.webp':''},
   gallery:['images/web/kayahashikurohime.webp'],
-  description:'（トップ画像準備中・・・）。\n\n本種は、1837年にフィンランド産の標本をもとに記載された北方系のゲンゴロウです。北アメリカやユーラシア大陸北部など、北半球の寒冷な地域に分布する周北極種として知られていました。日本からは長らく記録がなかったが、2020年に岩手県で初めて採集されて、2026年に報告されました。岩手県は現在知られている本種の最南端の生息地です。\n\n海外では森林内の小さな池や季節的に干上がる水たまり、道路沿いの水路から見つかっています。岩手県では標高約920mの冷温帯に位置する、水生植物が豊富で水位変動の大きな池から採集されたようです。\n\n世界的に北方に偏って分布する本種が、北海道ではなく本州から発見されたことは非常に興味深いです。\n氷期に南下した個体群が、気候の温暖化に伴い冷涼な山地に取り残され、現在まで生き残っていた可能性も考えられます。もっとも、これは分布から考えられる仮説であり、日本産個体群の起源は明らかになっていません。\n複数年にわたって同じ場所から採集されているため、一時的な飛来ではなく、現地に個体群が定着している可能性は高いと考えられます。\n\n国内初記録の論文では、採集記録は2020年に3個体、2021年に1個体、2022年に2個体、2025年に2個体の、合計8個体が報告されており、かなり採集難易度が高いようです。\n\n和名は第一発見者である茅橋さんにちなんでカヤハシクロヒメゲンゴロウと命名されました。また、大変ありがたいことに茅橋さんから貴重なオス1個体をお譲りいただきました（譲渡個体）'},
+  description:'本種は、1837年にフィンランド産の標本をもとに記載された北方系のゲンゴロウです。北アメリカやユーラシア大陸北部など、北半球の寒冷な地域に分布する周北極種として知られていました。日本からは長らく記録がなかったが、2020年に岩手県で初めて採集されて、2026年に報告されました。岩手県は現在知られている本種の最南端の生息地です。\n\n海外では森林内の小さな池や季節的に干上がる水たまり、道路沿いの水路から見つかっています。岩手県では標高約920mの冷温帯に位置する、水生植物が豊富で水位変動の大きな池から採集されたようです。\n\n世界的に北方に偏って分布する本種が、北海道ではなく本州から発見されたことは非常に興味深いです。\n氷期に南下した個体群が、気候の温暖化に伴い冷涼な山地に取り残され、現在まで生き残っていた可能性も考えられます。もっとも、これは分布から考えられる仮説であり、日本産個体群の起源は明らかになっていません。\n複数年にわたって同じ場所から採集されているため、一時的な飛来ではなく、現地に個体群が定着している可能性は高いと考えられます。\n\n国内初記録の論文では、採集記録は2020年に3個体、2021年に1個体、2022年に2個体、2025年に2個体の、合計8個体が報告されており、かなり採集難易度が高いようです。\n\n和名は第一発見者である茅橋さんにちなんでカヤハシクロヒメゲンゴロウと命名されました。また、大変ありがたいことに茅橋さんから貴重なオス1個体をお譲りいただきました（譲渡個体）'},
+
 {id:'hime',
   name:'ヒメゲンゴロウ',
   bodyLength:'11-13 mm',
@@ -795,9 +781,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/hime_h1.webp':''
   },
-  gallery:['images/web/hime_h1.webp'],description:'どこにでもいます。初めて捕まえたゲンゴロウが本種だった方は多いのではないでしょうか？私もそのひとりです。\n\n私の初採集は祖父母が住んでいる愛知県。近場にあった植生に恵まれた湿地にタモ網を入れてガサガサをしました。ヒメゲンゴロウ・コシマゲンゴロウ・ハイイロゲンゴロウを捕まえました。生まれて初めてみるゲンゴロウの仲間ですから大！大！大興奮です。次の日から旅行だったので、庭のバケツに入れておいたらハイイロゲンゴロウだけいなくなっていたのは良い思い出です。（なぜかハイイロは水面から飛び立てるんですよね）\n\n話が逸れましたが、ヒメゲンゴロウは日本だけでなく、ヨーロッパや北アフリカ、オーストラリアなどにも分布します。遠くの世界にも同じ種が生息しているのは不思議な感覚です。'},
+  gallery:[''],description:'どこにでもいます。初めて捕まえたゲンゴロウが本種だった方は多いのではないでしょうか？私もそのひとりです。\n\n私の初採集は祖父母が住んでいる愛知県。近場にあった植生に恵まれた湿地にタモ網を入れてガサガサをしました。ヒメゲンゴロウ・コシマゲンゴロウ・ハイイロゲンゴロウを捕まえました。生まれて初めてみるゲンゴロウの仲間ですから大！大！大興奮です。次の日から旅行だったので、庭のバケツに入れておいたらハイイロゲンゴロウだけいなくなっていたのは良い思い出です。（なぜかハイイロは水面から飛び立てるんですよね）\n\n話が逸れましたが、ヒメゲンゴロウは日本だけでなく、ヨーロッパや北アフリカ、オーストラリアなどにも分布します。遠くの世界にも同じ種が生息しているのは不思議な感覚です。'},
 {id:'oohime',
   name:'オオヒメゲンゴロウ',
   bodyLength:'13-14 mm',
@@ -807,9 +792,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/oohime.webp':''
   },
-  gallery:['images/web/oohime.webp'],description:'ヒメゲンゴロウをひと回り・ふた回りほど大きくしたような種です。ただし頭部と胸部の模様が異なります。真冬、新潟県の山で凍傷になりながら採集した辛い思い出があります。ノーマルのヒメゲンゴロウとともに得られることが多いです。'},
+  gallery:[''],description:'ヒメゲンゴロウをひと回り・ふた回りほど大きくしたような種です。ただし頭部と胸部の模様が異なります。真冬、新潟県の山で凍傷になりながら採集した辛い思い出があります。ノーマルのヒメゲンゴロウとともに得られることが多いです。'},
 
 {id:'ezohiratahime',
   name:'エゾヒラタヒメゲンゴロウ',
@@ -820,9 +804,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/ezohiratahime_h1.webp':''
   },
-  gallery:['images/web/ezohiratahime_h1.webp'],description:'上翅には指紋のような細かな横方向の皺が刻まれています。なめらかな背中をもつ種の多いゲンゴロウのなかでは極めて独特な質感です。'},
+  gallery:[''],description:'上翅には指紋のような細かな横方向の皺が刻まれています。なめらかな背中をもつ種の多いゲンゴロウのなかでは極めて独特な質感です。'},
 
 {id:'haiiro',
   name:'ハイイロゲンゴロウ',
@@ -833,7 +816,6 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/haiiro.webp':''
   },
-  gallery:['images/web/haiiro.webp'],description:'ラストはゲンゴロウ界の異端児！なんと、体を震わせて鳴いたり、水面が氷で覆われている真冬のため池でも元気に泳いでいたり、上陸することなく直接水面から飛翔したり、水中で翅を広げたり！？ほかのゲンゴロウでは見かけないような珍行動をとります。\n\n晴れの日に活発に活動し、雨の日は水底でじっとしていることが多いイメージです。背中の模様をよくみると無数の黒点で形成されているため集合体恐怖症の方は要注意です。\n\n私は東京都の公立中学でしたが、まれに屋上プールでみかけることがありました。なんと都市部にも適応しているのです。ゲンゴロウの常識をガラッと変えてくれる不思議な種です。'}
+  gallery:[''],description:'ラストはゲンゴロウ界の異端児！なんと、体を震わせて鳴いたり、水面が氷で覆われている真冬のため池でも元気に泳いでいたり、上陸することなく直接水面から飛翔したり、水中で翅を広げたり！？ほかのゲンゴロウでは見かけないような珍行動をとります。\n\n晴れの日に活発に活動し、雨の日は水底でじっとしていることが多いイメージです。背中の模様をよくみると無数の黒点で形成されているため集合体恐怖症の方は要注意です。\n\n私は東京都の公立中学でしたが、まれに屋上プールでみかけることがありました。なんと都市部にも適応しているのです。ゲンゴロウの常識をガラッと変えてくれる不思議な種です。'}
 ];
