@@ -1,4 +1,5 @@
 const catalogReleases = [
+  { date: '2026-12-07', text: [{ id: 'kayahashikurohime', name: 'カヤハシクロヒメゲンゴロウ' }, 'を追加しました。'] },
   { date: '2026-12-03', text: [
     { id: 'usuiroshima', name: 'ウスイロシマゲンゴロウ' }, 'のコメントを更新しました。'
   ] },

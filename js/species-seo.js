@@ -1,5 +1,5 @@
 // Automatically generated. Do not edit.
-const params=new URLSearchParams(location.search),selected=SPECIES.find(s=>s.id===(params.get('id') || document.documentElement.dataset.speciesId))||SPECIES[0],title=document.querySelector('#species-name'),latin=document.querySelector('#species-latin'),hero=document.querySelector('#species-hero'),description=document.querySelector('#species-description'),gallery=document.querySelector('#species-gallery'),indexList=document.querySelector('#species-index-list'),indexSearch=document.querySelector('#species-index-search');document.title=`${selected.name}｜日本の主なゲンゴロウ`;title.textContent=selected.name;latin.textContent=selected.latin;latin.hidden=!selected.latin;hero.src=selected.image;hero.alt=selected.name;description.textContent=selected.description||'編集中、もうしばらくお待ちください';renderSpeciesPhotos(selected);function renderIndex(q=''){const term=normalizeSpeciesSearch(q);indexList.innerHTML=SPECIES.filter(s => matchesSpeciesSearch(s, term)).map(s=>`<a href="species.html?id=${s.id}" class="${s.id===selected.id?'current':''}">${s.name}</a>`).join('')||'<p>該当する種はありません</p>'}indexSearch.addEventListener('input',e=>renderIndex(e.target.value));renderIndex();
+const params=new URLSearchParams(location.search),selected=SPECIES.find(s=>s.id===(params.get('id') || document.documentElement.dataset.speciesId))||SPECIES[0],title=document.querySelector('#species-name'),latin=document.querySelector('#species-latin'),hero=document.querySelector('#species-hero'),description=document.querySelector('#species-description'),gallery=document.querySelector('#species-gallery'),indexList=document.querySelector('#species-index-list'),indexSearch=document.querySelector('#species-index-search');document.title=`${selected.name}｜日本の主なゲンゴロウ`;title.textContent=selected.name;latin.textContent=selected.latin;latin.hidden=!selected.latin;hero.src=selected.image;hero.alt=selected.name;description.textContent=selected.description||'編集中、もうしばらくお待ちください';renderSpeciesPhotos(selected);function renderIndex(q=''){const term=normalizeSpeciesSearch(q);indexList.innerHTML=SPECIES.filter(s => matchesSpeciesSearch(s, term)).map(s=>`<a href="species-${s.id}.html" class="${s.id===selected.id?'current':''}">${s.name}</a>`).join('')||'<p>該当する種はありません</p>'}indexSearch.addEventListener('input',e=>renderIndex(e.target.value));renderIndex();
 
 
 // 基本情報：すべて textContent で表示するため、HTMLを書く必要はありません。
@@ -83,3 +83,15 @@ function renderSpeciesPhotos(species) {
     gallery.append(figure);
   });
 }
+
+// iPhoneで入力欄からフォーカスが外れても、リンクのタップが完了するまで候補を保つ。
+const searchPanel = indexList.closest('.species-index');
+searchPanel.addEventListener('focusin', () => searchPanel.classList.add('search-open'));
+document.addEventListener('pointerdown', event => {
+  if (!searchPanel.contains(event.target)) searchPanel.classList.remove('search-open');
+});
+searchPanel.addEventListener('focusout', event => {
+  if (event.relatedTarget && !searchPanel.contains(event.relatedTarget)) {
+    searchPanel.classList.remove('search-open');
+  }
+});

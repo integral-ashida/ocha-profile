@@ -28,3 +28,7 @@
 .species-layout .species-index {
   scroll-margin-top: calc(var(--header-height, 64px) + 12px);
 }
+
+@media (max-width: 900px) {
+  .species-index.search-open .species-index-list { display: block; }
+}
