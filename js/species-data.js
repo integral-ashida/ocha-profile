@@ -19,9 +19,9 @@ const SPECIES=[
     'images/web/nami_y2.webp':'ヤゴを捕食する２齢幼虫',
     'images/web/nami_y3.webp':'上陸する３齢幼虫',
     'images/web/nami_p1.webp':'蛹',
-    'images/web/nami_s7.webp':'羽化１時間後の成虫',
-    'images/web/nami_s8.webp':'羽化１１時間後の成虫',
-    'images/web/nami_s9.webp':'羽化２４時間後の成虫',
+    'images/web/nami_s7.webp':'羽化１時間後の新成虫',
+    'images/web/nami_s8.webp':'羽化１１時間後の新成虫',
+    'images/web/nami_s9.webp':'羽化２４時間後の新成虫',
     'images/web/nami_s10.webp':'飼育個体'
   },
   gallery:['images/web/nami_s1.webp','images/web/nami_s2.webp','images/web/nami_s3.webp','images/web/nami_s4.webp','images/web/nami_s5.webp','images/web/nami_s6.webp','images/web/nami_y1.webp','images/web/nami_y2.webp','images/web/nami_y3.webp','images/web/nami_p1.webp','images/web/nami_s7.webp','images/web/nami_s8.webp','images/web/nami_s9.webp','images/web/nami_s10.webp'],description:'日本最大のゲンゴロウ。一般にゲンゴロウといえば本種を指しますが、ほかのゲンゴロウ類と区別するためナミゲンゴロウやホンゲンゴロウと呼ばれることがあります。\n\nゲンゴロウ界の代表のような名前を背負っていますが、実際にその堂々たる体格はなかなかのもの。初めてタモ網に入ったときのあの心臓が震えるような感動はいつになっても忘れられません。数多くの種類がいるゲンゴロウ類のなかでもやはり特別な存在のひとつです。\n\nゲンゴロウのメスには皺があります。ゲンゴロウは水中を自由に遊泳すべく、なめらかな体表構造をしていますが、交尾の際にこのなめらかさは厄介なのです。そこでオスはメスの背中に貼り付いて交尾するために、前脚に吸盤を持ちます。しかし、メスにとって水中でオスが上に貼り付くという行為は溺死の可能性がありとっても危険です。そこで、メスはオスの吸盤が貼り付きにくいような皺を持つ個体が生き残ったと考えられています。（⇒性的対立）'},
@@ -56,9 +56,9 @@ const SPECIES=[
     'images/web/himefuchitori_s1.webp':'生体写真',
     'images/web/himefuchitori_y1.webp':'３齢幼虫',
     'images/web/himefuchitori_p1.webp':'蛹',
-    'images/web/himefuchitori_s2.webp':'羽化１時間後の成虫',
-    'images/web/himefuchitori_s3.webp':'羽化７時間後の成虫',
-    'images/web/himefuchitori_s4.webp':'羽化２４時間後の成虫',
+    'images/web/himefuchitori_s2.webp':'羽化１時間後の新成虫',
+    'images/web/himefuchitori_s3.webp':'羽化７時間後の新成虫',
+    'images/web/himefuchitori_s4.webp':'羽化２４時間後の新成虫',
     'images/web/himefuchitori_hb.webp':'腹側',
     'images/web/himefuchitori_k.webp':'雄交尾器'
   },
@@ -109,8 +109,8 @@ const SPECIES=[
     'images/web/kuro_y1.webp':'３齢幼虫',
     'images/web/kuro_y2.webp':'３齢幼虫',
     'images/web/kuro_p1.webp':'蛹',
-    'images/web/kuro_s1.webp':'羽化１時間後の成虫',
-    'images/web/kuro_s2.webp':'羽化２４時間後の成虫',
+    'images/web/kuro_s1.webp':'羽化１時間後の新成虫',
+    'images/web/kuro_s2.webp':'羽化２４時間後の新成虫',
     'images/web/kuro_s_aka.webp':'体表が赤色のナミとクロ'
   },
   gallery:['images/web/kuro_hh.webp','images/web/kuro_y1.webp','images/web/kuro_y2.webp','images/web/kuro_p1.webp','images/web/kuro_s1.webp','images/web/kuro_s2.webp','images/web/kuro_s_aka.webp'],description:'名はクロですが、実際の体表は単純な黒色ではありません。光の当たり方によっては深緑色にも見えてがらりとイメージが変わります。まれに赤い個体が見つかりますが何が原因なんでしょう？（長期間飼育しても変化がないためテネラルが原因ではなさそうです）\n\nナミゲンゴロウと混生している水域では、ナミゲンゴロウの幼虫が上陸する頃に、クロゲンゴロウの幼虫が発生し始めるイメージがあります。'},
@@ -184,14 +184,14 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/shima_s1.webp':'',
-    'images/web/shima_s2.webp':'',
-    'images/web/shima_s3.webp':'',
-    'images/web/shima_y1.webp':'',
-    'images/web/shima_p1.webp':'',
-    'images/web/shima_s4.webp':'',
-    'images/web/shima_s5.webp':'',
-    'images/web/shima_s6.webp':''
+    'images/web/shima_s1.webp':'滋賀県（2026/7/20）',
+    'images/web/shima_s2.webp':'滋賀県（2024/6/15）',
+    'images/web/shima_s3.webp':'飼育個体',
+    'images/web/shima_y1.webp':'繭',
+    'images/web/shima_p1.webp':'蛹',
+    'images/web/shima_s4.webp':'羽化１時間後の新成虫',
+    'images/web/shima_s5.webp':'羽化４時間後の新成虫',
+    'images/web/shima_s6.webp':'羽化１１時間後の新成虫'
   },
   gallery:['images/web/shima_s1.webp','images/web/shima_s2.webp','images/web/shima_s3.webp','images/web/shima_y1.webp','images/web/shima_p1.webp','images/web/shima_s4.webp','images/web/shima_s5.webp','images/web/shima_s6.webp'],description:'体表に黄色の２つのポチと４本のラインがあります。模様の個体変異がとても多い種で、２つのポチがない子や４本のラインが途切れる子もいます。（赤色のシマゲンもいるんだとか！？）\n\n10月頃から陸上越冬するため、野外ではほとんど見られなくなります。幼虫はほかのゲンゴロウのように地中に空洞を作るのではなく、地上に繭を作ってそのなかで蛹になります。さらになんと、繭は天井から作り始めるらしいです。とっても器用で可愛らしいです。'},
 {id:'koshima',
@@ -204,12 +204,12 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/koshima_y1.webp':'',
-    'images/web/koshima_y2.webp':'',
-    'images/web/koshima_s2.webp':'',
-    'images/web/koshima_s1.webp':'',
-    'images/web/koshima_h1.webp':'',
-    'images/web/koshima_h2.webp':''
+    'images/web/koshima_y1.webp':'３齢幼虫',
+    'images/web/koshima_y2.webp':'アカムシを捕食する３齢幼虫',
+    'images/web/koshima_s2.webp':'羽化１時間後の新成虫',
+    'images/web/koshima_s1.webp':'繭から顔を出す新成虫',
+    'images/web/koshima_h1.webp':'京都府（2025/1/11）',
+    'images/web/koshima_h2.webp':'京都府（2025/1/11）'
   },
   gallery:['images/web/koshima_y1.webp','images/web/koshima_y2.webp','images/web/koshima_s2.webp','images/web/koshima_s1.webp','images/web/koshima_h1.webp','images/web/koshima_h2.webp'],description:'大きさ9-11mmの小型種。比較的普通にみられるゲンゴロウでなおかつこんなにも美麗種なので非常にお得なゲンゴロウですね（？）'},
 {id:'suji',
@@ -223,7 +223,7 @@ const SPECIES=[
   imageLocation:'愛知県',
   imageDate:'1955/8/5',
   galleryTitles:{
-    'images/web/suji_h1.webp':''
+    'images/web/suji_h1.webp':'愛知県（1955/8/5）'
   },
   gallery:['images/web/suji_h1.webp'],description:'かつて関東以西の本州、四国、九州に分布していましたが、現在は日本国内で絶滅したと考えられています。近縁種が多く分類が混乱してきたグループで、かつてはHydaticus satoiとされていましたが、現在はHydaticus bipunctatusが有効な学名とされています。\n\n前胸部の黄色い模様が太く、上翅の2本の黄色い縦条が中央より下側で合流することから、オキナワスジゲンゴロウと容易に区別できます。\n\n1955年に愛知県で採集された1個体を所蔵しています（譲渡個体）。'},
 {id:'okinawasuji',
@@ -236,7 +236,7 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/okinawasuji_s1.webp':''
+    'images/web/okinawasuji_s1.webp':'飼育個体'
   },
   gallery:['images/web/okinawasuji_s1.webp'],description:'かつては、ミナミスジゲンゴロウとも呼ばれていました。前胸部の黄色い模様が細く、上翅の2本の黄色い縦条が中央より上側で合流することから、スジゲンゴロウと容易に区別できます。'},
 {id:'ooshima',
@@ -262,7 +262,7 @@ const SPECIES=[
   imageLocation:'東京都',
   imageDate:'2025/5/22',
   galleryTitles:{
-    'images/web/usuiroshima_h1.webp':''
+    'images/web/usuiroshima_h1.webp':'東京都（2025/5/22）'
   },
   gallery:['images/web/usuiroshima_h1.webp'],description:'名のとおり淡い褐色の体表に細かな模様が広がる南方系のゲンゴロウ。\n\n主に平地の湿地や休耕田に生息します。陸上越冬で知られるシマゲンゴロウ属ですが、本種は珍しく水中で越冬します。\n\nかつては九州でも個体数が激減した種ですが、コガタノゲンゴロウと同様に2000年代以降は一転して増加傾向にあります。\n\n近年では神奈川県でも継続的に確認されるようになっており、分布域の北上や新たな生息地への定着が注目されます。\nまた、東京都では長らく千代田区（皇居）からの記録のみが知られていましたが、2025年には東京都港区から本種を記録しました。（ニッチェ・ライフ第14号）\nコガタノゲンゴロウのように今後さらに分布を拡大していくのか気になります。'},
 {id:'monji',
@@ -275,11 +275,11 @@ const SPECIES=[
   imageLocation:'滋賀県',
   imageDate:'2025/4/19',
   galleryTitles:{
-    'images/web/monji_s1.webp':'',
-    'images/web/monji_s2.webp':'',
-    'images/web/monji_hhhhhh.webp':'',
-    'images/web/monji_b1.webp':'',
-    'images/web/monji_b2.webp':''
+    'images/web/monji_s1.webp':'滋賀県（2025/4/19）',
+    'images/web/monji_s2.webp':'山形県（2025/6/15）',
+    'images/web/monji_hhhhhh.webp':'近畿産・関東産・東北産',
+    'images/web/monji_b1.webp':'生息環境',
+    'images/web/monji_b2.webp':'生息環境'
   },
   gallery:['images/web/monji_s1.webp','images/web/monji_s2.webp','images/web/monji_hhhhhh.webp','images/web/monji_b1.webp','images/web/monji_b2.webp'],description:'図鑑に記載された体長から、シマゲンゴロウくらいの大きさを想像して初採集に臨みました。しかし、実際に採集してみるとシマゲンゴロウよりもずっと大きく、そのときの衝撃は今でもよく覚えています。それがトップ写真の近畿産の個体です。初めて出会ったオオイチモンジが近畿産だったなんて、今思えば贅沢な話です。\n\nその後、東北でも採集する機会がありましたが、近畿で採集した個体よりもさらに大きく、再び驚かされました。図鑑の数字だけでは伝わらない迫力が、この種にはありました。\n\nちなみに近畿では、道路沿いの落ち葉が堆積した水路に多く生息していました。2025年までは一年に数回ほど発見される程度でしたが、近年は近畿でも比較的簡単にみられるようになってきました。\n\n産地ごとの珍しさは 東北 < 近畿 ≦ 関東'},
 {id:'yamonji',
@@ -293,8 +293,8 @@ const SPECIES=[
   imageDate:'',
   galleryTitles:{
     'images/web/yamonji_hh.webp':'',
-    'images/web/yamonji_s1.webp':'',
-    'images/web/yamonji_h1.webp':''
+    'images/web/yamonji_s1.webp':'沖縄県（2022/8/5）',
+    'images/web/yamonji_h1.webp':'沖縄県（2022/8/4）'
   },
   gallery:['images/web/yamonji_hh.webp','images/web/yamonji_s1.webp','images/web/yamonji_h1.webp'],description:'ほかのモンジの仲間に比べて模様が派手です。体表がほとんど白く見える個体もいます。\n\n林道の轍に溜まった水場、コンクリートの桝、いまにも干上がりそうな水溜り、わりとどこにでもいます。ただし、国内希少野生動植物種なので捕まえてはなりません。'},
 {id:'ryumonji',
@@ -318,8 +318,8 @@ const SPECIES=[
   redList:'絶滅危惧II類（VU）',
   latin:'Graphoderus adamsii',genus:'マルガタゲンゴロウ属',
   image:'images/web/marugata_s1.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'栃木県',
+  imageDate:'2025/6/1',
   galleryTitles:{
     'images/web/marugata_h1.webp':''
   },
@@ -349,7 +349,7 @@ const SPECIES=[
   imageDate:'',
   galleryTitles:{
     'images/web/mesusuji_hh.webp':'',
-    'images/web/mesusuji_s1.webp':''
+    'images/web/mesusuji_s1.webp':'山形県（2025/6/14）'
   },
   gallery:['images/web/mesusuji_hh.webp','images/web/mesusuji_s1.webp'],description:'北海道から本州中部にかけて分布し、主に魚類の生息しない池沼に生息します。\n\n名のとおりメスにはスジが通っているのでメススジです。この筋は単なる飾りではありません。通常ゲンゴロウのオスは前脚の吸盤でメスの背中にしがみつき交尾しますが、このときメスがよく溺死するためメスは、オスの吸盤による付着を妨げるように進化した説があります。\n\n福井県の夜叉ヶ池に生息する近縁のヤシャゲンゴロウとはメスの上翅にある縦溝の有無で区別されます。が、雄交尾器を含めて形態的には極めてよく似ています。近年の遺伝子解析では、ヤシャゲンゴロウが本州産メススジゲンゴロウの系統内に含まれる一方、北海道産メススジはより離れた系統に位置することが示されています。両種の分類には議論の余地があるものの、現在は別種として扱われています。\n\nまた、本種は陸上に産卵する珍しい習性が知られ、幼虫はマルガタゲンゴロウ属と同様に水中を浮遊するように泳ぎながらミジンコやボウフラなどを捕食します。こうした生活様式から魚類による捕食を受けやすく、繁殖には魚類のいない水域が重要となります。'},
   
@@ -613,12 +613,12 @@ const SPECIES=[
   imageLocation:'富山県氷見市',
   imageDate:'2024/7/13',
   galleryTitles:{
-    'images/web/nachisesuji_hb.webp':'ナチセスジの腹側',
-    'images/web/nachisesuji_hk.webp':'ナチセスジの雄交尾器',
-    'images/web/nachisesuji_b.webp':'ナチセスジの生息環境'
+    'images/web/nachisesuji_hb.webp':'腹側',
+    'images/web/nachisesuji_hk.webp':'雄交尾器',
+    'images/web/nachisesuji_b.webp':'生息環境'
   },
   gallery:['images/web/nachisesuji_hb.webp','images/web/nachisesuji_hk.webp','images/web/nachisesuji_b.webp'],
-  description:'ぬた場の周囲の湿っている程度の環境において、落ち葉をひっくり返したりするといます。\n\n興味深いのは水たまりの中より、周辺の湿った領域に個体数が極めて多いこと。数日後、同じ採集地を訪れたときには水たまりがなくなっていたのに関わらず、本種は飛散せず、湿った落ち葉や石の下に隠れていたこと。こんなことより、水中の期間より陸上で暮らしている期間の方が長いのでは？と感じています。\n\n本種と形態的に非常によく似た近縁種に、ヒコサンセスジゲンゴロウがいます。両種の識別には上翅の第2・第3条溝の長さの違いが用いられてきましたが、中間的な形態を示す個体も報告されており、形態変異に連続性が存在する可能性が指摘されています。また、両種のホロタイプ（原記載の基準となった標本）を直接比較しても、独立した種として区別すべきかについて決着には至っていません。そのため、今後は分子系統解析などによる分類学的な検証が期待されています。\n\nトップ写真は富山県で採集した個体です。森林内で一時的に生じた水場付近の湿った落ち葉の下から得られました。'
+  description:'ぬた場の周囲の湿っている程度の環境において、落ち葉をひっくり返したりするといます。\n\n興味深いのは水たまりの中より、周辺の湿った領域に個体数が極めて多いこと。数日後、同じ採集地を訪れたときには水たまりがなくなっていたのに関わらず、本種は飛散せず、湿った落ち葉や石の下に隠れていたこと。こんなことより、水中の期間より陸上で暮らしている期間の方が長いのでは？と感じています。\n\n本種と形態的に非常によく似た近縁種に、ヒコサンセスジゲンゴロウがいます。両種の識別には上翅の第2・第3条溝の長さの違いが用いられてきましたが、中間的な形態を示す個体も報告されており、形態変異に連続性が存在する可能性が指摘されています。また、両種のホロタイプ（原記載の基準となった標本）を直接比較しても、独立した種として区別すべきかについて決着には至っていません。そのため、今後は分子系統解析などによる分類学的な検証が期待されています。\n\nトップ写真は富山県で採集した個体です。森林内の一時的に生じた水場付近の湿った落ち葉の下から得られました。'
 },
 
 {
@@ -631,7 +631,7 @@ const SPECIES=[
   genus:'セスジゲンゴロウ属',
   image:'images/web/hikosansesuji.webp',
   imageLocation:'熊本県',
-  imageDate:'',
+  imageDate:'2026/9/22',
   galleryTitles:{},
   gallery:[],
   description:'本種と形態的に非常によく似た近縁種に、ナチセスジゲンゴロウがいます。両種の識別には上翅の第2・第3条溝の長さの違いが用いられてきましたが、中間的な形態を示す個体も報告されており、形態変異に連続性が存在する可能性が指摘されています。また、両種のホロタイプ（原記載の基準となった標本）を直接比較しても、独立した種として区別すべきかについて決着には至っていません。そのため、今後は分子系統解析などによる分類学的な検証が期待されています。\n\nトップ写真は熊本県で採集した個体です。草地の窪地に形成される広大な水域があり、訪問時にはすっかり干上がっていましたが、その露出した地表で得られました。'
@@ -656,8 +656,8 @@ const SPECIES=[
   habitat:'北海道・本州・四国・九州',
   redList:'-',
   latin:'Platambus pictipennis',genus:'モンキマメゲンゴロウ属',image:'images/web/monkimame_s2.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'岐阜県',
+  imageDate:'2026/1/1',
   galleryTitles:{
     'images/web/monkimame.webp':'',
     'images/web/monkimame_s1.webp':'',
@@ -671,8 +671,8 @@ const SPECIES=[
   habitat:'北海道・本州・四国・九州',
   redList:'準絶滅危惧（NT）',
   latin:'Platambus fimbriatus',genus:'モンキマメゲンゴロウ属',image:'images/web/kiberimame.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'岐阜県',
+  imageDate:'2026/1/3',
   galleryTitles:{
     'images/web/kiberimame_s1.webp':''
   },
