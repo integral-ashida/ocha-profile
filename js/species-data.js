@@ -9,20 +9,20 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/nami_s1.webp':'',
-    'images/web/nami_s2.webp':'',
-    'images/web/nami_s3.webp':'',
-    'images/web/nami_s4.webp':'',
-    'images/web/nami_s5.webp':'',
-    'images/web/nami_s6.webp':'',
-    'images/web/nami_y1.webp':'',
-    'images/web/nami_y2.webp':'',
-    'images/web/nami_y3.webp':'',
-    'images/web/nami_p1.webp':'',
-    'images/web/nami_s7.webp':'',
-    'images/web/nami_s8.webp':'',
-    'images/web/nami_s9.webp':'',
-    'images/web/nami_s10.webp':''
+    'images/web/nami_s1.webp':'飼育個体',
+    'images/web/nami_s2.webp':'飼育個体',
+    'images/web/nami_s3.webp':'石川県（2025/4/12）',
+    'images/web/nami_s4.webp':'石川県（2024/9/1）',
+    'images/web/nami_s5.webp':'飼育個体',
+    'images/web/nami_s6.webp':'産卵中のメス',
+    'images/web/nami_y1.webp':'１齢幼虫',
+    'images/web/nami_y2.webp':'ヤゴを捕食する２齢幼虫',
+    'images/web/nami_y3.webp':'上陸する３齢幼虫',
+    'images/web/nami_p1.webp':'蛹',
+    'images/web/nami_s7.webp':'羽化１時間後の成虫',
+    'images/web/nami_s8.webp':'羽化１１時間後の成虫',
+    'images/web/nami_s9.webp':'羽化２４時間後の成虫',
+    'images/web/nami_s10.webp':'飼育個体'
   },
   gallery:['images/web/nami_s1.webp','images/web/nami_s2.webp','images/web/nami_s3.webp','images/web/nami_s4.webp','images/web/nami_s5.webp','images/web/nami_s6.webp','images/web/nami_y1.webp','images/web/nami_y2.webp','images/web/nami_y3.webp','images/web/nami_p1.webp','images/web/nami_s7.webp','images/web/nami_s8.webp','images/web/nami_s9.webp','images/web/nami_s10.webp'],description:'日本最大のゲンゴロウ。一般にゲンゴロウといえば本種を指しますが、ほかのゲンゴロウ類と区別するためナミゲンゴロウやホンゲンゴロウと呼ばれることがあります。\n\nゲンゴロウ界の代表のような名前を背負っていますが、実際にその堂々たる体格はなかなかのもの。初めてタモ網に入ったときのあの心臓が震えるような感動はいつになっても忘れられません。数多くの種類がいるゲンゴロウ類のなかでもやはり特別な存在のひとつです。\n\nゲンゴロウのメスには皺があります。ゲンゴロウは水中を自由に遊泳すべく、なめらかな体表構造をしていますが、交尾の際にこのなめらかさは厄介なのです。そこでオスはメスの背中に貼り付いて交尾するために、前脚に吸盤を持ちます。しかし、メスにとって水中でオスが上に貼り付くという行為は溺死の可能性がありとっても危険です。そこで、メスはオスの吸盤が貼り付きにくいような皺を持つ個体が生き残ったと考えられています。（⇒性的対立）'},
 {id:'fuchitori',
@@ -36,10 +36,10 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/fuchitori_hh.webp':'',
-    'images/web/fuchitori_hb.webp':'',
-    'images/web/fuchitori_k.webp':'',
-    'images/web/fuchitori_s1.webp':''
+    'images/web/fuchitori_hh.webp':'左＝オス　右＝メス',
+    'images/web/fuchitori_hb.webp':'腹側',
+    'images/web/fuchitori_k.webp':'雄交尾器',
+    'images/web/fuchitori_s1.webp':'飼育個体'
   },
   gallery:['images/web/fuchitori_hh.webp','images/web/fuchitori_hb.webp','images/web/fuchitori_k.webp','images/web/fuchitori_s1.webp'],description:'名のとおり黄色い縁取りがあるためフチトリゲンゴロウです。（それを言ってしまったら大型ゲンゴロウはほとんどフチトリじゃないか！というツッコミはさておき...）ナミゲンゴロウよりわずかに小さいものの、体に厚みがあるため、並べても引けを取らない迫力があります。また、ほかの大型ゲンゴロウに比べてやや青みが強い個体が多いような気がしています。腹側は赤褐色です。\n\n農薬使用や土地開発のような環境変化で個体数を急激に減らしてしまいました。\n\n東南アジアはフチトリゲンゴロウに非常によく似たニセフチトリゲンゴロウ（Cybister guerini）が生息します。ニセの方はフチトリに比べてやや丸いので見慣れると感覚でわかります。もっとも雄交尾器を観察すればフチトリゲンゴロウは先端のくびれが明確なため区別できます。'},
 {id:'himefuchitori',
@@ -52,15 +52,15 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/himefuchitori_hh.webp':'',
-    'images/web/himefuchitori_s1.webp':'',
-    'images/web/himefuchitori_y1.webp':'',
-    'images/web/himefuchitori_p1.webp':'',
-    'images/web/himefuchitori_s2.webp':'',
-    'images/web/himefuchitori_s3.webp':'',
-    'images/web/himefuchitori_s4.webp':'',
-    'images/web/himefuchitori_hb.webp':'',
-    'images/web/himefuchitori_k.webp':''
+    'images/web/himefuchitori_hh.webp':'左＝オス　右＝メス',
+    'images/web/himefuchitori_s1.webp':'生体写真',
+    'images/web/himefuchitori_y1.webp':'３齢幼虫',
+    'images/web/himefuchitori_p1.webp':'蛹',
+    'images/web/himefuchitori_s2.webp':'羽化１時間後の成虫',
+    'images/web/himefuchitori_s3.webp':'羽化７時間後の成虫',
+    'images/web/himefuchitori_s4.webp':'羽化２４時間後の成虫',
+    'images/web/himefuchitori_hb.webp':'腹側',
+    'images/web/himefuchitori_k.webp':'雄交尾器'
   },
   gallery:['images/web/himefuchitori_hh.webp','images/web/himefuchitori_s1.webp','images/web/himefuchitori_y1.webp','images/web/himefuchitori_p1.webp','images/web/himefuchitori_s2.webp','images/web/himefuchitori_s3.webp','images/web/himefuchitori_s4.webp','images/web/himefuchitori_hb.webp','images/web/himefuchitori_k.webp'],description:'フチトリゲンゴロウによく似ていますがひと回り小さく腹側は一部黄色模様があるので区別が容易です。本種を捕まえると沖縄にやって来たんだなと実感します。比較的大きな池沼に生息します。大型ゲンゴロウのなかでも大人しく、非常にゆったりと遊泳するので大変上品に感ぜられます。'},
 {id:'kogatano',
@@ -73,12 +73,12 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/kogatano_hh.webp':'',
-    'images/web/kogatano_s1.webp':'',
-    'images/web/kogatano_s2.webp':'',
-    'images/web/kogatano_s3.webp':'',
-    'images/web/kogatano_s4.webp':'',
-    'images/web/kogatano_b1.webp':''
+    'images/web/kogatano_hh.webp':'左＝オス　右＝メス',
+    'images/web/kogatano_s1.webp':'広島県（2026/9/23）',
+    'images/web/kogatano_s2.webp':'石川県（2024/8/31）',
+    'images/web/kogatano_s3.webp':'ナミとコタガノの比較',
+    'images/web/kogatano_s4.webp':'ナミとコタガノの比較',
+    'images/web/kogatano_b1.webp':'生息環境'
   },
   gallery:['images/web/kogatano_hh.webp','images/web/kogatano_s1.webp','images/web/kogatano_s2.webp','images/web/kogatano_s3.webp','images/web/kogatano_s4.webp','images/web/kogatano_b1.webp'],description:'近年では、日本国内で分布を拡大している南方系のゲンゴロウです。大型ゲンゴロウのなかでも比較的飛翔頻度が高く、餌をめぐる競争でも優れた能力を示します。また、比較的獰猛で同じ湿地に暮らすナミゲンゴロウの後脚が食いちぎられていることもしばしばあります。\n\nかつて各地で普通に見られた本種は、1970年代に急減して南西諸島などの一部の地域を除いてほとんど姿を消しました。ところが2010年代から再び記録が増え始め、長らく絶滅したと思われていた地域にも戻ってきています。分布回復の要因として地球温暖化も指摘されています。しかし、かつて普通に生息していた地域への再出現を、地球温暖化だけで説明するには、いささか決め手に欠けます。\n\n最後に、ナミゲンゴロウとも比べてみました、大きさが全然違いますね。'},
 {id:'marukogatano',
@@ -92,7 +92,7 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/marukogatano_hh.webp':''
+    'images/web/marukogatano_hh.webp':'左＝オス　右＝メス'
   },
   gallery:['images/web/marukogatano_hh.webp'],description:'わたしが最も好きなゲンゴロウです。体表は非常に美しいエメラルドグリーンに明るい黄色の縁取りで、ほかの大型ゲンゴロウとは一線を画すような鮮やかさがあります。クロゲンゴロウより大きく、コガタノゲンゴロウよりも小さいくらい。ヒルムシロが生育する比較的大きな池でみつかるイメージです。\n\n原記載地は大阪府箕面。しかし、今やその地はもぬけの殻。コガタノゲンゴロウに比べて翅が小さく、飛翔することも少ないため、限られた池で一生を過ごす傾向があります。環境が悪化しても、容易に別の水域へ逃げにくいという性質が、本種の減少に関係しているのかもしれません。'},
 {id:'kuro',
@@ -105,13 +105,13 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/kuro_hh.webp':'',
-    'images/web/kuro_y1.webp':'',
-    'images/web/kuro_y2.webp':'',
-    'images/web/kuro_p1.webp':'',
-    'images/web/kuro_s1.webp':'',
-    'images/web/kuro_s2.webp':'',
-    'images/web/kuro_s_aka.webp':''
+    'images/web/kuro_hh.webp':'左＝オス　右＝メス',
+    'images/web/kuro_y1.webp':'３齢幼虫',
+    'images/web/kuro_y2.webp':'３齢幼虫',
+    'images/web/kuro_p1.webp':'蛹',
+    'images/web/kuro_s1.webp':'羽化１時間後の成虫',
+    'images/web/kuro_s2.webp':'羽化２４時間後の成虫',
+    'images/web/kuro_s_aka.webp':'体表が赤色のナミとクロ'
   },
   gallery:['images/web/kuro_hh.webp','images/web/kuro_y1.webp','images/web/kuro_y2.webp','images/web/kuro_p1.webp','images/web/kuro_s1.webp','images/web/kuro_s2.webp','images/web/kuro_s_aka.webp'],description:'名はクロですが、実際の体表は単純な黒色ではありません。光の当たり方によっては深緑色にも見えてがらりとイメージが変わります。まれに赤い個体が見つかりますが何が原因なんでしょう？（長期間飼育しても変化がないためテネラルが原因ではなさそうです）\n\nナミゲンゴロウと混生している水域では、ナミゲンゴロウの幼虫が上陸する頃に、クロゲンゴロウの幼虫が発生し始めるイメージがあります。'},
 {id:'tobiiro',
@@ -124,7 +124,7 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/tobiiro_hh.webp':''
+    'images/web/tobiiro_hh.webp':'左＝オス　右＝メス'
   },
   gallery:['images/web/tobiiro_hh.webp'],description:'クロゲンゴロウによく似ていますが、比べるとわずかに小さく、胸部の左右に鳶色（赤褐色）があることからトビイロゲンゴロウ。標本からだとあまり鳶色は目立ちませんが、この小さなチャームポイントから名が付けられています。\n\n学名のsugillatusは、ラテン語で「打ち身」による青黒い変色を意味する言葉です。和名も学名もどうやら体の模様に注目しているようです。'},
 
@@ -138,9 +138,9 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/genmo_h1.webp':'',
-    'images/web/genmo_h2.webp':'',
-    'images/web/genmo_k.webp':''
+    'images/web/genmo_h1.webp':'背側',
+    'images/web/genmo_h2.webp':'腹側',
+    'images/web/genmo_k.webp':'雄交尾器'
   },
   gallery:['images/web/genmo_h1.webp','images/web/genmo_h2.webp','images/web/genmo_k.webp'],description:'モドキと言いますが、歴としたゲンゴロウの仲間です。メスは背中に10条の溝を持つのがモドキの特徴です。しかし、しばしば溝を持たないメスもいます。\n\n腹側に黒色の縞模様が目立つことから、近縁種のエゾゲンゴロウモドキとの区別が容易です。\n\nトップ写真は東北で採集した個体です。'},
 {id:'ezogenmo',
@@ -153,9 +153,9 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/ezogenmo_s1.webp':'',
-    'images/web/ezogenmo_s2.webp':'',
-    'images/web/ezogenmo_b.webp':''
+    'images/web/ezogenmo_s1.webp':'腹側',
+    'images/web/ezogenmo_s2.webp':'山形県（2025/6/14）',
+    'images/web/ezogenmo_b.webp':'生息環境'
   },
   gallery:['images/web/ezogenmo_s1.webp','images/web/ezogenmo_s2.webp','images/web/ezogenmo_b.webp'],description:'ゲンゴロウモドキによく似ていますが、腹側に黒色の縞模様が目立たないことから区別が容易です。さらに、ゲンゴロウモドキよりも横幅が広く、胸部下側の黄色の縁取りが太いイメージです。ゲンゴロウモドキと同様に、溝を持たないメスも存在しますが、かなり局所的で稀なように思います。以上、ゲンゴロウモドキと比べてばかりの説明でした。\n\nトップ写真は長野県で観察した個体です。'},
 {id:'shapu',
@@ -264,7 +264,7 @@ const SPECIES=[
   galleryTitles:{
     'images/web/usuiroshima_h1.webp':''
   },
-  gallery:['images/web/usuiroshima_h1.webp'],description:'名のとおり淡い褐色の体表に細かな模様が広がる南方系のゲンゴロウ。\n\n主に平地の湿地や休耕田に生息します。陸上越冬で知られるシマゲンゴロウ属ですが、本種は珍しく水中で越冬します。\n\nかつては九州でも個体数が激減した種ですが、コガタノゲンゴロウと同様に2000年代以降は一転して増加傾向にあります。\n\n近年では神奈川県でも継続的に確認されるようになっており、分布域の北上や新たな生息地への定着が注目されます。\nまた、東京都では長らく千代田区（皇居）からの記録のみが知られていましたが、2025年には東京都港区から本種を記録しました。（ニッチェ・ライフ第14号）コガタノゲンゴロウのように今後さらに分布を拡大していくのか気になります。'},
+  gallery:['images/web/usuiroshima_h1.webp'],description:'名のとおり淡い褐色の体表に細かな模様が広がる南方系のゲンゴロウ。\n\n主に平地の湿地や休耕田に生息します。陸上越冬で知られるシマゲンゴロウ属ですが、本種は珍しく水中で越冬します。\n\nかつては九州でも個体数が激減した種ですが、コガタノゲンゴロウと同様に2000年代以降は一転して増加傾向にあります。\n\n近年では神奈川県でも継続的に確認されるようになっており、分布域の北上や新たな生息地への定着が注目されます。\nまた、東京都では長らく千代田区（皇居）からの記録のみが知られていましたが、2025年には東京都港区から本種を記録しました。（ニッチェ・ライフ第14号）\nコガタノゲンゴロウのように今後さらに分布を拡大していくのか気になります。'},
 {id:'monji',
   name:'オオイチモンジシマゲンゴロウ',
   bodyLength:'15-17 mm',
