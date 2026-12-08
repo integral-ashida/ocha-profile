@@ -24,7 +24,7 @@ const SPECIES=[
     'images/web/nami_s9.webp':'羽化２４時間後の新成虫',
     'images/web/nami_s10.webp':'飼育個体'
   },
-  gallery:['images/web/nami_s1.webp','images/web/nami_s2.webp','images/web/nami_s3.webp','images/web/nami_s4.webp','images/web/nami_s5.webp','images/web/nami_s6.webp','images/web/nami_y1.webp','images/web/nami_y2.webp','images/web/nami_y3.webp','images/web/nami_p1.webp','images/web/nami_s7.webp','images/web/nami_s8.webp','images/web/nami_s9.webp','images/web/nami_s10.webp'],description:'日本最大のゲンゴロウ。一般にゲンゴロウといえば本種を指しますが、ほかのゲンゴロウ類と区別するためナミゲンゴロウやホンゲンゴロウと呼ばれることがあります。\n\nゲンゴロウ界の代表のような名前を背負っていますが、実際にその堂々たる体格はなかなかのもの。初めてタモ網に入ったときのあの心臓が震えるような感動はいつになっても忘れられません。数多くの種類がいるゲンゴロウ類のなかでもやはり特別な存在のひとつです。\n\nゲンゴロウのメスには皺があります。ゲンゴロウは水中を自由に遊泳すべく、なめらかな体表構造をしていますが、交尾の際にこのなめらかさは厄介なのです。そこでオスはメスの背中に貼り付いて交尾するために、前脚に吸盤を持ちます。しかし、メスにとって水中でオスが上に貼り付くという行為は溺死の可能性がありとっても危険です。そこで、メスはオスの吸盤が貼り付きにくいような皺を持つ個体が生き残ったと考えられています。（⇒性的対立）'},
+  gallery:['images/web/nami_s1.webp','images/web/nami_s2.webp','images/web/nami_s3.webp','images/web/nami_s4.webp','images/web/nami_s5.webp','images/web/nami_s6.webp','images/web/nami_y1.webp','images/web/nami_y2.webp','images/web/nami_y3.webp','images/web/nami_p1.webp','images/web/nami_s7.webp','images/web/nami_s8.webp','images/web/nami_s9.webp','images/web/nami_s10.webp'],description:'日本最大のゲンゴロウ。一般にゲンゴロウといえば本種を指しますが、ほかのゲンゴロウ類と区別するためナミゲンゴロウやホンゲンゴロウと呼ばれることがあります。\n\nゲンゴロウ界の代表のような名前を背負っていますが、実際にその堂々たる体格はなかなかのもの。初めてタモ網に入ったときのあの心臓が震えるような感動はいつになっても忘れられません。数多くの種類がいるゲンゴロウ類のなかでもやはり特別な存在のひとつです。\n\nゲンゴロウのメスには皺があります。ゲンゴロウは水中を自由に遊泳すべく、なめらかな体表構造をしていますが、交尾の際にこのなめらかさは厄介なのです。そこでオスはメスの背中に貼り付いて交尾するために、前脚に吸盤を持ちます。しかし、メスにとって水中でオスが上に貼り付くという行為は溺死の可能性がありとっても危険です。そこで、メスはオスの吸盤が貼り付きにくいような皺を持つ個体が生き残ったと考えられています（⇒性的対立）'},
 {id:'fuchitori',
   name:'フチトリゲンゴロウ',
   rare: true,
@@ -228,7 +228,7 @@ const SPECIES=[
   galleryTitles:{
     'images/web/suji_h1.webp':'愛知県（1955/8/5）'
   },
-  gallery:['images/web/suji_h1.webp'],description:'かつて関東以西の本州、四国、九州に分布していましたが、現在は日本国内で絶滅したと考えられています。近縁種が多く分類が混乱してきたグループで、かつてはHydaticus satoiとされていましたが、現在はHydaticus bipunctatusが有効な学名とされています。\n\n前胸部の黄色い模様が太く、上翅の2本の黄色い縦条が中央より下側で合流することから、オキナワスジゲンゴロウと容易に区別できます。\n\n1955年に愛知県で採集された1個体を所蔵しています（譲渡個体）。'},
+  gallery:['images/web/suji_h1.webp'],description:'かつて関東以西の本州、四国、九州に分布していましたが、現在は日本国内で絶滅したと考えられています。近縁種が多く分類が混乱してきたグループで、かつてはHydaticus satoiとされていましたが、現在はHydaticus bipunctatusが有効な学名とされています。\n\n前胸部の黄色い模様が太く、上翅の2本の黄色い縦条が中央より下側で合流することから、オキナワスジゲンゴロウと容易に区別できます。\n\n1955年に愛知県で採集された1個体を所蔵しています（譲渡個体）'},
 {id:'okinawasuji',
   name:'オキナワスジゲンゴロウ',
   bodyLength:'11-14 mm',
@@ -491,7 +491,7 @@ const SPECIES=[
     'images/web/watanabenagakeshi_h1.webp':'背側',
     'images/web/watanabenagakeshi_hb.webp':'腹側'
   },
-  gallery:['images/web/watanabenagakeshi_h1.webp','images/web/watanabenagakeshi_hb.webp'],description:'日本国内では北海道の大雪山のみに生息します。背側は光沢のない黒褐色で、点刻が密に分布し、灰白色の微細な毛が密生します。水生植物のないような岩場水域で暮らしているため、長い脚や鉤爪など特異性のある構造が目立ちます。1992年に北海道の大雪山で採集された１個体のみを所持しています。（譲渡個体）'},
+  gallery:['images/web/watanabenagakeshi_h1.webp','images/web/watanabenagakeshi_hb.webp'],description:'日本国内では北海道の大雪山のみに生息します。背側は光沢のない黒褐色で、点刻が密に分布し、灰白色の微細な毛が密生します。水生植物のないような岩場水域で暮らしているため、長い脚や鉤爪など特異性のある構造が目立ちます。1992年に北海道の大雪山で採集された１個体のみを所持しています（譲渡個体）'},
 
 {id:'gomadarachibi',
   name:'ゴマダラチビゲンゴロウ',
