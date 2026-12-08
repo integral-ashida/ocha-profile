@@ -140,7 +140,7 @@ const SPECIES=[
   galleryTitles:{
     'images/web/genmo_h1.webp':'背側',
     'images/web/genmo_h2.webp':'腹側',
-    'images/web/genmo_h3.webp':'青森産メスには筋がない'
+    'images/web/genmo_h3.webp':'青森産メスには筋がない',
     'images/web/genmo_k.webp':'雄交尾器'
   },
   gallery:['images/web/genmo_h1.webp','images/web/genmo_h2.webp','images/web/genmo_h3.webp','images/web/genmo_k.webp'],description:'ゲンゴロウモドキと言いますが、歴としたゲンゴロウの仲間です。メスは背中に10条の溝を持つのがモドキの特徴です。しかし、しばしば溝を持たないメスもいます。（とりわけ青森産のメスには筋がないようです）\n\n腹側に黒色の縞模様が目立つことから、近縁種のエゾゲンゴロウモドキとの区別が容易です。\n\nトップ写真は東北で採集した個体です。'},
