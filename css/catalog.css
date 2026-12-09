@@ -77,3 +77,8 @@
   white-space: pre-line;
 }
 
+.gallery-title:has(+ #species-gallery:not(:has(*))),
+#species-gallery:not(:has(*)) {
+  display: none;
+}
+
