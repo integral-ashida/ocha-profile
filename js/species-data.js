@@ -494,9 +494,8 @@ const SPECIES=[
   latin:'Neonectes natrix',genus:'ゴマダラチビゲンゴロウ属',image:'images/web/gomadarachibi.webp',
   imageLocation:'岐阜県',
   imageDate:'2026/1/3',
-  galleryTitles:{
-  },
-  gallery:[''],description:'河川の中流域などの清流に生息し、砂や小石が溜まった浅瀬で見られます。モンキマメゲンゴロウやキベリマメゲンゴロウなどが一緒に得られることが多いです。また、福井県の夜叉ヶ池では、止水にも関わらず本種が多産しているらしいです。'},
+  galleryTitles:{},
+  gallery:[],description:'河川の中流域などの清流に生息し、砂や小石が溜まった浅瀬で見られます。モンキマメゲンゴロウやキベリマメゲンゴロウなどが一緒に得られることが多いです。また、福井県の夜叉ヶ池では、止水にも関わらず本種が多産しているらしいです。'},
 
 {id:'tsubu',
   name:'ツブゲンゴロウ',
