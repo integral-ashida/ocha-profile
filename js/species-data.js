@@ -251,10 +251,8 @@ const SPECIES=[
   image:'images/web/ooshima_hh.webp',
   imageLocation:'',
   imageDate:'',
-  galleryTitles:{
-    'images/web/ooshima_hh.webp':''
-  },
-  gallery:['images/web/ooshima_hh.webp'],description:'オオイチモンジシマゲンゴロウと同じようにオスは地味、メスは派手な模様です。オスとメス、同じ種とは思えないほど模様の差があります。'},
+  galleryTitles:{},
+  gallery:[],description:'オオイチモンジシマゲンゴロウと同じようにオスは地味、メスは派手な模様です。オスとメス、同じ種とは思えないほど模様の差があります。'},
 {id:'usuiroshima',
   name:'ウスイロシマゲンゴロウ',
   bodyLength:'10-11 mm',
@@ -336,10 +334,8 @@ const SPECIES=[
   image:'images/web/karafutomarugata_h1.webp',
   imageLocation:'',
   imageDate:'',
-  galleryTitles:{
-    'images/web/karafutomarugata_h1.webp':''
-  },
-  gallery:['images/web/karafutomarugata_h1.webp'],description:'北海道の北部に生息するマルガタゲンゴロウの近縁種です。頭部・胸部の模様が異なることや腹側がワインレッドであることから区別が容易です。さらに、本種のほうがやや細長めです。マルガタくない。\n\n適切な処理を施さなかったため、標本がオワってますね。また、北海道遠征のときに新しい個体をお持ち帰りしようと思います。'},
+  galleryTitles:{},
+  gallery:[],description:'北海道の北部に生息するマルガタゲンゴロウの近縁種です。頭部・胸部の模様が異なることや腹側がワインレッドであることから区別が容易です。さらに、本種のほうがやや細長めです。マルガタくない。\n\n適切な処理を施さなかったため、標本がオワってますね。また、北海道遠征のときに新しい個体をお持ち帰りしようと思います。'},
 
 {id:'mesusuji',
   name:'メススジゲンゴロウ',
@@ -378,9 +374,8 @@ const SPECIES=[
   latin:'Noterus japonicus',genus:'コツブゲンゴロウ属',image:'images/web/kotsubu.webp',
   imageLocation:'',
   imageDate:'',
-  galleryTitles:{
-  },
-  gallery:[''],description:'全身が褐色で丸くなめらかです。ため池や水田の植物の根際などに生息します。幼虫は泥の中に生息しており、泥ごと掬うと発見できます。'},
+  galleryTitles:{},
+  gallery:[],description:'全身が褐色で丸くなめらかです。ため池や水田の植物の根際などに生息します。幼虫は泥の中に生息しており、泥ごと掬うと発見できます。'},
 {id:'tuyakotsubu',
   name:'ツヤコツブゲンゴロウ',
   bodyLength:'3.2-3.5 mm',
@@ -389,9 +384,8 @@ const SPECIES=[
   latin:'Cauthydrus nitidulus',genus:'ツヤコツブゲンゴロウ属',image:'images/web/tsuyakotsubu.webp',
   imageLocation:'',
   imageDate:'',
-  galleryTitles:{
-  },
-  gallery:[''],description:'同属のムツボシツヤコツブゲンゴロウより大きいですが、斑点は小さいです。'},
+  galleryTitles:{},
+  gallery:[],description:'同属のムツボシツヤコツブゲンゴロウより大きいですが、斑点は小さいです。'},
 
 {id:'kiboshikeshi',
   name:'キボシケシゲンゴロウ',
@@ -401,9 +395,8 @@ const SPECIES=[
   latin:'Allopachria flavomaculata',genus:'キボシケシゲンゴロウ属',image:'images/web/kiboshikeshi.webp',
   imageLocation:'',
   imageDate:'',
-  galleryTitles:{
-  },
-  gallery:[''],description:'華やかな黄色い斑点をもつ、丸く厚みのあるゲンゴロウです。渓流の岩陰や根際など流れが緩やかな場所に生息します。東北で採集したときはキボシツブゲンゴロウと同じ場所に生息しており、個体数はキボシツブに比べてかなり少なかった記憶があります。'},
+  galleryTitles:{},
+  gallery:[],description:'華やかな黄色い斑点をもつ、丸く厚みのあるゲンゴロウです。渓流の岩陰や根際など流れが緩やかな場所に生息します。東北で採集したときはキボシツブゲンゴロウと同箇所に生息しており、個体数はキボシツブに比べてかなり少なかった記憶があります。'},
 
 {id:'komarukeshi',
   name:'コマルケシゲンゴロウ',
@@ -496,14 +489,13 @@ const SPECIES=[
 {id:'gomadarachibi',
   name:'ゴマダラチビゲンゴロウ',
   bodyLength:'2.9-3.7 mm',
-  habitat:'北海道・本州・四国',
+  habitat:'本州・四国',
   redList:'-',
   latin:'Neonectes natrix',genus:'ゴマダラチビゲンゴロウ属',image:'images/web/gomadarachibi.webp',
   imageLocation:'岐阜県',
   imageDate:'2026/1/3',
-  galleryTitles:{
-  },
-  gallery:[''],description:'河川の中流域などの清流に生息し、砂や小石が溜まった浅瀬で見られます。モンキマメゲンゴロウやキベリマメゲンゴロウなどが一緒に得られることが多いです。また、福井県の夜叉ヶ池では、止水にも関わらず本種が多産しているらしいです。'},
+  galleryTitles:{},
+  gallery:[],description:'河川の中流域などの清流に生息し、砂や小石が溜まった浅瀬で見られます。モンキマメゲンゴロウやキベリマメゲンゴロウなどが一緒に得られることが多いです。\n\nまた、福井県の夜叉ヶ池では、止水にも関わらず本種が多産しているらしいです。\n\n2026年に発表された研究により、北海道と本州の個体は、形態やDNAが異なる別種であることが明らかになりました。北海道に分布する個体群はユーラシア大陸東部にも分布するNeonectes jakovleviと再同定され、本州・四国に分布する個体群が本種であり、日本固有種と考えられています。'},
 
 {id:'tsubu',
   name:'ツブゲンゴロウ',
