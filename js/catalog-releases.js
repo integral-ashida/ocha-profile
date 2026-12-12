@@ -1,5 +1,5 @@
 const catalogReleases = [
-  { date: '2026-12-12', text: ['東京都港区における',{ id: 'usuiroshima', name: 'ウスイロシマゲンゴロウ' }, 'の初記録を追加しました。'] },
+  { date: '2026-12-12', text: ['東京都港区で初記録となる',{ id: 'usuiroshima', name: 'ウスイロシマゲンゴロウ' }, 'についての論文が掲載されました（自著）'] },
   { date: '2026-12-09', text: [{ id: 'gomadarachibi', name: 'ゴマダラチビゲンゴロウ' }, 'のコメントを更新しました。'] },
   { date: '2026-12-07', text: [{ id: 'kayahashikurohime', name: 'カヤハシクロヒメゲンゴロウ' }, 'を追加しました。'] },
   { date: '2026-12-03', text: [{ id: 'usuiroshima', name: 'ウスイロシマゲンゴロウ' }, 'のコメントを更新しました。'] },
