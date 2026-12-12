@@ -95,3 +95,29 @@ searchPanel.addEventListener('focusout', event => {
     searchPanel.classList.remove('search-open');
   }
 });
+
+// コメント内のURLを自動的にリンクにする
+if (description) {
+  const parts = description.textContent.split(
+    /(https?:\/\/[^\s。、）「」『』<>]+)/g
+  );
+
+  description.replaceChildren();
+
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      const link = document.createElement('a');
+      link.href = part;
+      link.textContent = part;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.color = '#24645c';
+      link.style.textDecoration = 'underline';
+      link.style.textUnderlineOffset = '3px';
+      link.style.overflowWrap = 'anywhere';
+      description.append(link);
+    } else {
+      description.append(part);
+    }
+  });
+}
