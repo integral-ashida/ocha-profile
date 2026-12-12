@@ -259,7 +259,7 @@ const SPECIES=[
   habitat:'本州・四国・九州・トカラ・奄美・沖縄',
   redList:'-',
   latin:'Hydaticus rhantoides',genus:'シマゲンゴロウ属',
-  image:'images/web/usuiroshima.webp',
+  image:'images/web/usuiroshima_h1.webp',
   imageLocation:'東京都',
   imageDate:'2025/5/22',
   galleryTitles:{
