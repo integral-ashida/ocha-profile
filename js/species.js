@@ -106,7 +106,7 @@ if (description) {
   parts.forEach((part, i) => {
     if (i % 2 === 1) {
       const link = document.createElement('a');
-      link.href = part;
+      link.textContent = selected.linkTitles?.[part] || part;
       link.textContent = part;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
