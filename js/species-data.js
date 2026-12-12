@@ -264,7 +264,7 @@ const SPECIES=[
   imageDate:'2025/5/22',
   galleryTitles:{
     'images/web/usuiroshima_h1.webp':'東京都（2025/5/22）',
-    'images/web/usuiroshima_s1.webp':'採集直後'
+    'images/web/usuiroshima_s1.webp':'東京都（2025/5/22）'
   },
   gallery:['images/web/usuiroshima_h1.webp','images/web/usuiroshima_s1.webp'],description:'名のとおり淡い褐色の体表に細かな模様が広がる南方系のゲンゴロウ。\n\n主に平地の湿地や休耕田に生息します。陸上越冬で知られるシマゲンゴロウ属ですが、本種は珍しく水中で越冬します。\n\nかつては九州でも個体数が激減した種ですが、コガタノゲンゴロウと同様に2000年代以降は一転して増加傾向にあります。\n\n近年では神奈川県でも継続的に確認されるようになっており、分布域の北上や新たな生息地への定着が注目されます。\nまた、東京都では長らく千代田区（皇居）からの記録のみが知られていましたが、2025年には東京都港区から本種を記録しました（https://www.jstage.jst.go.jp/article/nichelife/14/0/14_74/_article/-char/ja）\nコガタノゲンゴロウのように、今後さらに分布を拡大していくのか気になります。'},
 {id:'monji',
