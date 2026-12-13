@@ -2,7 +2,7 @@
 title: "東京都港区のウスイロシマゲンゴロウ"
 category: 水生昆虫
 image: images/web/usuiroshima_h1.webp
-published: true
+published: false
 ---
 
 2025年5月22日、東京都港区で**ウスイロシマゲンゴロウ**を採集しました。
