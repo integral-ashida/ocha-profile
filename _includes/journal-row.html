@@ -1,4 +1,4 @@
 <a class="journal-row" href="{{ post.url | relative_url | escape }}">
-  <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y/%-m/%-d' }}</time>
-  <span>{{ post.title | escape }}</span>
+  {% include journal-meta.html entry=post %}
+  <span class="journal-link-title">{{ post.title | escape | replace: 'を', 'を<wbr>' }}</span>
 </a>

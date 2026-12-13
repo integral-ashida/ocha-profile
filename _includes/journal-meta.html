@@ -1,0 +1,6 @@
+<div class="journal-meta">
+  <time datetime="{{ include.entry.date | date: '%Y-%m-%d' }}">{{ include.entry.date | date: '%Y/%-m/%-d' }}</time>
+  {% for category in include.entry.categories %}
+    <span class="journal-category">{{ category | escape }}</span>
+  {% endfor %}
+</div>

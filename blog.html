@@ -6,7 +6,7 @@ description: お茶。の日々の記録と随筆。
 ---
 <h1>ブログ</h1>
 {% if site.posts.size > 0 %}
-  <input id="journal-search" type="search" aria-label="記事を検索" placeholder="タイトル・カテゴリーから探す">
+  <div class="journal-filters" role="group" aria-label="カテゴリーで絞り込む" hidden></div>
   {% for post in site.posts %}
     {% assign year = post.date | date: '%Y' %}
     {% if year != last_year %}
@@ -15,26 +15,53 @@ description: お茶。の日々の記録と随筆。
         <h2>{{ year }}年</h2>
       {% assign last_year = year %}
     {% endif %}
-    <div class="journal-item" data-category="{{ post.categories | join: ' ' | escape }}">
-      {% include journal-row.html %}
-    </div>
+    {% include journal-row.html %}
   {% endfor %}
   </section>
-  <p id="journal-empty" role="status" hidden>該当する記事はありません。</p>
   <script>
-    const search = document.querySelector('#journal-search');
+    const filters = document.querySelector('.journal-filters');
     const years = document.querySelectorAll('.journal-year');
-    search.addEventListener('input', () => {
-      const term = search.value.trim().normalize('NFKC').toLowerCase();
-      for (const year of years) {
-        for (const item of year.querySelectorAll('.journal-item')) {
-          const text = item.textContent + ' ' + item.dataset.category;
-          item.hidden = !text.normalize('NFKC').toLowerCase().includes(term);
-        }
-        year.hidden = !year.querySelector('.journal-item:not([hidden])');
-      }
-      document.querySelector('#journal-empty').hidden = !!document.querySelector('.journal-year:not([hidden])');
+    const counts = new Map();
+    const articles = Array.from(document.querySelectorAll('.journal-row'), row => {
+      const names = new Set(Array.from(row.querySelectorAll('.journal-category'), tag => tag.textContent));
+      for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
+      return { row, names };
     });
+
+    function addFilter(name, count) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = name;
+      const label = name || 'すべて';
+      const number = document.createElement('span');
+      number.textContent = count;
+      button.append(label, number);
+      button.setAttribute('aria-label', label + ' ' + count + '件');
+      button.addEventListener('click', () => {
+        const url = new URL(location.href);
+        if (name) url.searchParams.set('category', name);
+        else url.searchParams.delete('category');
+        history.replaceState(null, '', url);
+        showCategory(name);
+      });
+      filters.append(button);
+    }
+
+    function showCategory(name) {
+      for (const button of filters.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.value === name));
+      }
+      for (const { row, names } of articles) row.hidden = !!name && !names.has(name);
+      for (const year of years) year.hidden = !year.querySelector('.journal-row:not([hidden])');
+    }
+
+    if (counts.size) {
+      addFilter('', articles.length);
+      for (const [name, count] of counts) addFilter(name, count);
+      const category = new URLSearchParams(location.search).get('category');
+      showCategory(counts.has(category) ? category : '');
+      filters.hidden = false;
+    }
   </script>
 {% else %}
   <p>記事はまだありません。</p>

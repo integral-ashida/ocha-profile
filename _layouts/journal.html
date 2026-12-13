@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/site-extras.css?v=20261029v7">
   
-  <link rel="stylesheet" href="css/blog.css">
+  <link rel="stylesheet" href="css/blog.css?v=20261213b">
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3XXVHW8Y2G"></script>
 <script>
@@ -52,9 +52,8 @@
     {% else %}
       <article>
         <header class="journal-title">
-          <a href="blog.html">ブログ</a>
-          <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y/%-m/%-d' }}</time>
-          <h1>{{ page.title | escape }}</h1>
+          {% include journal-meta.html entry=page %}
+          <h1>{{ page.title | escape | replace: 'を', 'を<wbr>' }}</h1>
         </header>
         <div class="journal-body">{{ content }}</div>
       </article>
