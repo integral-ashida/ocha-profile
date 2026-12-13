@@ -49,8 +49,8 @@ const SPECIES=[
   redList:'絶滅危惧II類（VU）',
   latin:'Cybister rugosus',genus:'ゲンゴロウ属',
   image:'images/web/himefuchitori.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'沖縄県',
+  imageDate:'2026/10/4',
   galleryTitles:{
     'images/web/himefuchitori_hh.webp':'左＝オス　右＝メス',
     'images/web/himefuchitori_s1.webp':'生体写真',
@@ -70,8 +70,8 @@ const SPECIES=[
   redList:'絶滅危惧II類（VU）',
   latin:'Cybister tripunctatus lateralis',genus:'ゲンゴロウ属',
   image:'images/web/kogatano.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'広島県',
+  imageDate:'2026/9/23',
   galleryTitles:{
     'images/web/kogatano_hh.webp':'左＝オス　右＝メス',
     'images/web/kogatano_s1.webp':'広島県（2026/9/23）',
@@ -102,8 +102,8 @@ const SPECIES=[
   redList:'準絶滅危惧（NT）',
   latin:'Cybister brevis',genus:'ゲンゴロウ属',
   image:'images/web/kuro.webp',
-  imageLocation:'',
-  imageDate:'',
+  imageLocation:'山梨県',
+  imageDate:'2023/5/26',
   galleryTitles:{
     'images/web/kuro_hh.webp':'左＝オス　右＝メス',
     'images/web/kuro_y1.webp':'３齢幼虫',
