@@ -1,0 +1,41 @@
+---
+layout: journal
+title: ブログ
+archive: true
+description: お茶。の日々の記録と随筆。
+---
+<h1>ブログ</h1>
+{% if site.posts.size > 0 %}
+  <input id="journal-search" type="search" aria-label="記事を検索" placeholder="タイトル・カテゴリーから探す">
+  {% for post in site.posts %}
+    {% assign year = post.date | date: '%Y' %}
+    {% if year != last_year %}
+      {% unless forloop.first %}</section>{% endunless %}
+      <section class="journal-year">
+        <h2>{{ year }}年</h2>
+      {% assign last_year = year %}
+    {% endif %}
+    <div class="journal-item" data-category="{{ post.categories | join: ' ' | escape }}">
+      {% include journal-row.html %}
+    </div>
+  {% endfor %}
+  </section>
+  <p id="journal-empty" role="status" hidden>該当する記事はありません。</p>
+  <script>
+    const search = document.querySelector('#journal-search');
+    const years = document.querySelectorAll('.journal-year');
+    search.addEventListener('input', () => {
+      const term = search.value.trim().normalize('NFKC').toLowerCase();
+      for (const year of years) {
+        for (const item of year.querySelectorAll('.journal-item')) {
+          const text = item.textContent + ' ' + item.dataset.category;
+          item.hidden = !text.normalize('NFKC').toLowerCase().includes(term);
+        }
+        year.hidden = !year.querySelector('.journal-item:not([hidden])');
+      }
+      document.querySelector('#journal-empty').hidden = !!document.querySelector('.journal-year:not([hidden])');
+    });
+  </script>
+{% else %}
+  <p>記事はまだありません。</p>
+{% endif %}

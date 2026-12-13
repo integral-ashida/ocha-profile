@@ -1,0 +1,129 @@
+/* 最新記事と年別一覧 */
+.journal-latest { margin: 0 0 28px; }
+.journal-heading,
+.journal-title,
+.journal-end {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.journal-heading h2,
+.journal-year h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  letter-spacing: .06em;
+}
+.journal-heading a,
+.journal-title a,
+.journal-end a,
+.journal-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .28em;
+}
+.journal-heading a,
+.journal-title a,
+.journal-end a {
+  padding: 10px 0;
+  font-size: .875rem;
+}
+.journal-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0,1fr);
+  align-items: baseline;
+  gap: 16px;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--ink);
+  font-size: .96rem;
+  line-height: 1.65;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.journal-row span { text-wrap: balance; }
+.journal-row time,
+.journal-title time {
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.journal-row:is(:hover,:focus-visible) span {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+.journal {
+  max-width: 728px;
+  margin: auto;
+  padding: 48px 24px 80px;
+  overflow-wrap: anywhere;
+}
+.journal h1 {
+  font-family: 'Hiragino Mincho ProN','Yu Mincho',serif;
+  font-size: clamp(1.55rem,4vw,2rem);
+  margin: 0 0 24px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+#journal-search {
+  width: 100%;
+  padding: 12px 0;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #8a9e99;
+}
+.journal-year { margin-top: 40px; }
+.journal-year h2 { margin-bottom: 10px; color: var(--accent); }
+.journal-year .journal-row { padding-block: 14px; }
+.journal-item + .journal-item { border-top: 1px solid #e7eeec; }
+
+/* 本文 */
+.journal-title h1 { width: 100%; }
+.journal-body { line-height: 2; font-size: 1.0625rem; }
+.journal-body p { margin: 0 0 1.55em; }
+.journal-body h2 { margin: 2em 0 .7em; font-size: 1.35em; }
+.journal-body h3 { margin: 1.8em 0 .5em; font-size: 1.12em; }
+.journal-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  height: auto;
+  margin: 1.8em auto .4em;
+}
+.journal-body img + em {
+  display: block;
+  text-align: center;
+  font-size: .84rem;
+  font-style: normal;
+  color: var(--muted);
+}
+.journal-body blockquote {
+  margin: 1.6em 0;
+  padding-left: 1.2em;
+  border-left: 2px solid #9cb7b0;
+  color: var(--muted);
+}
+.journal-body pre,
+.journal-body table { display: block; overflow-x: auto; }
+.journal-body th,
+.journal-body td { padding: .4em .7em; border-bottom: 1px solid var(--line); }
+.journal-end { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 850px) {
+  .site-header .global-nav { grid-template-columns: repeat(5,auto); }
+  .site-header .global-nav a { font-size: clamp(.72rem,3.35vw,.875rem); padding-inline: 1px; }
+}
+@media (max-width: 560px) {
+  .journal { padding: 24px 18px 52px; }
+  .journal-body { font-size: 1rem; }
+  .journal-latest { margin-bottom: 20px; }
+  .journal-row { grid-template-columns: 5.3rem minmax(0,1fr); gap: 8px; font-size: .9rem; }
+  .journal-row time { font-size: .78rem; }
+}

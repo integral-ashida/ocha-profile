@@ -1,0 +1,11 @@
+timezone: Asia/Tokyo
+baseurl: /ocha-profile
+url: https://integral-ashida.github.io
+future: false
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: journal
+      permalink: /blog-:year-:month-:day-:title.html
