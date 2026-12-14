@@ -82,3 +82,15 @@
   display: none;
 }
 
+
+/* 港区の初記録の論文名をコメント欄の幅に合わせる */
+@supports (font-size: 1cqi) {
+  #species-description:has(a[href*="/nichelife/14/0/14_74/"]) {
+    container-type: inline-size;
+  }
+
+  #species-description a[href*="/nichelife/14/0/14_74/"] {
+    font-size: min(1em, 4.27cqi);
+    letter-spacing: normal;
+  }
+}
