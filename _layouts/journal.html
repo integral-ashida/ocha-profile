@@ -24,28 +24,26 @@
   <link rel="stylesheet" href="css/blog.css?v=20261213b">
   <style>
     .journal-title .journal-meta {
-      gap: 8px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      min-height: 26px;
     }
 
-    .journal-title .journal-meta::before,
-    .journal-title .journal-meta::after {
-      content: "";
-      flex: 1;
+    .journal-rule {
       height: 1px;
       background: #b8cfc5;
-      order: 1;
+      align-self: center;
     }
 
-    .journal-title .tea-sprig {
-      order: 2;
-      width: clamp(54px, 15vw, 68px);
-      height: auto;
+    .journal-body + .journal-rule {
+      width: 4rem;
+      margin: 32px auto 0;
     }
 
-    .journal-title .journal-meta::after { order: 3; }
+    .journal .journal-end { margin-top: 32px; }
 
     .journal-title .journal-category {
-      order: 4;
       font-weight: 600;
       letter-spacing: .06em;
     }
@@ -101,16 +99,12 @@
         <header class="journal-title">
           <div class="journal-meta">
             <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y/%-m/%-d' }}</time>
-            <svg class="tea-sprig" aria-hidden="true" viewBox="0 0 72 38" fill="none">
-              <path d="M35 33Q34 22 44 9M35 31L16 18M35 32L56 23" stroke="#325f50" stroke-width="1.7" stroke-linecap="round"/>
-              <path fill="#427961" d="M32 28C17 31 10 22 3 12C16 11 29 13 32 28Z"/>
-              <path fill="#8daa62" d="M37 23C31 14 39 6 49 1C49 11 47 19 37 23Z"/>
-              <path fill="#205d50" d="M39 30C42 17 55 14 70 14C63 26 53 33 39 30Z"/>
-              <path stroke="#f3f6dc" stroke-width="1.1" stroke-linecap="round" d="M31 27Q22 19 9 15M22 21L19 16M25 23L18 24M38 21L46 6M41 29Q51 21 64 17M50 23L54 18M47 25L55 26"/>
-            </svg>
-            {% for category in page.categories %}
-              <span class="journal-category">{{ category | escape }}</span>
-            {% endfor %}
+            <span class="journal-rule" aria-hidden="true"></span>
+            <span class="journal-categories">
+              {% for category in page.categories %}
+                <span class="journal-category">{{ category | escape }}</span>
+              {% endfor %}
+            </span>
           </div>
           {% if cover != '' %}
             <img class="journal-cover" src="{{ cover | relative_url | escape }}"
@@ -119,6 +113,7 @@
           <h1>{{ page.title | escape | replace: 'を', 'を<wbr>' }}</h1>
         </header>
         <div class="journal-body">{{ content }}</div>
+        <div class="journal-rule" aria-hidden="true"></div>
       </article>
       <nav class="journal-end" aria-label="ブログ内の移動">
         <a href="blog.html">ブログ一覧をみる</a>

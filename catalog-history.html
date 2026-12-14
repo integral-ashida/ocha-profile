@@ -8,15 +8,73 @@
   <title>更新履歴｜日本の主なゲンゴロウ</title>
   <meta name="description" content="日本の主なゲンゴロウの更新履歴。追加した種と、標本・採集記録の更新を新しい順に掲載しています。">
   <style>
-    :root { color: #26332c; background: #eef2eb; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
-    body { max-width: 40rem; margin: auto; padding: 2rem clamp(1.25rem, 5vw, 3rem) 4rem; }
-    a { color: #304f42; text-underline-offset: .22em; }
+    :root {
+      color: #233431;
+      background: #faf9f4;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      --green: #205b51;
+      --inset: clamp(20px, 5vw, 48px);
+    }
+    body { margin: 0; }
+    main, nav { max-width: 44rem; margin-inline: auto; padding-inline: var(--inset); }
+    header {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-inline: calc(-1 * var(--inset));
+      padding: 24px var(--inset) 22px;
+      background: #e9eee8;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: url("images/web/rireki.webp") center / cover no-repeat;
+      opacity: .78;
+      mask-image: linear-gradient(to right, transparent 8%, #0001 37%, black 80%);
+    }
+    @media (max-width: 500px) {
+      header::before {
+        mask-image: linear-gradient(to right, transparent 20%, #0001 48%, black 90%);
+      }
+    }
+    header p { font-size: .8rem; letter-spacing: .075em; color: #46665d; }
+    h1 { margin: 4px 0 0; font-size: clamp(1.7rem, 4vw, 2rem); letter-spacing: .065em; line-height: 1.35; }
+
+    #releases { padding-block: 4px; }
+    article { padding-block: 18px; }
+    article + article { border-top: 1px solid #d6dfd9; }
+    h2 {
+      margin: 0 0 4px;
+      font-size: .875rem;
+      font-weight: 600;
+      line-height: 21px;
+      color: #526761;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .035em;
+    }
+    article:first-child h2 { color: var(--green); }
+    p a { display: inline-block; max-width: 100%; }
+    p { margin: 0; line-height: 1.75; line-break: strict; text-wrap: balance; }
+    a { color: var(--green); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
     a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-    nav { font-size: .875rem; }
-    h1 { margin: 2.75rem 0 2rem; font-size: 1.75rem; }
-    article { margin: 0 0 1.75rem; }
-    h2 { margin: 0 0 .35rem; color: #546259; font-size: .9rem; font-variant-numeric: tabular-nums; }
-    p { margin: 0; line-height: 1.8; }
+    nav { padding-bottom: 36px; }
+    nav a { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; font-size: .9rem; }
+    nav a::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-left: 1.5px solid;
+      border-bottom: 1.5px solid;
+      transform: rotate(45deg);
+    }
+    @media (min-width: 700px) {
+      header { padding-block: 36px; }
+      article { display: grid; grid-template-columns: 8rem 1fr; padding-block: 24px; }
+      h2 { margin-top: 3px; }
+    }
   </style>
   <script defer src="js/catalog-releases.js?v=20261207"></script>
 <!-- Google Analytics -->
@@ -29,13 +87,16 @@
 </script>
 </head>
 <body>
-  <nav><a href="db.html">日本の主なゲンゴロウへ戻る</a></nav>
   <main>
-    <h1>更新履歴</h1>
+    <header>
+      <p>日本の主なゲンゴロウ</p>
+      <h1>更新履歴</h1>
+    </header>
     <div id="releases"></div>
     <noscript>2026/12/7　<a href="species-kayahashikurohime.html">カヤハシクロヒメゲンゴロウ</a>を追加しました。<br>
     2026/12/3　ウスイロシマゲンゴロウのコメントを更新しました。<br>
     2026/11/21　『日本の主なゲンゴロウ』を公開しました。</noscript>
   </main>
+  <nav><a href="db.html">日本の主なゲンゴロウへ戻る</a></nav>
 </body>
 </html>
