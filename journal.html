@@ -24,47 +24,33 @@
   <link rel="stylesheet" href="css/blog.css?v=20261213b">
   <style>
     .journal-title .journal-meta {
-      gap: 12px;
+      gap: 8px;
     }
 
+    .journal-title .journal-meta::before,
     .journal-title .journal-meta::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: #d5e3dc;
+      background: #b8cfc5;
+      order: 1;
     }
 
+    .journal-title .tea-sprig {
+      order: 2;
+      width: clamp(54px, 15vw, 68px);
+      height: auto;
+    }
+
+    .journal-title .journal-meta::after { order: 3; }
+
     .journal-title .journal-category {
-      order: 1;
-      display: inline-flex;
-      align-items: center;
+      order: 4;
       font-weight: 600;
       letter-spacing: .06em;
     }
 
-    /* お茶の二枚葉 */
-    .journal-title .journal-category::before,
-    .journal-title .journal-category::after {
-      content: "";
-      width: 8px;
-      height: 5px;
-      border-radius: 0 100% 0 100%;
-      background: #699581;
-      margin: 3px 0 0;
-    }
-
-    .journal-title .journal-category::before {
-      order: -2;
-    }
-
-    .journal-title .journal-category::after {
-      order: -1;
-      width: 10px;
-      height: 7px;
-      margin: 0 7px 2px 0;
-      transform: scaleX(-1);
-      background: var(--accent);
-    }
+    .journal-title .journal-category::before { content: none; }
 
     .journal-title .journal-cover {
       display: block;
@@ -113,7 +99,19 @@
     {% else %}
       <article>
         <header class="journal-title">
-          {% include journal-meta.html entry=page %}
+          <div class="journal-meta">
+            <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y/%-m/%-d' }}</time>
+            <svg class="tea-sprig" aria-hidden="true" viewBox="0 0 72 38" fill="none">
+              <path d="M35 33Q34 22 44 9M35 31L16 18M35 32L56 23" stroke="#325f50" stroke-width="1.7" stroke-linecap="round"/>
+              <path fill="#427961" d="M32 28C17 31 10 22 3 12C16 11 29 13 32 28Z"/>
+              <path fill="#8daa62" d="M37 23C31 14 39 6 49 1C49 11 47 19 37 23Z"/>
+              <path fill="#205d50" d="M39 30C42 17 55 14 70 14C63 26 53 33 39 30Z"/>
+              <path stroke="#f3f6dc" stroke-width="1.1" stroke-linecap="round" d="M31 27Q22 19 9 15M22 21L19 16M25 23L18 24M38 21L46 6M41 29Q51 21 64 17M50 23L54 18M47 25L55 26"/>
+            </svg>
+            {% for category in page.categories %}
+              <span class="journal-category">{{ category | escape }}</span>
+            {% endfor %}
+          </div>
           {% if cover != '' %}
             <img class="journal-cover" src="{{ cover | relative_url | escape }}"
                  alt="{{ page.image_alt | default: '' | escape }}" fetchpriority="high">
