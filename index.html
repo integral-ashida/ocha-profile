@@ -28,6 +28,37 @@ layout: none
 @media (max-width: 600px) {
   .profile-intro .intro-copy { line-height: 1.8; }
 }
+
+/* TOPの最新3件 */
+.journal-latest { margin-bottom: 18px; }
+.journal-latest h2 { font-size: .95rem; }
+.journal-latest .journal-heading a { font-size: .8125rem; }
+.journal-latest .journal-category { display: none; }
+.journal-latest .journal-row {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  min-height: 46px;
+  padding: 9px 20px 9px 0;
+}
+.journal-latest .journal-meta {
+  font-size: .75rem;
+  white-space: nowrap;
+}
+.journal-latest .journal-link-title {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.journal-latest .journal-row::after {
+  width: 6px;
+  height: 6px;
+  right: 5px;
+}
+@media (max-width: 359px) {
+  .journal-latest .journal-row { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 
@@ -56,7 +87,7 @@ layout: none
 
     <section class="journal-latest" aria-labelledby="journal-heading">
       <div class="journal-heading">
-        <h2 id="journal-heading">ブログ</h2>
+        <h2 id="journal-heading">最近のブログ</h2>
         <a href="blog.html">一覧をみる</a>
       </div>
       {% for post in site.posts limit:3 %}
