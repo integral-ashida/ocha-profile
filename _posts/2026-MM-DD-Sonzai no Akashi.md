@@ -1,5 +1,5 @@
 ---
-title: "わたしが好きな世界をつくる"
+title: "これが短い物語なら"
 category: エッセイ
 image: images/blog/my_world.webp
 published: false
