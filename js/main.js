@@ -51,3 +51,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 好きなものへの入口は一旦非表示。
 document.querySelectorAll('a[href="favorites.html"]').forEach(link => link.remove());
+
+// 旧メニューのあるページにも、TOPの次にブログを追加する。
+const mainMenu = header?.querySelector('.global-nav');
+const topLink = mainMenu?.querySelector('a[href="index.html"]');
+if (topLink && !mainMenu.querySelector('a[href="blog.html"]')) {
+  const blogLink = document.createElement('a');
+  blogLink.href = 'blog.html';
+  blogLink.textContent = 'ブログ';
+  topLink.after(blogLink);
+}
+
+// 各ページ共通の季節の風景
+if (header?.querySelector('.brand') && header.querySelector('.global-nav')) {
+  const sceneScript = document.createElement('script');
+  sceneScript.src = 'js/seasons.js';
+  document.head.append(sceneScript);
+}
