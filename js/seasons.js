@@ -394,11 +394,9 @@
 
 
   const months = [fuji,plum,hina,showers,carp,fireflies,tanabata,fireworks,moon,meadow,showers,christmas];
-  const names = ['初日の出','梅とメジロ','ひな祭り','桜吹雪','こいのぼり','蛍の夜','七夕','水辺の花火大会','月見','赤とんぼ','紅葉','クリスマス'];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const japan=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric'});
-  const today=()=>japan.format(new Date());
-  const thisMonth=()=>Number(today().split('/')[1]);
+  const monthInJapan=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',month:'numeric'});
+  const thisMonth=()=>Number(monthInJapan.format(new Date()));
 
   function render(target,m,w) {
     motion.length=0;
@@ -548,126 +546,47 @@
       abdomen+path('M67 17L69 17L72 31H66Z',dark)+back+thorax+head+front+leg+'</g></svg>';
   }
 
-  // 季節は日本時間。記録は同じブラウザの中に保存する。
-  const prefix='ocha.encounters.v1.';
-  const memory=new Map();
-  let temporary=false;
-  function read(key,session=false) {
-    try {
-      const data=(session?sessionStorage:localStorage).getItem(prefix+key);
-      if(data) return JSON.parse(data);
-    } catch { temporary=true; }
-    return memory.get(key);
+  // ページ間でゲンゴロウの出現タイミングを引き継ぐ。
+  const timerKey='ocha.encounters.v1.clock';
+  function readClock() {
+    try { return JSON.parse(sessionStorage.getItem(timerKey)); }
+    catch { return null; }
   }
-  function save(key,value,session=false) {
-    memory.set(key,value);
-    try { (session?sessionStorage:localStorage).setItem(prefix+key,JSON.stringify(value)); }
-    catch { temporary=true; }
-  }
-  function visit(m) {
-    if(!read('month'+m)) save('month'+m,today());
+  function persist() {
+    try { sessionStorage.setItem(timerKey,JSON.stringify(clock)); }
+    catch { /* 保存が無効でも、このページ内では泳がせる。 */ }
   }
 
   const wrap=document.createElement('div');
   wrap.id='ocha-season';
-  wrap.innerHTML=`<button type="button" aria-label="獲得した背景を開く" aria-haspopup="dialog" class="open-log">
-    <span id="ocha-view"></span>
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-      <path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/>
-      <path d="M5 9L9 10M5 12L9 13M15 10L19 9M15 13L19 12"/>
-    </svg></button>
-    <span class="swimmer" aria-hidden="true" hidden></span>`;
+  wrap.setAttribute('aria-hidden','true');
+  wrap.innerHTML='<span id="ocha-view"></span><span class="swimmer" hidden></span>';
   bar.append(wrap);
-  const opener=wrap.querySelector('.open-log');
   const scene=wrap.querySelector('#ocha-view');
   const bug=wrap.querySelector('.swimmer');
-  const book=document.createElement('dialog');
-  book.id='ocha-book';
-  book.setAttribute('aria-labelledby','ocha-title');
-  document.body.append(book);
-
-  let mainMotion,previewMotion;
+  let mainMotion;
   function sync() {
-    const active=!book.open && !document.hidden && !wrap.hidden;
+    const active=!document.hidden && !wrap.hidden;
     if(!bug.hidden && !reduced.matches && swim) {
       for(const animation of [swim,...legs]) active?animation.play():animation.pause();
     }
     mainMotion?.(active);
-    previewMotion?.(book.open);
   }
-  function preview(m) {
-    if(!read('month'+m)) return;
-    previewMotion?.(false);
-    const stage=book.querySelector('#ocha-replay');
-    previewMotion=render(stage,m,280);
-    book.querySelector('.caption').textContent=m+'月　'+names[m-1]+'　｜　初訪問 '+read('month'+m);
-    for(const button of book.querySelectorAll('[data-month]')) {
-      button.setAttribute('aria-pressed',Number(button.dataset.month)===m);
-    }
-    sync();
-  }
-
-  function openBook() {
-    const current=thisMonth();
-    visit(current);
-    const dates=names.map((_,i)=>read('month'+(i+1)));
-    book.innerHTML=`<div class="book-head"><h2 id="ocha-title">獲得した背景 <small>${dates.filter(Boolean).length} / 12</small></h2><form method="dialog"><button aria-label="閉じる" autofocus>×</button></form></div>
-      <div class="book-body">
-        <div id="ocha-replay"></div><p class="caption" aria-live="polite"></p>
-        <div class="calendar">${dates.map((d,i)=>`<button data-month="${i+1}" ${d?'':'disabled'} aria-label="${i+1}月 ${d?names[i]:'未訪問'}">${i+1}月</button>`).join('')}</div>
-        <p>${temporary?'このページを閉じると記録が消えることがあります。':'記録はこのブラウザに保存されます。'}</p>
-      </div>`;
-    book.showModal();
-    book.scrollTop=0;
-    preview(current);
-  }
-  opener.addEventListener('click',openBook);
-  book.addEventListener('click',e=>{
-    const month=e.target.closest('[data-month]');
-    if(month) preview(Number(month.dataset.month));
-    if(e.target===book) {
-      const box=book.getBoundingClientRect();
-      if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) book.close();
-    }
-  });
-  book.addEventListener('close',()=>{
-    previewMotion?.(false);
-    previewMotion=null;
-    if(!book.open) book.replaceChildren();
-    sync();
-  });
-
 
   const style=document.createElement('style');
   style.textContent=`
-    #ocha-season{position:absolute;z-index:1;height:44px;user-select:none}
-    #ocha-season button,#ocha-book button{appearance:none;font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0;touch-action:manipulation}
-    #ocha-season .open-log{display:grid;grid-template-columns:1fr 26px;width:100%;height:100%;align-items:center;color:#365d55}
-    #ocha-season .open-log>svg{width:18px;margin-left:auto}
-    #ocha-view,#ocha-replay{display:block;position:relative;overflow:hidden}
+    #ocha-season{position:absolute;z-index:1;height:44px;user-select:none;pointer-events:none;display:grid;align-items:center}
+    #ocha-season[hidden]{display:none}
+    #ocha-view{display:block;position:relative;overflow:hidden}
     #ocha-view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
     #ocha-season .swimmer{pointer-events:none;position:absolute;top:0;left:0;width:44px;height:44px;filter:drop-shadow(0 0 .5px #c1ecf4)}
     #ocha-season .swimmer[hidden]{display:none}
     #ocha-season .swimmer svg{display:block;position:absolute;left:0;right:0;margin:auto;pointer-events:none}
-    #ocha-book{margin:auto;box-sizing:border-box;border:0;border-radius:20px;padding:0;background:#faf9f4;color:#193e38;width:min(94vw,510px);max-height:86vh;max-height:86dvh;overscroll-behavior:contain;font:14px/1.6 system-ui;box-shadow:0 20px 70px #00251f35}
-    #ocha-book::backdrop{background:#0c292768}
-    #ocha-book .book-head{position:sticky;top:0;background:#faf9f4;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 4px 20px;z-index:1}
-    #ocha-book h2{font:bold 21px system-ui;margin:0;letter-spacing:.06em}
-    #ocha-book form{margin:0}
-    #ocha-book form button{width:44px;height:44px;font-size:25px}
-    #ocha-book .book-body{padding:0 18px 20px}
-    #ocha-book small{font:12px system-ui;color:#526f67}
-    #ocha-replay{aspect-ratio:280/48;border-radius:9px}
-    #ocha-book p{font:12px/1.7 system-ui;color:#52645e;margin:6px 0 0}
-    #ocha-book .calendar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:12px 0 10px}
-    #ocha-book .calendar button{border-radius:8px;background:#deebe3;min-height:42px;font-size:13px}
-    #ocha-book .calendar button:disabled{background:#efeee8;color:#888e88;cursor:default}
-    #ocha-book button[aria-pressed=true]{background:#24584f;color:white}
   `;
   document.head.append(style);
 
   const randomWait=()=>55+Math.floor(Math.random()*31);
-  let clock=read('clock',true)||{remaining:randomWait()-25};
+  let clock=readClock()||{remaining:randomWait()-25};
   let swim;
   let legs=[];
   function hideBug() {
@@ -734,7 +653,7 @@
   function next() {
     hideBug();
     clock={remaining:randomWait(),previous:clock.type};
-    save('clock',clock,true);
+    persist();
   }
   let previous;
   function draw() {
@@ -753,7 +672,6 @@
     const width=Math.min(460,Math.floor(space-12));
     wrap.hidden=width<72;
     const m=thisMonth();
-    visit(m);
     if(wrap.hidden) {
       previous=null;
       mainMotion?.(false);
@@ -766,10 +684,9 @@
     const key=m+'-'+width;
     if(previous===key) return;
     previous=key;
-    const w=width-26;
-    scene.style.height=Math.min(48,w*48/154)+'px';
+    scene.style.height=Math.min(48,width*48/154)+'px';
     mainMotion?.(false);
-    mainMotion=render(scene,m,Math.max(154,w));
+    mainMotion=render(scene,m,Math.max(154,width));
     if(clock.type!==undefined) showBug();
     sync();
   }
@@ -777,7 +694,6 @@
     if(!document.hidden) draw();
     sync();
   }
-  function persist() {save('clock',clock,true)}
   const observer=new ResizeObserver(draw);
   for(const item of bar.querySelectorAll('.brand,.catalog-link,.global-nav')) observer.observe(item);
   observer.observe(bar);
@@ -786,7 +702,7 @@
   window.addEventListener('pagehide',persist);
   window.addEventListener('pageshow',e=>{
     if(e.persisted) {
-      clock=read('clock',true)||clock;
+      clock=readClock()||clock;
       hideBug();
       previous=null;
     }
@@ -799,7 +715,7 @@
   setInterval(()=>{
     if(document.hidden) return;
     if(previous && !previous.startsWith(thisMonth()+'-')) draw();
-    if(book.open || wrap.hidden) return;
+    if(wrap.hidden) return;
     clock.remaining--;
     if(clock.remaining<=0) {
       if(clock.type!==undefined) return next();
