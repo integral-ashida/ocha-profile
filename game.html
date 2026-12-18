@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070713">
   <title>夕凪のかくれんぼ｜ホラーゲーム｜お茶。</title>
-  <meta name="description" content="十二年前、かくれんぼの途中で消えた友達から、きのう返事があった。森の中の児童養護施設「夕凪の家」をめぐるPC向け探索ホラー。序章体験版。">
+  <meta name="description" content="12年越しのかくれんぼが、再び始まる。森の中の児童養護施設「夕凪の家」をめぐるPC向け探索ホラー。短編体験版。">
   <meta property="og:title" content="夕凪のかくれんぼ">
   <meta property="og:image" content="https://integral-ashida.github.io/ocha-profile/yunagi/cover.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="yunagi/style.css">
+  <link rel="stylesheet" href="yunagi/style.css?v=0607">
 </head>
 <body>
   <main id="frame">
@@ -18,16 +18,14 @@
       <div id="title">
         <div id="logo">
           <h1><span>夕凪</span><i>の</i><br><b>かくれんぼ</b></h1>
-          <p>序章<span></span>体験版</p>
+          <p>12年越しのかくれんぼが、再び始まる。</p>
         </div>
         <nav id="titleMenu" aria-label="タイトル"></nav>
         <a id="back" href="index.html">お茶。へ戻る</a>
         <p id="credit">制作　お茶。</p>
       </div>
-      <div id="roomName"></div>
       <div id="prompt"></div>
       <div id="stamp" role="status"></div>
-      <div id="goal"></div>
       <div id="veil" hidden></div>
       <div id="words" hidden>
         <div id="speaker"></div>
@@ -42,7 +40,7 @@
       <div id="cut" hidden></div>
     </div>
     <footer>
-      <span id="guide">方向キー　選択　／　Z・Enter　決定</span>
+      <span id="guide">方向キー　選択　／　Space　決定</span>
       <div>
         <button id="mute">音あり</button>
         <button id="full">全画面</button>
@@ -50,7 +48,8 @@
     </footer>
     <noscript>JavaScript を有効にしてください。</noscript>
   </main>
-  <script src="yunagi/sound.js"></script>
-  <script src="yunagi/game.js"></script>
+  <script src="yunagi/sound.js?v=0607"></script>
+  <script src="yunagi/stage.js?v=0607"></script>
+  <script src="yunagi/game.js?v=0607"></script>
 </body>
 </html>
