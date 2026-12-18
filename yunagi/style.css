@@ -1,0 +1,85 @@
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+:root {
+  color-scheme:dark;
+  --ink:#fff3d9; --gold:#ffd496; --red:#dd5041;
+  --serif:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif CJK JP","MS PMincho",serif;
+}
+body { margin:0; background:#050510; color:var(--ink); font-family:var(--serif); min-height:100dvh; display:grid; place-items:center }
+button, a { color:inherit; font:inherit; border:0; background:none; cursor:pointer; text-decoration:none }
+button { padding:0; touch-action:manipulation }
+button:focus-visible,a:focus-visible { outline:1px dotted var(--gold); outline-offset:3px }
+#frame { width:min(100vw, calc((100dvh - 40px) * 16 / 9), 1920px); container-type:inline-size; user-select:none }
+#stage { aspect-ratio:16/9; overflow:hidden; position:relative; isolation:isolate; background:#05040b; box-shadow:0 0 80px #090716 }
+canvas,#title,#cut,#veil { position:absolute; inset:0; width:100%; height:100% }
+canvas { image-rendering:pixelated }
+#title { background:linear-gradient(90deg,#04031366,transparent 56%),url(cover.png) center/cover; text-shadow:0 2px 9px #05000c }
+#title::before { content:''; position:absolute; inset:0; background:linear-gradient(0deg,#060413a1,transparent 19%); pointer-events:none }
+#title::after {
+  content:''; position:absolute; left:66.5%; top:30%; width:15%; aspect-ratio:1;
+  background:radial-gradient(closest-side,#fff2ae96,#ff97205c 26%,#ff5a0022 52%,transparent);
+  opacity:.22; pointer-events:none; mix-blend-mode:screen;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #title::after { animation:window-light 12s ease-in-out infinite }
+}
+@keyframes window-light {
+  0%, 20%, 29%, 37%, 48%, 74%, 100% { opacity:.08 }
+  22%, 31%, 39%, 61% { opacity:1 }
+}
+#logo { position:absolute; top:13%; left:7%; transform:rotate(-3deg); color:#fff0d5 }
+h1 { font-size:9.2cqw; line-height:1; font-weight:600; letter-spacing:.055em; margin:0; text-shadow:.05em .035em 0 #45142288,0 0 24px #f06e3044 }
+h1 span { display:inline-block; transform:scaleY(1.12); margin-left:.03em; letter-spacing:.12em }
+h1 span::first-letter { color:#ff7657 }
+h1 i { font-size:.49em; font-weight:400; display:inline-block; transform:translate(-.19em,.17em) rotate(6deg) }
+h1 b { display:block; font-size:.66em; margin:.24em 0 0 .85em; font-weight:500; letter-spacing:.082em }
+#logo p { display:flex; gap:1em; align-items:center; font-size:1.08cqw; letter-spacing:.43em; justify-content:flex-end; color:#f3c690; margin:1.5em 0 0 }
+#logo p span { background:#d59167; height:1px; width:3.6em }
+#titleMenu { position:absolute; left:13.8%; top:56%; display:grid; font-size:1.87cqw; letter-spacing:.2em; min-width:20cqw }
+#titleMenu button,#buttons button { padding:.34em 1.35em; letter-spacing:.14em; text-align:left; line-height:1.5; position:relative }
+button:disabled { opacity:.46; cursor:default }
+.selected { color:var(--gold); text-shadow:0 0 9px #f65039aa }
+.selected::before { content:'◆'; position:absolute; top:50%; left:.15em; transform:translateY(-50%); color:#f55a41; font-size:.57em }
+#back,#credit { position:absolute; bottom:4%; font-size:1.2cqw; letter-spacing:.16em; color:#ded5c9; margin:0 }
+#back { left:4% }
+#back::before { content:'←　' }
+#credit { right:4% }
+footer { display:flex; align-items:center; justify-content:space-between; font:clamp(11px,1.2cqw,15px)/1.5 system-ui,sans-serif; color:#aca9b2; height:40px; padding:0 .8em }
+footer button { margin-left:1.4em }
+footer button:hover,#back:hover { color:var(--gold) }
+#roomName,#stamp,#prompt,#goal { position:absolute; font-size:1.58cqw; letter-spacing:.08em; text-shadow:0 1px 5px #000; pointer-events:none }
+#roomName { top:4%; left:0; padding:.5em 2em .5em 1.4em; background:linear-gradient(90deg,#090b18de,transparent); transition:opacity .65s }
+#stamp { top:4%; right:3%; font-size:1.32cqw; padding:.5em .9em; background:#070615da }
+#prompt,#goal { bottom:4%; left:50%; transform:translateX(-50%); padding:.45em 1.25em; background:#080818e6; border:1px solid #e9d4a45e; white-space:nowrap }
+#goal { top:4%; bottom:auto; border-color:#b42539; color:#fff1d8 }
+#stamp:empty,#goal:empty,#prompt:empty,#roomName:empty { display:none }
+#veil { background:#03030db8 }
+#words,#panel {
+  position:absolute; color:#f8f1df; background:linear-gradient(115deg,#101222fa,#0a0914fc);
+  border:1px solid #be9e70; box-shadow:0 .5em 3em #01010b88,inset 0 0 0 3px #100f19,inset 0 0 0 4px #9c835659
+}
+#words { left:6%; right:6%; bottom:4.5%; padding:2.1% 4% 2.4%; min-height:23%; font-size:2.02cqw; line-height:1.75; cursor:pointer }
+#words.upper { top:4.5%; bottom:auto }
+#speaker { color:var(--gold); font-size:.85em; letter-spacing:.17em; margin-bottom:.18em }
+#bodyText { white-space:pre-line; letter-spacing:.04em }
+#more { position:absolute; bottom:.8em; right:1.8em; font-size:.56em; color:var(--gold); animation:breathe 1s ease-in-out infinite alternate }
+@keyframes breathe { to { opacity:.35; transform:translateY(.2em) } }
+#panel { left:50%; top:50%; width:62%; transform:translate(-50%,-50%); padding:2.2cqw 3.2cqw; font-size:1.65cqw; max-height:95%; overflow:auto }
+#heading { font-size:1.33em; letter-spacing:.18em; font-weight:500; text-align:center; margin:0; color:var(--gold) }
+#details { margin:.85em auto; white-space:pre-line; line-height:1.77; font-size:.96em }
+#details:empty { margin-top:0 }
+#buttons { border-top:1px solid #91795963; display:grid; padding-top:.55em }
+#buttons .selected { background:linear-gradient(90deg,#86263040,transparent) }
+#buttons button { padding:.26em 1.5em; font-size:.98em }
+#panel.keys { width:56%; text-align:center }
+.keys #buttons { display:flex; justify-content:center; gap:.46em }
+.keys #buttons button { flex:1; color:#14101d; background:#ede5cf; border-bottom:.35em solid #a4907a; padding:2.2em .1em .4em; text-align:center; font-weight:bold }
+.keys #buttons button.selected { background:#f3c273; border-color:#9a361a }
+.keys #buttons button::before { content:none }
+#cut { background:#03030b; color:#eee4d0; display:grid; place-content:center; white-space:pre-line; text-align:center; line-height:2.1; font-size:2cqw; letter-spacing:.22em; cursor:pointer }
+#cut.ending { background:linear-gradient(#060616b0,#040413ef),url(cover.png) center/cover }
+#cut small { font:1.2cqw system-ui; margin-top:3em; letter-spacing:.2em; color:#d6b68a }
+#frame:fullscreen { width:100vw; height:100dvh; display:grid; align-content:center; justify-items:center; background:#020209 }
+#frame:fullscreen #stage { width:min(100vw,177.7778dvh); container-type:inline-size }
+#frame:fullscreen footer { display:none }
+@media (max-width:760px) { #guide { font-size:10px } footer button { margin-left:6px } }
