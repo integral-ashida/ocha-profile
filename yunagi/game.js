@@ -51,7 +51,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=summer13';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=summer14';document.head.appendChild(node)
     });
     return backup
  }
@@ -60,7 +60,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer13',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer14',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -89,10 +89,11 @@
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
    if(s.menu?.title&&s.menuAlpha<.45)info='';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
-   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる｜+Shift　走る｜X　メニュー';
+   else if(s.mode==='film')info=touch?'タップ　コマを選ぶ':'←→　コマ送り｜Space　映す｜X　戻る';
+   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる｜+Shift　'+(s.autoRun?'歩く':'走る')+'｜X　メニュー';
    else if(s.mode==='count'&&s.number<10)info=touch?'タップ　数える':'Space　数える';
    else if(s.mode==='count'&&!s.countDone)info='';
-   else if(s.line||s.mode==='end')info=touch?'タップ　進む':'Space　進む';
+   else if(s.line||s.mode==='end'||s.mode==='threshold')info=touch?'タップ　進む':'Space　進む';
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
    const id=[info,cue,s.title].join('/');
    if(id===old)return;
@@ -110,7 +111,7 @@
       const axis=(k,n)=>Number(held.has(k)||held.has(n));
       const x=axis('ArrowRight','KeyD')-axis('ArrowLeft','KeyA'),y=axis('ArrowDown','KeyS')-axis('ArrowUp','KeyW');
       game.tick(dt,x,y,!!axis('ShiftLeft','ShiftRight'));
-      const tv=s.room==='playroom'&&s.examined['playroom/tv']%2===1;
+      const tv=!s.dusk.sunset&&s.room==='playroom'&&s.examined['playroom/tv']%2===1;
       Sound.tick(dt,!!s.menu&&!s.title,tv);renderer.paint(s);update()
     }
     requestAnimationFrame(run)
@@ -128,6 +129,7 @@
    e.preventDefault();Sound.unlock();clearMoves();
    const pt=point(e);
    if(s.menu?.title&&s.menuAlpha<.45)return;
+   else if(s.mode==='film')game.clickFilm(...pt);
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
    else{
      const [x,y]=renderer.world(...pt),p=s.kids[0];
@@ -146,6 +148,7 @@
     else if(k==='KeyF')el('full').click();
     else if(['Escape','KeyX','Backspace'].includes(k))game.pause();
     else if(['Space','Enter','KeyZ'].includes(k))game.interact();
+    else if(s.mode==='film')game.turnFilm(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k)?-1:1);
     else if(s.menu){if(!k.startsWith('Shift'))game.moveMenu(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k)?-1:1)}
     else if(s.mode==='play'||s.changing)held.add(k)
  };

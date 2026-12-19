@@ -29,7 +29,7 @@ const Sound=(()=>{
  let ending=false,fadeTime=0;
  const mix={open:.23,close:.16,stairs:.84,bell:.59,gram:.80,keys:.32,room:.197,garden:.168};
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer13';
+ let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer14';
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
@@ -94,13 +94,14 @@ const Sound=(()=>{
  function stairs(){
    for(let i=0;i<4;i++){air(285+i*11,1,.17,.09*mix.stairs,i*.145);osc(129+i*3,85,.15,.038*mix.stairs,.145*i)}
  }
- function below(){
+ function below(silent=false){
    ending=true;fadeTime=0;quiet=record=0;
    if(ctx){
      // ピアノや蓄音機を直前に調べた場合も、予約した音までまとめて消す。
      instruments.gain.setTargetAtTime(0,ctx.currentTime,.11);
      if(musicGain)musicGain.gain.setTargetAtTime(0,ctx.currentTime,.11);
    }
+   if(silent)return;
    for(let i=0;i<3;i++){
      const d=.21+i*.33;
      air(230,1,.32,.076,d);osc(99,79,.23,.047,d)
@@ -175,7 +176,50 @@ const Sound=(()=>{
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){piano.pause();ctx?.suspend().catch(()=>{})}else if(awake)unlock()
  });
- return {unlock,tick,step,birds,bird,door,key,gramophone,stairs,below,melody,switchOn,
+ // 個々の物音を短い反射音と合わせる。音楽を止めた後も物音だけは残す。
+ function effect(id,j,shade){
+   switch(id){
+     case 'knock':case 'reply':{
+       const far=id==='reply',p=far?176:237;
+       osc(p,p*.72,.24,.067,0,'sine',.003);
+       osc(p*2.1,p*2,.16,.024,.003,'triangle',.003);
+       air(far?540:980,1,.11,.075,0,.003);
+       osc(p,p*.92,.33,.021,far?.115:.055);break
+     }
+     case 'glass':
+       osc(784,761,.88,.023);osc(987,990,1.1,.02,.018);air(656,3,.83,.025);break;
+     case 'dusk':
+       air(366,.8,3.9,.073,0,.88);osc(126,70,3,.048,0,'sine',.76);break;
+     case 'snap':
+       air(284,.66,.69,.127,0,.006);air(1888,.62,.19,.048,0,.01);
+       osc(123,52,.79,.091,0,'sine',.006);osc(825,780,1.3,.023,.02);break;
+     case 'slide':
+       for(let i=0;i<6;i++){air(330+i*25,2,.55,.062,.125*i,.07);osc(93,74,.45,.034,.133*i)}
+       osc(118,81,.38,.06,.81);break;
+     case 'china':
+       for(const n of [0,1,2]){let o=n*.065;air(5100,2,.13,.056,o,.008);osc(1153+n*83,1117+n*96,1.2,.023,o);osc(295,275,.34,.026,o)}
+       break;
+     case 'metal':osc(670,670,.74,.031);osc(1448,1450,.98,.019,.028);air(1240,2,.18,.06);break;
+     case 'move':air(490,.8,.45,.069,0,.056);osc(168,113,.24,.05,.15);break;
+     case 'hurry':
+       for(let i=0;i<13;i++){let level=1-Math.abs(i-6)*.135;air(349,1,.27,.087*level,i*.208);osc(133,84,.26,.053*level,.208*i)}
+       break;
+     case 'cut':air(881,1,.72,.079,0,.19);osc(142,52,.96,.075,0,'sine',.16);break;
+     case 'film':
+       for(let i=0;i<12;i++){air(901,1,.17,.046,.09*i,.009);osc(211,145,.085,.011,.09*i)}
+       break;
+     case 'phone':
+       for(let i=0;i<2;i++){let n=i*.59;osc(124,122,.55,.048,n,'triangle',.058);osc(247,242,.51,.018,n+.01,'sine',.065);air(319,2,.53,.045,n,.116)}
+       break;
+     case 'note':{
+       let f=[392,493.88,587.33][j],vol=shade?.023:.045;
+       osc(f,f*.998,1.5,vol);osc(f*2,f*2.003,1.09,vol*.52);osc(f*3.004,f*3.16,.56,vol*.15);
+       air(shade?911:2413,2,.36,.047);break
+     }
+   }
+ }
+
+ return {effect,unlock,tick,step,birds,bird,door,key,gramophone,stairs,below,melody,switchOn,
  inside(){inside=true;started=true;quiet=1.35},
  get enabled(){return enabled},toggle(){enabled=!enabled;refresh();try{localStorage.setItem('mado.oto',enabled?'on':'off')}catch{}},
  room(v){

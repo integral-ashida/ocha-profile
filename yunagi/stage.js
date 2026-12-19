@@ -100,13 +100,36 @@ function stageRenderer(canvas,images,create,layer=null){
       ctx.save();ctx.globalAlpha=(1-s.fade)*Math.min(1,(s.labelUntil-s.t)*2);
       fill(36,32,335,62,'#0b1015d9');fill(36,32,3,62,gold);word(s.roomLabel,203,76,31);ctx.restore()
    }
+   if(s.mode==='threshold'){ctx.save();ctx.globalAlpha=.85;word('　▷　',C,834,39);ctx.restore()}
+   if(s.mode==='film'){
+     word('第　'+String(s.frame+1).replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+65248))+'　コマ',624,53,32,gold);
+     for(let [x,w,l] of [[51,283,'◀　戻す'],[371,506,'このコマを映す'],[914,283,'送る　▶']]){
+        panel(x,747,w,128);word(l,x+w/2,825,38,cream,'center',400)
+     }
+   }
+
+   if(s.fx?.kind==='phone'){
+     const u=s.fx.u;
+     fill(0,0,1248,936,'rgba(7,7,13,'+Math.min(1,u*5)+')');
+     ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,(u-.10)*5,(1-u)*6));
+     const dy=Math.round(2*Math.sin(u*108));
+     fill(C-183,164+dy,366,588,'#262533');fill(C-177,170+dy,354,576,'#111523');
+     const sky=ctx.createLinearGradient(0,200,0,659);
+     sky.addColorStop(0,'#283047');sky.addColorStop(1,'#11182b');
+     fill(C-165,206+dy,330,477,sky);fill(C-30,187+dy,60,3,'#64677b');
+     word('着信中',C,326+dy,34,'#b1c1db');
+     word('瀬底　紗名',C,438+dy,52,'#fff9ef','center',400);
+     rule(C,494+dy,142);fill(C-17,708+dy,34,6,'#44485b');
+     ctx.restore()
+   }
+
    if(s.line){
      let [i,str]=s.line,a=s.visible.split('\n'),y=685;
      const twoLines=str.includes('\n');
      if(s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
      if(i!=null)word(s.voice?'さな　（１階から）':names[i],94,y+65,45,s.voice?'#c2dafa':'#ffda8d','left',400);
-     a.forEach((l,j)=>word(i===null?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left',400));
+     a.forEach((l,j)=>word(i===null||str.startsWith('（')?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left',400));
      if(!s.typing&&(s.mode!=="count"||s.number<10||s.countDone)){
        ctx.strokeStyle=cream;ctx.lineWidth=3;let yy=y+204+3*Math.sin(s.t*4);
        ctx.beginPath();ctx.moveTo(1149,yy-8);ctx.lineTo(1162,yy+1);ctx.lineTo(1175,yy-8);ctx.stroke()
