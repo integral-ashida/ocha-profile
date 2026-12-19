@@ -1,7 +1,7 @@
 'use strict';
 function stageRenderer(canvas,images,create,layer=null){
  const scene=Field.painter(canvas,images,create);let ctx=canvas.getContext('2d');
- const face='"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif';
+ const face='"Hiragino Mincho ProN","Hiragino Mincho Pro","ヒラギノ明朝 ProN","HiraMinProN-W3","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif';
  const logo=titleLettering(create);
  const cream='#faf3de',gold='#eecd88',C=624;
  let camera={},boxes=[];

@@ -15,11 +15,66 @@
  if(!Array.isArray(Serifu.数える)||Serifu.数える.length!==10||Array.from(Serifu.数える).some(n=>typeof n!=='string'||!n.trim()))fail('数える・十行');
  const el=id=>document.getElementById(id),display=el('screen'),held=new Set();
  let store=null;try{store=localStorage}catch{}
- const assets={};
- await Promise.all(Object.entries(Field.assets).map(([k,path])=>new Promise((ok,no)=>{
-    const img=new Image();img.onload=()=>{assets[k]=img;ok()};img.onerror=no;
-    img.src='yunagi/'+path+'?v=walk4'
- })));
+ // 通常は個々の画像を使う。応答がない、または取得できない時だけ予備データで補う。
+ const assets={},entries=Object.entries(Field.assets),pending=new Map(),boot=window.madoBoot;
+ let done=0,idx=0,backup=null,backupMode=new URL(location.href).searchParams.has("retry");
+ const note=()=>{
+    const first=pending.keys().next().value||'画像';
+    boot.progress((backupMode?'画像を復元中　':'画像を読み込み中　')+done+' / '+entries.length,first+' の読み込みに時間がかかっています。')
+ };
+ function loadImage(path,url,ms){
+   return new Promise((resolve,reject)=>{
+     const img=new Image();pending.set(path,img);
+     let finished=false;
+     function settle(ok){
+       if(finished)return;
+       finished=true;clearTimeout(timer);clearInterval(poll);
+       pending.delete(path);img.onload=img.onerror=null;
+       if(ok)resolve(img);
+       else{img.removeAttribute('src');reject(new Error('画像を読み込めませんでした。　'+path))}
+     }
+     const check=()=>{if(img.complete&&img.naturalWidth>0)settle(true)};
+     const timer=setTimeout(()=>settle(false),ms),poll=setInterval(check,150);
+     img.onload=()=>settle(img.naturalWidth>0);img.onerror=()=>settle(false);
+     img.src=url;check()
+   })
+ }
+ function reserve(){
+    if(backup)return backup;
+    backupMode=true;note();
+    backup=new Promise((resolve,reject)=>{
+       const node=document.createElement('script');
+       function finish(){
+         node.onload=node.onerror=null;clearTimeout(timer);node.remove();
+         if(window.madoArt)resolve(window.madoArt);else reject(new Error('復元できませんでした'))
+       }
+       const timer=setTimeout(finish,11000);
+       node.setAttribute('data-optional','');node.onload=node.onerror=finish;
+       node.src='yunagi/reserve.js?v=mado81';document.head.appendChild(node)
+    });
+    return backup
+ }
+ // 通常の画像通信が全て詰まっても予備データを取りに行けるように同時取得は4件。
+ async function worker(){
+    while(idx<entries.length){
+      const [k,path]=entries[idx++];
+      if(!backupMode){
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=mado81',5200)}catch(e){console.warn(e.message)}
+      }
+      if(!assets[k]){
+         try{
+           const url=(await reserve())[path];
+           if(!url)throw new Error(path);
+           assets[k]=await loadImage(path,url,4000)
+         }catch(e){throw new Error('画像を読み込めませんでした。　'+path)}
+      }
+      done++;note()
+    }
+ }
+ note();
+ await Promise.all(Array.from({length:4},()=>worker()));
+ if(backup){backup=null;window.madoArt=null}
+ boot.progress('タイトルを準備しています');
  const author=el('author');
  const renderer=stageRenderer(display,assets,(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c},el('logo'));
  const game=prologue(store,Sound,assets),s=game.s;
@@ -97,5 +152,9 @@
 
  el('full').hidden=!document.fullscreenEnabled;
  el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true}};
- el('loading').hidden=true;renderer.paint(s);update();requestAnimationFrame(run)
-})().catch(err=>{console.error(err);document.getElementById('loading').textContent=err?.message?.startsWith('serifu.js')?err.message:'読み込めませんでした。ZIPを展開して開いてください。'});
+ renderer.paint(s);update();requestAnimationFrame(run);window.madoBoot.finish()
+})().catch(err=>{
+ console.error(err);
+ const msg=err&&err.message||'';
+ window.madoBoot.fail(/^(serifu\.js|画像)/.test(msg)?msg:'ゲームの起動に失敗しました。もう一度お試しください。')
+});

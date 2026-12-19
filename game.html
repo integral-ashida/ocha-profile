@@ -5,7 +5,7 @@
 <title>窓の外は夕暮れ｜お茶。</title>
 <meta name="description" content="夏の朝、いつものように、そうとふたりで館に遊びに来た。探索ゲーム『窓の外は夕暮れ』かくれんぼ。">
 <meta name="theme-color" content="#0a0b0c">
-<link rel="stylesheet" href="yunagi/style.css?v=house7">
+<link rel="stylesheet" href="yunagi/style.css?v=mado81">
 </head>
 <body>
 <main>
@@ -13,19 +13,53 @@
 <canvas width="1248" height="936" id="screen" aria-label="窓の外は夕暮れ。方向キーで移動、スペースで調べる、Xでメニュー。"></canvas>
 <canvas width="1248" height="936" id="logo" aria-hidden="true"></canvas>
 <a id="author" href="https://integral-ashida.github.io/ocha-profile/index.html" target="_blank" rel="noopener" hidden>制作　お茶。</a>
-<div id="loading">読み込み中</div><div id="announce" aria-live="polite"></div>
+<div id="loading" role="status"><span id="progress">プレイにはJavaScriptが必要です。</span><button id="retry" type="button" hidden>もう一度読み込む</button></div><div id="announce" aria-live="polite"></div>
 </div>
 <footer><span id="guide"></span><button id="talk" hidden>調べる</button><button id="menu">メニュー</button><a id="homepage" aria-label="お茶。のホームページを開く" href="https://integral-ashida.github.io/ocha-profile/index.html" target="_blank" rel="noopener">HP&nbsp; ↗</a><button id="full" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg></button></footer>
-<noscript>JavaScript を有効にしてください。</noscript>
+
 </main>
-<script src="yunagi/sound.js?v=house7"></script>
-<script src="yunagi/rooms.js?v=house7"></script>
-<script src="yunagi/inside.js?v=house7"></script>
-<script src="yunagi/kan-serifu.js?v=house7"></script>
-<script src="yunagi/field.js?v=house7"></script>
-<script src="yunagi/serifu.js?v=house7"></script>
-<script src="yunagi/title.js?v=house7"></script>
-<script src="yunagi/walk.js?v=house7"></script>
-<script src="yunagi/stage.js?v=house7"></script>
-<script src="yunagi/game.js?v=house7"></script>
+<script>
+/* 後続スクリプトの取得が止まっても、ここだけで再試行できる。 */
+(function(){
+  var panel=document.getElementById('loading'),label=document.getElementById('progress'),button=document.getElementById('retry');
+  var done=false,failed=false,deadline;
+  function report(message){
+    if(done||failed)return;
+    failed=true;clearTimeout(deadline);
+    label.textContent=message;button.hidden=false;
+  }
+  function progress(text,waitMessage){
+    if(done||failed)return;
+    clearTimeout(deadline);label.textContent=text;
+    deadline=setTimeout(function(){report(waitMessage||'読み込みに時間がかかっています。')},16000)
+  }
+  button.onclick=function(){
+    var url=new URL(location.href);
+    url.searchParams.set('retry',Date.now().toString());
+    location.replace(url.href)
+  };
+  function missed(e){
+    var t=e.target;
+    if(t&&t.tagName==='SCRIPT'&&!t.hasAttribute('data-optional'))report(t.src.split('/').pop().split('?')[0]+' を取得できませんでした。');
+    else if(e.filename&&e.filename.indexOf('/yunagi/')>=0)report(e.filename.split('/').pop().split('?')[0]+' の起動に失敗しました。')
+  }
+  window.addEventListener('error',missed,true);
+  window.madoBoot={progress:progress,fail:report,finish:function(){
+    done=true;clearTimeout(deadline);window.removeEventListener('error',missed,true);
+    panel.hidden=true;panel.style.display='none'
+  }};
+  progress('ゲームを準備しています','ゲームの準備に時間がかかっています。')
+})();
+</script>
+
+<script defer src="yunagi/sound.js?v=mado81"></script>
+<script defer src="yunagi/rooms.js?v=mado81"></script>
+<script defer src="yunagi/inside.js?v=mado81"></script>
+<script defer src="yunagi/kan-serifu.js?v=mado81"></script>
+<script defer src="yunagi/field.js?v=mado81"></script>
+<script defer src="yunagi/serifu.js?v=mado81"></script>
+<script defer src="yunagi/title.js?v=mado81"></script>
+<script defer src="yunagi/walk.js?v=mado81"></script>
+<script defer src="yunagi/stage.js?v=mado81"></script>
+<script defer src="yunagi/game.js?v=mado81"></script>
 </body></html>

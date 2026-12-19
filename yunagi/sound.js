@@ -26,7 +26,7 @@ function timber(open,rate){
 const Sound=(()=>{
  let ctx,master,noise,enabled=true,inside=false,awake=false,started=false;
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- let musicGain;const piano=new Audio('yunagi/asa.mp3?v=mado1');
+ let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=mado81';
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
