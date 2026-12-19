@@ -78,7 +78,7 @@ function stageRenderer(canvas,images,create){
      const twoLines=str.includes('\n');
      if(s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
-     if(i!=null)word(names[i],94,y+65,48,'#ffda8d','left',700);
+     if(i!=null)word(names[i],94,y+65,45,'#ffda8d','left',500);
      a.forEach((l,j)=>word(i===null?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left'));
      if(!s.typing&&(s.mode!=="count"||s.number<10||s.countDone)){
        ctx.strokeStyle=cream;ctx.lineWidth=3;let yy=y+204+3*Math.sin(s.t*4);
