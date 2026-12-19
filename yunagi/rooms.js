@@ -3,13 +3,13 @@
 // id は調べた回数を保存する名前。見た目は同じでも別の id を指定できる。
 const House=(()=>{
  const rooms={},assets={};
- for(const key of 'boards panel column runner rail carpet tapestry red blue open empty closed book'.split(' '))assets[key]='house/'+key+'.png';
+ for(const key of 'boards panel column runner rail hem tapestry red blue open empty closed book'.split(' '))assets[key]='house/'+key+'.png';
  const add=(key,name,w,h,rug,tone,items)=>rooms[key]={key,name,w,h,rug,tone,items};
  function obj(key,x,y,w,d,name,id=key,extra={}){
     if(!['down','out','post'].includes(key))assets[key]='house/'+key+'.png';
     return {key,id,x,y,w,d,name,...extra}
  }
- const post=(x,y)=>obj('post',x,y,9,10,'赤いポスト','post',{kind:'post'});
+ const notebook=(x,y)=>obj('notebook',x,y,22,16,'自由帳','notebook',{kind:'notebook'});
  const windowAt=(x)=>obj('window',x,89,26,0,'窓','window'+x,{wall:true});
  const door=(x,where,name)=>obj('door',x,98,21,2,name,where,{to:where});
  const back=(x,b,to,name)=>obj('out',x,b,30,0,name,'out',{to,exit:true});
@@ -20,20 +20,20 @@ const House=(()=>{
  const curtain=x=>obj('curtain',x,94,22,0,'カーテン','curtain'+x,{wall:true,hide:true});
  const meet={x:150,y:239,id:'sana',name:'さな',w:8,d:9};
  add('foyer','１階　玄関ホール',388,270,null,'#604030',[
-   door(51,'playroom','居間'),windowAt(104),
+   door(47,'playroom','居間'),
    obj('stairs',194,152,65,58,'２階へ','stairs',{to:'hall'}),
    obj('clock',284,112,14,11,'振り子時計'),windowAt(338),
    obj('stand',334,145,28,18,'受付のノート'),
-   plant(102,138),post(275,189),
-   bench(64,232),obj('bag',110,237,10,9,'ランドセル'),
-   obj('mirror',337,235,16,10,'姿見'),fern(301,238),
+   plant(118,224),notebook(319,225),
+   bench(65,226),obj('bag',80,226,10,12,'ランドセル','bag',{lift:16}),
+   obj('mirror',101,105,16,10,'姿見'),fern(274,225),
    obj('out',194,270,27,0,'玄関の扉','entrance',{exit:true})
  ]);
  add('hall','２階　廊下',488,202,'runner','#273842',[
    fern(29,116),door(74,'study','書斎'),windowAt(149),frame(199,'blossom'),
    door(244,'guest','客室'),frame(288,'land'),windowAt(339),
    door(414,'music','音楽室'),plant(459,119),
-   bench(148,125),post(292,119),obj('stand',346,125,27,16,'廊下のノート','guide'),
+   bench(148,125),notebook(295,122),obj('stand',351,125,27,16,'廊下のノート','guide'),
    obj('down',244,202,40,0,'１階へ','down',{exit:true,to:'foyer'})
  ]);
  add('guest','２階　客室',346,247,'blue','#243453',[
@@ -87,9 +87,11 @@ const House=(()=>{
      let d=distance(p,o);
      if(d>23)continue;
      const tx=o.x-p.x,ty=(o.wall?99:o.y-o.d*.5)-p.y;
+     // 廊下の自由帳と、その奥の壁の額縁を距離で調べ分ける。
+     if(o.kind==='notebook'&&p.dir==='up'&&Math.abs(tx)<o.w-3&&p.y>=o.y&&p.y<o.y+19)return o;
      const dot={up:-ty,down:ty,left:-tx,right:tx}[p.dir];
      const behind=o.wall&&p.dir==="up"&&Math.abs(tx)<=o.w&&m.solid.some(item=>Math.abs(item.x-o.x)<15&&item.y>130&&p.y>=item.y+10);
-     const score=behind?-1:d+(dot<0?11:0)+(o.wall?10:0);
+     const score=o.id==='bag'&&Math.abs(tx)<=12?-2:behind?-1:d+(dot<0?11:0)+(o.wall?10:0);
      if(score<best){best=score;choice=o}
    }
    return choice
@@ -97,8 +99,9 @@ const House=(()=>{
  function hit(m,x,y,images){
    return m.items.filter(o=>{
      const im=images[o.key],h=o.exit?32:im.height,w=o.exit?o.w:im.width/2;
-     return Math.abs(x-o.x)<w+3&&y>o.y-h-3&&y<o.y+(o.exit?36:4)
-   }).sort((a,b)=>b.y-a.y)[0]
+     const bottom=o.y-(o.lift||0);
+     return Math.abs(x-o.x)<w+3&&y>bottom-h-3&&y<bottom+(o.exit?36:4)
+   }).sort((a,b)=>b.y-a.y||(b.lift||0)-(a.lift||0))[0]
  }
  function look(m,s,o){
    let v=s.examined[m.key+'/'+o.id]||0;

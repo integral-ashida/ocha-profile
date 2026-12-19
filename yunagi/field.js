@@ -36,12 +36,16 @@ const Field=(()=>{
  add('parkBench',path(854)-67,854,'bench');
  add('bush2',path(871)-96,867);
  add('bush2',path(1007)+69,1007,'flowers');
- add('bush3',path(459)-77,459,'red');
+ // 門内の参道は挿絵の青いあじさい。赤い花は門の手前。
+ for(let i=props.length-1;i>=0;i--){
+   if(props[i].key.startsWith('bush')&&props[i].y<495)props.splice(i,1)
+ }
+ add('bush3',path(686)-68,686,'red');
  add('bush1',path(733)+82,733);
  const spots=props.filter(p=>p.kind);
  const blocked=(x,y)=>{
    if(y>1145||y<300||Math.abs(x-path(y))>110)return true;
-   if(y<313&&Math.abs(x-320)>31)return true;
+   if(y<506&&Math.abs(x-path(y))>Math.min(110,32+Math.max(0,y-425)*.965))return true;
    if(Math.abs(y-585)<9&&Math.abs(x-gx)>60)return true;
    return props.some(p=>Math.abs(p.x-x)<p.w+6&&Math.abs(p.y-y)<p.h+4)
  };
@@ -54,7 +58,7 @@ const Field=(()=>{
    const shade=c.createRadialGradient(208,148,67,208,156,265);
    shade.addColorStop(0,'#05120b00');shade.addColorStop(.55,'#0b20111a');shade.addColorStop(1,'#05131abd');
    // 一度だけ縮小し、拡大縮小と色調整を毎フレーム繰り返さない。
-   const home=create(W,H),house=create(288,223);
+   const home=create(W,H),house=create(288,435);
    function person(c,a){
          let X=Math.round(a.x),Y=Math.round(a.y);
          c.globalAlpha=a.alpha??1;
@@ -80,7 +84,19 @@ const Field=(()=>{
    }
    backdrop(home.getContext('2d'));
    const houseCtx=house.getContext('2d');houseCtx.imageSmoothingEnabled=true;houseCtx.imageSmoothingQuality='high';
-   houseCtx.drawImage(images.garden,0,0,1024,792,0,0,288,223);
+   // 館と庭は同じ縮尺。門側だけ木立と地面に溶かし込む。
+   houseCtx.drawImage(images.garden,0,0,1024,1536,0,0,288,432);
+   const approach=create(640,1260),ground=approach.getContext('2d');
+   ground.drawImage(images.grass,0,0);
+   const front=create(288,432),yard=front.getContext('2d');
+   yard.drawImage(house,0,0);yard.globalCompositeOperation='destination-in';
+   const blend=yard.createLinearGradient(0,312,0,408);
+   blend.addColorStop(0,'#000');blend.addColorStop(.34,'rgba(0,0,0,.91)');blend.addColorStop(1,'rgba(0,0,0,0)');
+   yard.fillStyle=blend;yard.fillRect(0,0,288,432);
+   const edge=yard.createLinearGradient(0,0,288,0);
+   for(const u of [0,1]){edge.addColorStop(u,'rgba(0,0,0,0)');edge.addColorStop(u?.88:.12,'#000')}
+   yard.fillStyle=edge;yard.fillRect(0,0,288,432);
+   ground.drawImage(front,176,79);
    function details(c,x,y,kids,t){
      for(let seg of parts){
        let x0=seg.x+(seg.side<0?-24:0);
@@ -96,7 +112,7 @@ const Field=(()=>{
      }
      for(let a of visible.concat(kids).sort((a,b)=>a.y-b.y)){
        if(a.key){
-         let im=images[a.key];c.drawImage(im,a.x-im.width/2,a.y-im.height);
+         let im=images[a.key];c.drawImage(im,Math.round(a.x-im.width/2),a.y-im.height);
          if(a.kind==='post'&&Math.sin(t*3)>.57){
            paint(a.x+4,a.y-40,1,5,'#ffe4a6');paint(a.x+2,a.y-38,5,1,'#fff7ca')
          }
@@ -108,7 +124,7 @@ const Field=(()=>{
    }
    // 玄関の演出中は人物が中央の道にいるので、樹冠や柵をまとめておける。
    const gardenCache=create(640,525),pre=gardenCache.getContext('2d');
-   pre.imageSmoothingEnabled=false;pre.drawImage(images.grass,0,0);pre.drawImage(house,176,79);
+   pre.imageSmoothingEnabled=false;pre.drawImage(approach,0,0);
    for(const o of props.filter(o=>o.y<655).sort((a,b)=>a.y-b.y)){
      let w=o.key.startsWith('tree')?38:o.w+3;
      pre.fillStyle='#11191d45';pre.beginPath();pre.ellipse(o.x+w*.28,o.y,w,Math.max(4,w*.32),-.06,0,Math.PI*2);pre.fill()
@@ -141,12 +157,12 @@ const Field=(()=>{
     }else{
      c.translate(-x,-y);
      if(state.entryShot){c.drawImage(gardenCache,x,y,W,H,x,y,W,H)}
-     else{c.drawImage(images.grass,x,y,W,H,x,y,W,H);if(y<310)c.drawImage(house,176,79)}
+     else{c.drawImage(approach,x,y,W,H,x,y,W,H)}
      if(y<310){
        if(door){
-        paint(297,230,46,51,'#241d1b');paint(300,232,40,46,'#33281f');paint(315,249,9,15,'#756b50');paint(319,249,1,15,'#352a21');paint(315,256,9,1,'#352a21');
-        const w=Math.max(2,Math.round(23*(1-door)));
-        for(let i=0;i<2;i++)c.drawImage(house,121+i*23,151,23,51,i?343-w:297,230,w,51)
+        paint(297,230,46,51,'#000000');
+        const w=Math.round(23*(1-door));
+        if(w>0)for(let i=0;i<2;i++)c.drawImage(house,121+i*23,151,23,51,i?343-w:297,230,w,51)
        }
      }
      if(state.entryShot){for(let a of kids)if(a.alpha>0)person(c,a)}else details(c,x,y,kids,t);

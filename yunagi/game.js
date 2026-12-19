@@ -2,7 +2,7 @@
 (async()=>{
  // 編集したセリフの誤記を、該当箇所が分かるように案内する。
  const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
- if(typeof Kan==='undefined'||!Array.isArray(Kan['１階']))throw new Error('kan-serifu.js　の「１階」の項目と引用符を確認してください。');
+ if(typeof Kan==='undefined'||!Array.isArray(Kan['１階'])||!Array.isArray(Kan.明莉の返事))throw new Error('kan-serifu.js　の「１階」と「明莉の返事」を確認してください。');
  if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
  for(const key of ['冒頭','合流前のてる','後ろからの声','さなと合流','合流後のてる','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
    const section=Serifu[key];
@@ -12,7 +12,6 @@
        fail(key+' の '+(j+1)+' 行目')
    }
  }
- if(typeof Kan==='undefined'||!Array.isArray(Kan['１階']))throw new Error('kan-serifu.js　の「１階」の項目と引用符を確認してください。');
  if(typeof Serifu.数える前!=='string')fail('数える前');
  if(!Array.isArray(Serifu.数える)||Serifu.数える.length!==10||Array.from(Serifu.数える).some(n=>typeof n!=='string'||!n.trim()))fail('数える・十行');
  const el=id=>document.getElementById(id),display=el('screen'),held=new Set();
@@ -22,7 +21,7 @@
  let done=0,idx=0,backup=null,backupMode=new URL(location.href).searchParams.has("retry");
  const note=()=>{
     const first=pending.keys().next().value||'画像';
-    boot.progress((backupMode?'画像を復元中　':'画像を読み込み中　')+fullWidth(done+' ／ '+entries.length),first+' の読み込みに時間がかかっています。')
+    boot.progress(backupMode?'画像を復元中':'読み込み中',first+' の読み込みに時間がかかっています。',done/entries.length)
  };
  function loadImage(path,url,ms){
    return new Promise((resolve,reject)=>{
@@ -52,16 +51,16 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=teru9b';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=summer10';document.head.appendChild(node)
     });
     return backup
  }
- // 通常の画像通信が全て詰まっても予備データを取りに行けるように同時取得は4件。
+ // 通常の画像通信が全て詰まっても予備データを取りに行けるように同時取得は8件。
  async function worker(){
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=teru9b',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer10',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -74,7 +73,7 @@
     }
  }
  note();
- await Promise.all(Array.from({length:4},()=>worker()));
+ await Promise.all(Array.from({length:8},()=>worker()));
  if(backup){backup=null;window.madoArt=null}
  boot.progress('タイトルを準備しています');
  const author=el('author');
@@ -84,37 +83,35 @@
  let old='',last=0;
  document.addEventListener('visibilitychange',()=>{held.clear();last=0});
  function update(){
-   let info='',key='';
+   let info='';
    const credit=!!s.menu?.title&&s.menuAlpha>.02;
    if(author.hidden===credit)author.hidden=!credit;
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
-   if(s.menu?.title&&s.menuAlpha<.45){info=''}
-   else if(s.menu){info=touch?'項目をタップ':'↑ ↓　選択　　　Space　決定';key=s.menu.back?'戻る':''}
-   else if(s.mode==='play'){
-     const action=s.cue?.kind==='post'?'セーブ':(s.cue?.name?'調べる（'+s.cue.name+'）':'調べる');
-     info=touch?(s.cue?.name||'行き先をタップ'):el('guide').parentElement.clientWidth<830?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　Shift　走る　　X　メニュー';
-     key='メニュー'
-   }else if(s.mode==='count'&&s.number<10){
-     info=touch?'タップでひとつ数える':'Space　ひとつ数える'
-   }else if(s.mode==='count'&&!s.countDone){info=''}
-   else if(s.typing&&s.mode==='talk'){info=touch?'タップで全文表示':'Space ／ クリックで全文表示'}
-   else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space ／ クリックで進む'}
+   if(s.menu?.title&&s.menuAlpha<.45)info='';
+   else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
+   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる｜+Shift　走る｜X　メニュー';
+   else if(s.mode==='count'&&s.number<10)info=touch?'タップ　数える':'Space　数える';
+   else if(s.mode==='count'&&!s.countDone)info='';
+   else if(s.line||s.mode==='end')info=touch?'タップ　進む':'Space　進む';
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
-   let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
+   const id=[info,cue,s.title].join('/');
    if(id===old)return;
-   old=id;el('guide').textContent=fullWidth(info.replace(/Space/g,'スペース'));el('menu').hidden=!key;el('menu').textContent=key;
+   old=id;el('guide').textContent=info;
+   el('homepage').hidden=!s.title;
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
-   el('talk').hidden=!touch||s.mode!=='play'||!!s.menu;
-   el('talk').textContent=s.cue?.kind==='post'?'セーブ':s.cue?.to?'移動':'調べる'
+ }
+ function clearMoves(){
+   for(const code of held)if(!code.startsWith('Shift'))held.delete(code)
  }
  function run(now){
     const dt=Math.min(.08,Math.max(0,(now-(last||now))/1000));last=now;
     if(!document.hidden){
-      if(s.mode!=='play'||s.menu)held.clear();
+      if((s.mode!=='play'&&!s.changing)||s.menu)clearMoves();
       const axis=(k,n)=>Number(held.has(k)||held.has(n));
       const x=axis('ArrowRight','KeyD')-axis('ArrowLeft','KeyA'),y=axis('ArrowDown','KeyS')-axis('ArrowUp','KeyW');
       game.tick(dt,x,y,!!axis('ShiftLeft','ShiftRight'));
-      Sound.tick(dt,!!s.menu&&!s.title);renderer.paint(s);update()
+      const tv=s.room==='playroom'&&s.examined['playroom/tv']%2===1;
+      Sound.tick(dt,!!s.menu&&!s.title,tv);renderer.paint(s);update()
     }
     requestAnimationFrame(run)
  }
@@ -128,11 +125,15 @@
  };
  display.onpointerdown=e=>{
    if(e.button!==0)return;
-   e.preventDefault();Sound.unlock();held.clear();
+   e.preventDefault();Sound.unlock();clearMoves();
    const pt=point(e);
    if(s.menu?.title&&s.menuAlpha<.45)return;
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
-   else game.click(...renderer.world(...pt));
+   else{
+     const [x,y]=renderer.world(...pt),p=s.kids[0];
+     if(touch&&s.mode==='play'&&p&&Math.abs(x-p.x)<13&&y>=p.y-32&&y<=p.y+3)game.pause();
+     else game.click(x,y)
+   }
    renderer.paint(s);update()
  };
  window.onkeydown=e=>{
@@ -140,23 +141,21 @@
     if(e.ctrlKey||e.metaKey||e.altKey||!(/^(Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Key[WASDZMXF]|Space|Enter|Escape|Backspace)$/.test(e.code)))return;
     e.preventDefault();if(e.repeat)return;Sound.unlock();
     const k=e.code;
-    if(k==='KeyM')Sound.toggle();
+    if(k.startsWith('Shift'))held.add(k);
+    else if(k==='KeyM')Sound.toggle();
     else if(k==='KeyF')el('full').click();
     else if(['Escape','KeyX','Backspace'].includes(k))game.pause();
     else if(['Space','Enter','KeyZ'].includes(k))game.interact();
     else if(s.menu){if(!k.startsWith('Shift'))game.moveMenu(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k)?-1:1)}
-    else if(s.mode==='play')held.add(k)
+    else if(s.mode==='play'||s.changing)held.add(k)
  };
  window.onkeyup=e=>held.delete(e.code);
  window.onblur=()=>held.clear();
- el('talk').onclick=()=>{Sound.unlock();game.interact()};
- el('menu').onclick=()=>{Sound.unlock();game.pause()};
-
  el('full').hidden=!document.fullscreenEnabled;
  el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true}};
  renderer.paint(s);update();requestAnimationFrame(run);window.madoBoot.finish()
 })().catch(err=>{
  console.error(err);
  const msg=err&&err.message||'';
- window.madoBoot.fail(/^(serifu\.js|画像)/.test(msg)?msg:'ゲームの起動に失敗しました。もう一度お試しください。')
+ window.madoBoot.fail(/^((kan-)?serifu\.js|画像)/.test(msg)?msg:'ゲームの起動に失敗しました。もう一度お試しください。')
 });

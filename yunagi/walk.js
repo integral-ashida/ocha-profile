@@ -25,6 +25,7 @@ function prologue(store,audio,images={}){
    return out
  }
  const {path,spots,gx}=Field;
+ const pace=running=>running?141:s.fast?78:60;
  const blocked=(x,y)=>s.room?House.blocked(map(),x,y)||(s.room==='foyer'&&s.found&&Math.hypot(x-House.meet.x,y-House.meet.y)<14):Field.blocked(x,y);
  const len=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const face=(a,b)=>Math.abs(a.x-b.x)>Math.abs(a.y-b.y)?(b.x>a.x?'right':'left'):(b.y>a.y?'down':'up');
@@ -37,10 +38,10 @@ function prologue(store,audio,images={}){
  const saved=()=>[1,2,3].some(n=>read(n));
  function message(text,duration=2){s.hint=fullWidth(text);s.hintEnd=s.t+duration}
  function save(n){
-  if(![1,2,3].includes(n)||!(s.room?map().items.some(o=>o.kind==='post'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
+  if(![1,2,3].includes(n)||!(s.room?map().items.some(o=>o.kind==='notebook'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
   try{
     const {kids,birds,joined,talks,clues}=s;
-    store.setItem(key(n),JSON.stringify({layout:9,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
+    store.setItem(key(n),JSON.stringify({layout:10,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
     if(n){message('記録　'+n+'　に保存しました。');audio.write()}
   }catch{if(n)message('このブラウザには保存できません。')}
  }
@@ -113,7 +114,7 @@ function prologue(store,audio,images={}){
        if(write&&d)menu('上書きしますか？',[['戻る',()=>slots(true,back)],['上書きする',run]],()=>slots(true,back));else run()
      },!d&&!write])
    }
-   rows.push(['戻る',back]);menu(write?(back===close?'ポストに記録を残す':'セーブ'):'つづきから',rows,back)
+   rows.push(['戻る',back]);menu(write?(s.room?'自由帳に記録を残す':'ポストに記録を残す'):'つづきから',rows,back)
  }
  function pause(){
    if(s.menu){s.menu.back?.();return}
@@ -138,11 +139,11 @@ function prologue(store,audio,images={}){
    audio.room(false);s.birds=[null,null];s.joined=false;s.talks=[0,0,0];s.clues={};s.kids=[actor(0,path(1082),1082),actor(1,path(1082),1116)];
    if(data){for(let k of ['kids','birds','joined','talks','clues'])s[k]=data[k];trail=data.trail;
       if(data.room){s.room=data.room;s.found=data.found;s.examined=data.examined||{};s.searched=data.searched||{};
-        // 旧版からは同じ階のポストへ戻す。
-        if(data.layout!==9){
-          const m=map(),post=m.items.find(o=>o.kind==='post'),gate=m.items.find(o=>o.exit);
-          if(post||blocked(hero().x,hero().y)){
-            s.kids=[actor(0,post?post.x:gate.x,post?post.y+15:m.h-47,'up')];resetTrail()
+        // 旧版からは同じ階の自由帳へ戻す。
+        if(data.layout!==10){
+          const m=map(),book=m.items.find(o=>o.kind==='notebook'),gate=m.items.find(o=>o.exit);
+          if(book||blocked(hero().x,hero().y)){
+            s.kids=[actor(0,book?book.x:gate.x,book?book.y+15:m.h-47,'up')];resetTrail()
           }
         }
         s.roomLabel=map().name;s.labelUntil=s.t+2.6;audio.inside()}
@@ -323,7 +324,7 @@ function prologue(store,audio,images={}){
    if(dy<=0)s.backLock=false;
    if(dy>0&&hero().y>=1081&&!s.backLock)return boundary();
    let p=hero(),x=p.x,y=p.y,oldDistance=p.distance;
-   const speed=boost?94:s.fast?78:60,amount=speed*dt;
+   const amount=pace(boost)*dt;
    for(let a of s.kids)a.go=false;
    if(dx||dy){
       s.route=[];target=null;
@@ -390,7 +391,7 @@ function prologue(store,audio,images={}){
  }
  // 館内のイベント。各部屋で調べた履歴と、紗名発見後の捜索状況は別に記録する。
  function resetInside(){
-   Object.assign(s,{room:null,entryShot:false,found:false,opened:false,examined:{},searched:{},playingUntil:0,
+   Object.assign(s,{room:null,changing:false,entryShot:false,found:false,opened:false,examined:{},searched:{},playingUntil:0,
      roomLabel:'',labelUntil:0,finish:false,notice:0,voice:false,sanaLeaving:false,blackout:0,exitLock:false,backLock:false})
  }
  function map(){return House.rooms[s.room]}
@@ -414,13 +415,14 @@ function prologue(store,audio,images={}){
  }
  function travel(o){
    const from=s.room,dest=o.to;
+   s.changing=true;
    if(['hall','foyer'].includes(dest)&&['hall','foyer'].includes(from))audio.stairs();
    else audio.door();
    transition(1,.34,()=>{
      const m=House.rooms[dest],gate=m.items.find(a=>a.to===from);
      if(gate.exit)place(dest,gate.x,m.h-47,'up');
      else place(dest,gate.x,gate.y+31,'down');
-     transition(0,.38,play)
+     transition(0,.38,()=>{s.changing=false;play()})
    })
  }
  function houseNear(){
@@ -447,7 +449,7 @@ function prologue(store,audio,images={}){
            if(way.length)progress(n,way,(u-prior)*2.25*72);else n.go=false;
            prior=u;n.alpha=1-smooth(clamp((u-.88)/.12,0,1));
            p.dir=face(p,n);
-           
+
          },()=>{
            s.kids.length=1;s.sanaLeaving=false;audio.door(false);
            tween(.4,()=>{},play)
@@ -470,8 +472,11 @@ function prologue(store,audio,images={}){
    },()=>{
      s.notice=0;s.voice=true;
      msgList(Kan['１階'],()=>{
-       s.voice=false;s.finish=true;
-       tween(1.45,u=>s.fade=.96*smooth(u),()=>{s.endAt=s.t;mode('end')})
+       s.voice=false;
+       msgList(Kan.明莉の返事,()=>{
+         s.finish=true;
+         tween(1.45,u=>s.fade=.96*smooth(u),()=>{s.endAt=s.t;mode('end')})
+       })
      })
    })
  }
@@ -479,8 +484,14 @@ function prologue(store,audio,images={}){
    if(!o)return;
    const p=hero();p.dir=o.exit?'down':o.wall?'up':face(p,o);
    if(o.to)return travel(o);
-   if(o.kind==='post')return slots(true,close);
+   if(o.kind==='notebook')return slots(true,close);
    if(o.id==='sana')return msgList(Kan.待ち合わせ,play);
+   if(o.key==='mirror'){
+     return positions([{x:o.x,y:o.y+24}],66,.1,()=>{p.dir='up';readItem(o)},o.y)
+   }
+   readItem(o)
+ }
+ function readItem(o){
    if(o.key==='wardrobe'&&!s.found)return findSana();
    const key=s.room+'/'+o.id,n=s.examined[key]||0;s.examined[key]=n+1;
    const lines=(o.key==='window'&&['hall','guest','study','music'].includes(s.room)&&Kan.調べる.rear)||Kan.調べる[o.id]||Kan.調べる[o.key]||['ここには　いない'];
@@ -518,7 +529,7 @@ function prologue(store,audio,images={}){
     if(!s.route.length)target=null
  }
  function indoorMove(dt,dx,dy,boost){
-   const p=hero(),m=map(),amount=dt*(boost?94:s.fast?78:60);
+   const p=hero(),m=map(),amount=dt*(pace(boost));
    p.go=false;
    if(dx||dy){
      s.route=[];target=null;
@@ -547,7 +558,10 @@ function prologue(store,audio,images={}){
      let q=anim;q.time+=dt;let k=Math.min(1,q.time/q.sec);q.draw(k);
      if(k>=1){anim=null;q.next()}
    }else if(s.mode==='count')hiding(dt);
-   else if(s.mode==='play')moving(dt,dx,dy,boost)
+   else if(s.mode==='play'){
+     const n=Math.max(1,Math.ceil(dt*60));
+     for(let i=0;i<n&&s.mode==='play'&&!s.menu;i++)moving(dt/n,dx,dy,boost)
+   }
  }
  home();
  return {s,tick,choose,moveMenu,interact,pause,click,home,read}

@@ -26,7 +26,7 @@ function timber(open,rate){
 const Sound=(()=>{
  let ctx,master,noise,enabled=true,inside=false,awake=false,started=false;
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=teru9b';
+ let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer10';
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
@@ -115,8 +115,20 @@ const Sound=(()=>{
      osc(k,k*.9,.23,a,t,'sine',.048);osc(k*1.018,k*.917,.235,a*.64,t,'sine',.05);air(k,30,.29,a*.6,t)
    }
  }
- function tick(dt,paused){
+ // テレビのスイッチと入退室に合わせて、砂嵐の音もフェードする。
+ let hiss,television=false;
+ function televisionSound(on){
+   if(!ctx||!noise||television===on)return;
+   if(!hiss){
+     const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+     source.buffer=noise;source.loop=true;filter.type='bandpass';filter.frequency.value=2500;filter.Q.value=.7;
+     hiss=ctx.createGain();hiss.gain.value=0;source.connect(filter).connect(hiss).connect(master);source.start()
+   }
+   hiss.gain.setTargetAtTime(on?.022:0,ctx.currentTime,on?.11:.042);television=on
+ }
+ function tick(dt,paused,tv=false){
    if(!awake)return;
+   televisionSound(!!tv&&!paused&&enabled);
    let target=quiet>0?.045:paused?.09:inside?.25:.19;
    if(!started&&inside){started=true;try{piano.currentTime=0}catch{}}
    if(musicGain)musicGain.gain.setTargetAtTime(enabled?target:0,ctx.currentTime,.36);

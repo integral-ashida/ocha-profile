@@ -7,7 +7,7 @@ canvas{width:100%;height:100%;display:block}
 button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;touch-action:manipulation}
 #loading{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);font-size:clamp(16px,2.7cqw,29px);white-space:nowrap;letter-spacing:.2em;padding:.5em 1.55em .5em 1.75em;background:#121517e8;outline:1px solid #d0c5a988;outline-offset:-5px;border:1px solid #dccea8;box-shadow:0 2px 12px #19120555}
 #loading:hover{background:#191814}
-footer{height:43px;display:flex;align-items:center;gap:clamp(10px,2vw,24px);font:14px "Hiragino Mincho ProN","Hiragino Mincho Pro","ヒラギノ明朝 ProN","HiraMinProN-W3","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif;letter-spacing:.04em;color:#c0bcb1;padding:0 6px;white-space:nowrap}
+footer{height:43px;display:flex;align-items:center;gap:clamp(10px,2vw,24px);font:14px "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;letter-spacing:.04em;color:#c0bcb1;padding:0 6px;white-space:nowrap}
 footer button{height:100%;min-width:24px}button:disabled{opacity:.5;cursor:default}footer button:hover{color:white}
 svg{vertical-align:middle;width:19px;stroke:currentColor;stroke-width:1.5;fill:none}
 #guide{margin-right:auto;color:#948f85;font-size:.92em}#announce{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -21,6 +21,15 @@ svg{vertical-align:middle;width:19px;stroke:currentColor;stroke-width:1.5;fill:n
 #homepage{color:#c3bcae;text-decoration:none;display:flex;align-items:center;min-height:40px;font-size:13px}
 footer button{min-width:34px}
 #stage{isolation:isolate}
-button[hidden],a[hidden]{display:none}
+button[hidden],a[hidden],#homepage[hidden],#author[hidden]{display:none!important}
 
-#loading[hidden]{display:none!important}#loading{line-height:1.65;letter-spacing:.05em;overflow-wrap:anywhere}#retry{display:block;margin:.55em auto 0;color:#ffda96;border-bottom:1px solid;padding:2px .35em}#retry[hidden]{display:none}#guide,footer,button{font-weight:600}
+#loading[hidden]{display:none!important}#loading{line-height:1.65;letter-spacing:.05em;overflow-wrap:anywhere}#retry{display:block;margin:.55em auto 0;color:#ffda96;border-bottom:1px solid;padding:2px .35em}#retry[hidden]{display:none}footer,#guide,footer button{font-weight:400}#guide{color:#c6c4c0;font-size:clamp(10px,1.7vw,14px)}
+#cover{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;background:#0d1516;opacity:1;transition:opacity .85s ease}
+#gameOfFeathers{image-rendering:pixelated}
+#cover:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 72%,#092125aa 89%,#07131ce0)}
+#cover.complete{opacity:0;visibility:hidden;transition:opacity .85s ease,visibility 0s .85s}
+#loading,#loading:hover{z-index:4;font-family:"Hiragino Sans","Yu Gothic",sans-serif;outline:none;border:0;box-shadow:none;bottom:6.8%;padding:0;width:90%;color:#fff6e6;font-weight:400;font-size:clamp(13px,2.1cqw,23px);line-height:1.7;letter-spacing:.13em;text-shadow:0 1px 5px #000;background:transparent}
+#bar{margin:1.4cqw auto 0;height:2px;width:35%;background:#fff3d545}
+#bar i{display:block;height:100%;background:#ffedc2;transform:scaleX(0);transform-origin:left;transition:transform .18s linear}
+@media(max-width:460px){#guide{letter-spacing:0;font-size:clamp(9px,2.84vw,12px)}footer{gap:4px}}
+@media(prefers-reduced-motion:reduce){#cover.complete{transition:none}}

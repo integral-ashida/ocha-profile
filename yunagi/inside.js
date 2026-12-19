@@ -8,6 +8,21 @@ function interior(images,create,person){
    const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,color);q.addColorStop(1,color.slice(0,7)+'00');
    rect(g,x-r,y-r,2*r,2*r,q)
  }
+ // ブラウン管の丸い角に合わせた静止ノイズを循環。画面外には描かない。
+ const snow=Array.from({length:29},(_,k)=>{
+   const c=create(18,13),g=c.getContext('2d');let h=73+k;
+   const random=()=>((h=Math.imul(h,1664525)+1013904223>>>0)>>>8)/16777216;
+   for(let y=0;y<13;y++){
+     const band=(y+2*k)%15===1?-29:0;
+     for(let x=0;x<18;x++){
+       const d=Math.pow(Math.abs((x-8.5)/9),5)+Math.pow(Math.abs((y-6)/6.5),5);
+       if(d>1.05)continue;
+       let b=Math.floor(40+random()*193+band-28*d-(y%2)*16);
+       rect(g,x,y,1,1,'rgb('+b+','+(b+6)+','+(b+10)+')')
+     }
+   }
+   return c
+ });
  function build(m){
    const w=m.w,h=m.h,c=create(w,h+28),g=c.getContext('2d');g.imageSmoothingEnabled=false;
    const box=(...args)=>rect(g,...args),im=(key,x,y)=>g.drawImage(images[key],Math.round(x),Math.round(y));
@@ -19,8 +34,7 @@ function interior(images,create,person){
    for(let x=6;x<w-10;x+=82)im('column',x,4);
    for(let [y,ht,col] of [[0,9,'#21191c'],[5,1,'#957052'],[11,2,'#3d2821'],[70,2,'#452b27'],[72,1,'#a37b4a'],[94,4,'#2d1b18'],[95,1,'#75503b']])box(0,y,w,ht,col);
    const light=g.createLinearGradient(0,98,0,150);light.addColorStop(0,'#160e1cad');light.addColorStop(1,'#140c1400');box(0,98,w,52,light);
-   if(m.key==="foyer")im("carpet",w/2-41,142);
-   else if(m.rug==="runner"){
+   if(m.rug==="runner"){
      for(let x=17;x<w-17;x+=251){const len=Math.min(w-x-17,251);g.drawImage(images.runner,2,0,len,30,x,134,len,37)}
    }else if(m.rug){
      const rug=images[m.rug],x=m.key==="playroom"?22:(w-rug.width)>>1,y={playroom:122,study:127,guest:126,music:119}[m.key];
@@ -37,7 +51,7 @@ function interior(images,create,person){
        }
        g.restore()
      }
-     if(o.exit||o.wall)continue;
+     if(o.exit||o.wall||o.lift)continue;
      for(let n=0;n<3;n++){
        g.fillStyle='#0e0c142f';g.beginPath();g.ellipse(o.x+3,o.y-o.d*.29,o.w+8-n*3,o.d*.6+6-n*2,0,0,Math.PI*2);g.fill()
      }
@@ -49,7 +63,7 @@ function interior(images,create,person){
    const exit=m.items.find(o=>o.exit),ex=exit.x,k=exit.w;
    box(ex-k,h-4,k*2,23,'#432e25');
    if(exit.key==='down'){
-    for(let i=0;i<7;i++){box(ex-k,h+i*4-6,k*2,3,'rgb('+(134-i*16)+','+(80-i*10)+','+(53-i*6)+')');box(ex-24,h+i*4-6,48,3,'rgb('+(114-i*13)+',32,35)')}
+    for(let i=0;i<7;i++){box(ex-k,h+i*4-6,k*2,3,'rgb('+(134-i*16)+','+(80-i*10)+','+(53-i*6)+')')}
    }else for(let i=0;i<3;i++)box(ex-k,h+i*6-2,k*2,2,'#8d6548');
    for(let side of [-1,1]){
     let xx=ex+side*k-5;
@@ -64,7 +78,7 @@ function interior(images,create,person){
    shade.addColorStop(0,'#120f1e70');shade.addColorStop(.18,'#15111d00');shade.addColorStop(.65,'#130d1b00');shade.addColorStop(1,'#110e2059');rect(f,0,0,w,h,shade);
    for(let o of m.items){
       if(o.key==='window')glow(f,o.x+12,84,98,'#ffdd8c2b');
-      if(o.key==='post')glow(f,o.x, o.y-23,33,'#ffb55315')
+      if(o.key==='notebook')glow(f,o.x, o.y-23,33,'#ffb55315')
    }
    return {floor:c,lightmap}
  }
@@ -81,7 +95,7 @@ function interior(images,create,person){
    for(const o of sorted){
      if(o.x<x-90||o.x>x+W+90)continue;
      if(!o.key){person(g,o);continue}
-     const key=House.look(m,s,o),img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height;
+     const key=House.look(m,s,o),img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height-(o.lift||0);
      const seen=s.examined[m.key+'/'+o.id]||0;
      g.drawImage(img,sx,sy);
      // 窓は玄関の反対側。１階には花、２階には小枝と巣。
@@ -101,21 +115,31 @@ function interior(images,create,person){
      if(o.id==='radioTable')g.drawImage(images.radio,o.x-11,o.y-49);
      if(o.id==='tea'&&seen%2===1)g.drawImage(images.book,o.x-12,o.y-38);
      if(o.key==='wardrobe'&&!s.found&&!s.opened){
-       rect(g,o.x-4,o.y-7,6,3,'#85a8d0');rect(g,o.x-2,o.y-7,2,3,'#c9deea');
+       g.drawImage(images.hem,o.x-6,o.y-15)
      }
-     if(o.key==='clock'){
-       const dx=Math.round(4*Math.sin(t*2.3));
-       rect(g,o.x+dx-1,o.y-21,3,3,'#dab669')
+     if(o.key==='mirror'){
+       // 玄関を向く姿見。ガラス面に映るのは正面に立った人物だけ。
+       const p=s.kids[0],dx=p.x-o.x,dy=p.y-o.y;
+       g.save();g.beginPath();g.rect(o.x-10,o.y-47,20,37);g.clip();
+       rect(g,o.x-10,o.y-47,20,37,'#46505a');rect(g,o.x-10,o.y-29,20,19,'#715141');
+       for(let i=0;i<4;i++)rect(g,o.x-10,o.y-29+i*6,20,1,'#503633');
+       if(Math.abs(dx)<29&&dy>0&&dy<84){
+         const row={up:0,down:3,left:1,right:2}[p.dir],col=p.go?[0,1,2,1][Math.floor(p.distance/7)%4]:1;
+         g.globalAlpha=.8;g.drawImage(images.akari,col*32,row*32,32,32,o.x+Math.round(dx*.8)-14,o.y-37-Math.round(dy*.18),28,28);g.globalAlpha=1
+       }
+       for(let i=0;i<20;i++){rect(g,o.x-10+i,o.y-26-i,1,4,'#e4f4ff22');rect(g,o.x-10+i,o.y-20-i,1,1,'#e4f4ff33')}
+       g.restore()
      }
      if(o.key==="floorlamp"&&seen%2)glow(g,o.x,o.y-43,68,"#ffcf7099");
      if(o.key==='lamp'&&!(seen%2))glow(g,o.x,o.y-42,63,'#ffce707e');
-     if(o.key==='post'&&Math.sin(t*3)>.34){
-       rect(g,o.x+5,o.y-39,1,7,'#ffe4a6');rect(g,o.x+2,o.y-36,7,1,'#fffbde')
+     if(o.key==='notebook'){
+       glow(g,o.x-3,o.y-31,27,'#ffe1a33e');
+       const pulse=(Math.sin(t*2.1)+1)*.5;
+       g.globalAlpha=.55*pulse;rect(g,o.x+6,o.y-41,1,7,'#fff8ca');rect(g,o.x+4,o.y-38,5,1,'#fff8ca');g.globalAlpha=1
      }
      if(o.key==='tv'&&seen%2){
-       rect(g,o.x-4,o.y-44,18,13,'#958e76');
-       for(let j=0;j<6;j++)rect(g,o.x-4,o.y-43+2*j,18,1,'#413b4573');
-       rect(g,o.x+Math.floor(t*18)%15-4,o.y-40,3,2,'#d5d7bf')
+       g.drawImage(snow[Math.floor(t*17)%snow.length],sx+30,sy+6);
+       glow(g,o.x+5,o.y-39,31,'#c6e8ff22')
      }
      if(o.key==='gram'&&s.playingUntil>t){
        let h=Math.floor(t*10)%14;rect(g,o.x+5,o.y-55-h,1,6,'#ffeab8');rect(g,o.x+3,o.y-50-h,3,2,'#ffeab8')
