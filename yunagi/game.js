@@ -33,10 +33,10 @@
      info=touch?'行き先をタップ':innerWidth<720?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　　Shift　走る';
      key='メニュー'
    }else if(s.mode==='count'&&s.number<10){
-     info=touch?'タップでひとつ数える':'Space　ひとつ数える'
+     info=touch?'タップで数える':'Space 数える'
    }else if(s.mode==='count'&&!s.countDone){info=''}
-   else if(s.typing&&s.mode==='talk'){info=touch?'タップで全文表示':'Space ／ クリックで全文表示'}
-   else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space ／ クリックで進む'}
+   else if(s.typing&&s.mode==='talk'){info=touch?'タップで進む':'Space 会話を進める'}
+   else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space 会話を進める'}
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
    let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
    if(id===old)return;
