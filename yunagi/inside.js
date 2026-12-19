@@ -23,6 +23,39 @@ function interior(images,create,person){
    }
    return c
  });
+ // 姿見の原画（38×61）の内側。幅の違う上端と、脚の彫刻がせり出す下端。
+ const silver=[[16,9,6,1],[14,10,10,1],[13,11,12,1],[12,12,14,1],
+     [11,13,15,2],[11,15,16,31],[11,46,5,1],[22,46,5,1],[11,47,1,1]];
+ function reflect(g,s,x,y,o){
+   const p=s.kids[0],dx=p.x-o.x,dy=p.y-o.y;
+   g.save();g.translate(x,y);g.beginPath();
+   for(const r of silver)g.rect(...r);
+   g.clip();
+   // 向かいの板壁、腰板、板張りの床。縁には元絵の暗さを残す。
+   const px=(x,y,w,h,c)=>rect(g,x,y,w,h,c);
+   g.globalAlpha=.46;
+   g.drawImage(images.panel,0,0,12,84,11,6,16,24);
+   g.drawImage(images.boards,0,0,44,26,10,30,18,17);
+   g.globalAlpha=1;
+   px(11,9,16,38,'#45607b45');px(11,27,16,1,'#c69a6d66');
+   px(11,29,16,1,'#241c27af');px(11,30,16,2,'#241c2744');
+   if(Math.abs(dx)<28&&dy>0&&dy<85){
+     const row={up:0,down:3,left:1,right:2}[p.dir];
+     const col=p.go?[0,1,2,1][Math.floor(p.distance/7)%4]:1;
+     const size=Math.round(30-dy*.083),cx=19+Math.round(dx*.82),base=46-Math.round(dy*.17);
+     g.save();g.globalAlpha=.84;g.translate(cx,base);
+     if(p.dir==='up'||p.dir==='down')g.scale(-1,1);
+     g.drawImage(images.akari,col*32,row*32,32,32,-Math.round(size*.5),-size,size,size);
+     g.restore()
+   }
+   for(let i=0;i<16;i++){
+     px(11+i,24-i,1,3,'#d6edfa13');px(11+i,28-i,1,1,'#ecf3fe2c');
+     px(11+i,46-i,1,4,'#cacfe30d')
+   }
+   px(11,9,1,38,'#17132380');px(26,9,1,38,'#17132390');
+   px(12,14,1,31,'#dbeefa1b');px(14,11,6,1,'#fbf6dc2a');
+   g.restore()
+ }
  function build(m){
    const w=m.w,h=m.h,c=create(w,h+28),g=c.getContext('2d');g.imageSmoothingEnabled=false;
    const box=(...args)=>rect(g,...args),im=(key,x,y)=>g.drawImage(images[key],Math.round(x),Math.round(y));
@@ -112,24 +145,10 @@ function interior(images,create,person){
          px(4,-34,4,1,'#c29258');px(8,-33,4,1,'#996d42')
        }
      }
-     if(o.id==='radioTable')g.drawImage(images.radio,o.x-11,o.y-49);
-     if(o.id==='tea'&&seen%2===1)g.drawImage(images.book,o.x-12,o.y-38);
      if(o.key==='wardrobe'&&!s.found&&!s.opened){
        g.drawImage(images.hem,o.x-6,o.y-15)
      }
-     if(o.key==='mirror'){
-       // 玄関を向く姿見。ガラス面に映るのは正面に立った人物だけ。
-       const p=s.kids[0],dx=p.x-o.x,dy=p.y-o.y;
-       g.save();g.beginPath();g.rect(o.x-10,o.y-47,20,37);g.clip();
-       rect(g,o.x-10,o.y-47,20,37,'#46505a');rect(g,o.x-10,o.y-29,20,19,'#715141');
-       for(let i=0;i<4;i++)rect(g,o.x-10,o.y-29+i*6,20,1,'#503633');
-       if(Math.abs(dx)<29&&dy>0&&dy<84){
-         const row={up:0,down:3,left:1,right:2}[p.dir],col=p.go?[0,1,2,1][Math.floor(p.distance/7)%4]:1;
-         g.globalAlpha=.8;g.drawImage(images.akari,col*32,row*32,32,32,o.x+Math.round(dx*.8)-14,o.y-37-Math.round(dy*.18),28,28);g.globalAlpha=1
-       }
-       for(let i=0;i<20;i++){rect(g,o.x-10+i,o.y-26-i,1,4,'#e4f4ff22');rect(g,o.x-10+i,o.y-20-i,1,1,'#e4f4ff33')}
-       g.restore()
-     }
+     if(o.key==='mirror')reflect(g,s,sx,sy,o);
      if(o.key==="floorlamp"&&seen%2)glow(g,o.x,o.y-43,68,"#ffcf7099");
      if(o.key==='lamp'&&!(seen%2))glow(g,o.x,o.y-42,63,'#ffce707e');
      if(o.key==='notebook'){

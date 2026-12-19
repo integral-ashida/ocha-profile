@@ -24,21 +24,25 @@ function timber(open,rate){
  return wave
 }
 const Sound=(()=>{
- let ctx,master,noise,enabled=true,inside=false,awake=false,started=false;
+ let ctx,master,instruments,noise,enabled=true,inside=false,awake=false,started=false;
+ // １階からの足音を合図に曲を終える。経過時間による自動復帰はしない。
+ let ending=false,fadeTime=0;
+ const mix={open:.23,close:.16,stairs:.84,bell:.59,gram:.80,keys:.32,room:.197,garden:.168};
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer10';
+ let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer11';
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
    if(master)master.gain.setTargetAtTime(enabled?.8:0,ctx.currentTime,.045);
-   piano.muted=!enabled;
+   piano.muted=!enabled||ending&&fadeTime>=.8;
  }
  function unlock(){
    if(!awake){
      awake=true;
      try{
        ctx=new (window.AudioContext||window.webkitAudioContext)();
-       master=ctx.createGain();master.connect(ctx.destination);
+       master=ctx.createGain();master.gain.value=enabled?.8:0;master.connect(ctx.destination);
+       instruments=ctx.createGain();instruments.connect(master);
        // iOS では要素の volume が効かない場合もあるため、公開時は音楽にもゲインを使う。
        if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&ctx.createMediaElementSource){
          try{
@@ -54,22 +58,22 @@ const Sound=(()=>{
      refresh();
    }
    if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
-   if(piano.paused&&!document.hidden)piano.play().catch(()=>{});
+   if(!ending&&piano.paused&&!document.hidden)piano.play().catch(()=>{});
  }
- function osc(f,to,d,v,delay=0,type='sine',attack=.012){
+ function osc(f,to,d,v,delay=0,type='sine',attack=.012,bus=master){
    if(!ctx||!enabled)return;
    let s=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
    s.type=type;s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(to,t+d);
    g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(v,t+attack);
    g.gain.exponentialRampToValueAtTime(.00001,t+d);
-   s.connect(g).connect(master);s.start(t);s.stop(t+d+.02)
+   s.connect(g).connect(bus);s.start(t);s.stop(t+d+.02)
  }
- function air(freq,q,d,v,delay=0,attack=.017){
+ function air(freq,q,d,v,delay=0,attack=.017,bus=master){
    if(!ctx||!enabled)return;
    let s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),t=ctx.currentTime+delay;
    s.buffer=noise;s.loop=true;b.type='bandpass';b.frequency.value=freq;b.Q.value=q;
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+attack);g.gain.exponentialRampToValueAtTime(.00001,t+d);
-   s.connect(b).connect(g).connect(master);s.start(t,Math.random());s.stop(t+d+.02)
+   s.connect(b).connect(g).connect(bus);s.start(t,Math.random());s.stop(t+d+.02)
  }
  function step(ground='wood',light=1){
    let pitch=.9+Math.random()*.2;
@@ -81,22 +85,32 @@ const Sound=(()=>{
    if(!ctx||!enabled)return;
    if(!knocks[open]){
      const samples=timber(open,ctx.sampleRate),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);
-     buffer.getChannelData(0).set(samples);knocks[open]=buffer
+     const out=buffer.getChannelData(0),level=open?mix.open:mix.close;
+     for(let i=0;i<samples.length;i++)out[i]=samples[i]*level;
+     knocks[open]=buffer
    }
    const source=ctx.createBufferSource();source.buffer=knocks[open];source.connect(master);source.start()
  }
  function stairs(){
-   for(let i=0;i<4;i++){air(285+i*11,1,.17,.09,i*.145);osc(129+i*3,85,.15,.038,.145*i)}
+   for(let i=0;i<4;i++){air(285+i*11,1,.17,.09*mix.stairs,i*.145);osc(129+i*3,85,.15,.038*mix.stairs,.145*i)}
  }
  function below(){
-   quiet=6;for(let i=0;i<3;i++){
+   ending=true;fadeTime=0;quiet=record=0;
+   if(ctx){
+     // ピアノや蓄音機を直前に調べた場合も、予約した音までまとめて消す。
+     instruments.gain.setTargetAtTime(0,ctx.currentTime,.11);
+     if(musicGain)musicGain.gain.setTargetAtTime(0,ctx.currentTime,.11);
+   }
+   for(let i=0;i<3;i++){
      const d=.21+i*.33;
      air(230,1,.32,.076,d);osc(99,79,.23,.047,d)
    }
  }
  function melody(chord){
    (chord?[261.63,329.63,392]:[392]).forEach((f,i)=>{
-     osc(f,f,1.95,.14,i*.29);osc(f*2,f*2,1.18,.044,i*.29);osc(f*3,f*3,.7,.013,i*.29)
+     osc(f,f,1.95,.14*mix.keys,i*.29,'sine',.012,instruments);
+     osc(f*2,f*2,1.18,.044*mix.keys,i*.29,'sine',.012,instruments);
+     osc(f*3,f*3,.7,.013*mix.keys,i*.29,'sine',.012,instruments)
    })
  }
  function switchOn(on){air(1840,.55,.07,.072);if(on)air(2130,.6,.89,.039,.07,.13)}
@@ -124,14 +138,19 @@ const Sound=(()=>{
      source.buffer=noise;source.loop=true;filter.type='bandpass';filter.frequency.value=2500;filter.Q.value=.7;
      hiss=ctx.createGain();hiss.gain.value=0;source.connect(filter).connect(hiss).connect(master);source.start()
    }
-   hiss.gain.setTargetAtTime(on?.022:0,ctx.currentTime,on?.11:.042);television=on
+   hiss.gain.setTargetAtTime(on?.015:0,ctx.currentTime,on?.11:.042);television=on
  }
  function tick(dt,paused,tv=false){
    if(!awake)return;
    televisionSound(!!tv&&!paused&&enabled);
-   let target=quiet>0?.045:paused?.09:inside?.25:.19;
+   let target=ending?0:quiet>0?.042:paused?.08:inside?mix.room:mix.garden;
    if(!started&&inside){started=true;try{piano.currentTime=0}catch{}}
-   if(musicGain)musicGain.gain.setTargetAtTime(enabled?target:0,ctx.currentTime,.36);
+   if(ending){
+     fadeTime+=dt;
+     if(!musicGain)piano.volume*=Math.exp(-dt/.11);
+     if(fadeTime>=.8&&!piano.muted){piano.muted=true}
+     if(fadeTime>=.8&&!piano.paused)piano.pause()
+   }else if(musicGain)musicGain.gain.setTargetAtTime(enabled?target:0,ctx.currentTime,.36);
    else piano.volume=Math.max(0,Math.min(1,piano.volume+(target-piano.volume)*Math.min(1,dt*1.3)));
    if(!enabled||paused)return;
    quiet-=dt;
@@ -144,12 +163,14 @@ const Sound=(()=>{
  }
  function key(i){
    let f=[293.66,329.63,369.99,440,493.88,587.33,659.25,739.99][i%8];
-   quiet=1.6;osc(f,f,2.5,.14);osc(f*2.003,f*2.003,1.6,.053);osc(f*3,f*3,.7,.021);
+   quiet=1.6;osc(f,f,2.5,.14*mix.keys,0,'sine',.012,instruments);
+   osc(f*2.003,f*2.003,1.6,.053*mix.keys,0,'sine',.012,instruments);
+   osc(f*3,f*3,.7,.021*mix.keys,0,'sine',.012,instruments);
  }
  function gramophone(){
    if(record>0)return;record=5;quiet=5;
-   air(2300,1,6,.026,0,.4);
-   [392,493.88,587.3,659,587.3,493.88,440,392].forEach((n,i)=>osc(n,n*.997,1.24,.045,i*.43,'triangle',.09))
+   air(2300,1,6,.026*mix.gram,0,.4,instruments);
+   [392,493.88,587.3,659,587.3,493.88,440,392].forEach((n,i)=>osc(n,n*.997,1.24,.045*mix.gram,i*.43,'triangle',.09,instruments))
  }
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){piano.pause();ctx?.suspend().catch(()=>{})}else if(awake)unlock()
@@ -157,9 +178,19 @@ const Sound=(()=>{
  return {unlock,tick,step,birds,bird,door,key,gramophone,stairs,below,melody,switchOn,
  inside(){inside=true;started=true;quiet=1.35},
  get enabled(){return enabled},toggle(){enabled=!enabled;refresh();try{localStorage.setItem('mado.oto',enabled?'on':'off')}catch{}},
- room(v){inside=v;if(!v)started=false},
+ room(v){
+   inside=v;if(!v)started=false;
+   if(!ending)return;
+   ending=false;fadeTime=0;
+   if(ctx){
+     instruments.disconnect();instruments=ctx.createGain();instruments.connect(master);
+     if(musicGain){musicGain.gain.cancelScheduledValues(ctx.currentTime);musicGain.gain.setValueAtTime(0,ctx.currentTime)}
+   }
+   if(!musicGain)piano.volume=0;
+   refresh();if(awake)unlock()
+ },
  tickle:()=>osc(820,785,.1,.024),
  rustle:()=>air(2110,.6,.53,.055,0,.079),
  write:()=>{air(4150,1.3,.52,.073);air(3500,1.3,.33,.07,.3);osc(988,988,.87,.025,.5)},
- bell:()=>{osc(2093,2093,2.2,.049);osc(3163,3163,1.7,.019,.04)}}
+ bell:()=>{osc(2093,2093,2.2,.049*mix.bell);osc(3163,3163,1.7,.019*mix.bell,.04)}}
 })();

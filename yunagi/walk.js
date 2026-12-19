@@ -38,10 +38,10 @@ function prologue(store,audio,images={}){
  const saved=()=>[1,2,3].some(n=>read(n));
  function message(text,duration=2){s.hint=fullWidth(text);s.hintEnd=s.t+duration}
  function save(n){
-  if(![1,2,3].includes(n)||!(s.room?map().items.some(o=>o.kind==='notebook'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
+  if(![1,2,3].includes(n)||!(s.room?s.room==='foyer'&&map().items.some(o=>o.kind==='notebook'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
   try{
     const {kids,birds,joined,talks,clues}=s;
-    store.setItem(key(n),JSON.stringify({layout:10,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
+    store.setItem(key(n),JSON.stringify({layout:11,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
     if(n){message('記録　'+n+'　に保存しました。');audio.write()}
   }catch{if(n)message('このブラウザには保存できません。')}
  }
@@ -139,10 +139,10 @@ function prologue(store,audio,images={}){
    audio.room(false);s.birds=[null,null];s.joined=false;s.talks=[0,0,0];s.clues={};s.kids=[actor(0,path(1082),1082),actor(1,path(1082),1116)];
    if(data){for(let k of ['kids','birds','joined','talks','clues'])s[k]=data[k];trail=data.trail;
       if(data.room){s.room=data.room;s.found=data.found;s.examined=data.examined||{};s.searched=data.searched||{};
-        // 旧版からは同じ階の自由帳へ戻す。
-        if(data.layout!==10){
+        // 以前の２階の記録もその場所から再開できる。壁や家具に重なる古い座標だけ避ける。
+        if(data.layout!==11){
           const m=map(),book=m.items.find(o=>o.kind==='notebook'),gate=m.items.find(o=>o.exit);
-          if(book||blocked(hero().x,hero().y)){
+          if(blocked(hero().x,hero().y)){
             s.kids=[actor(0,book?book.x:gate.x,book?book.y+15:m.h-47,'up')];resetTrail()
           }
         }
@@ -170,11 +170,16 @@ function prologue(store,audio,images={}){
    }
    return a
  }
+ let dashing=false;
  function step(a,b,sound=true){
    let dist=len(a,b);if(dist<.02){a.go=false;return}
-   let foot=Math.floor(a.distance/14);
+   const run=dashing&&s.mode==='play',stride=run?28:14;
+   let foot=Math.floor(a.distance/stride);
    a.dir=face(a,b);a.distance+=dist;a.go=true;a.x=b.x;a.y=b.y;
-   if(sound&&Math.floor(a.distance/14)!==foot)audio.step(s.room?'wood':'path',a.id===0?.7:.34)
+   if(sound&&Math.floor(a.distance/stride)!==foot){
+     const level=a.id===0?(s.room?.63:.70):.26;
+     audio.step(s.room?'wood':'path',level*(run?.53:1))
+   }
  }
  function follow(lastTravel){
    remember();
@@ -320,6 +325,7 @@ function prologue(store,audio,images={}){
    msgList(Kan.引き返す,()=>{hero().dir='up';play()})
  }
  function moving(dt,dx,dy,boost){
+   dashing=boost;
    if(s.room)return indoorMove(dt,dx,dy,boost);
    if(dy<=0)s.backLock=false;
    if(dy>0&&hero().y>=1081&&!s.backLock)return boundary();
@@ -463,7 +469,7 @@ function prologue(store,audio,images={}){
  }
  function downstairs(){
    const p=hero();
-   audio.below();
+   s.playingUntil=0;audio.below();
    // 二階の画面を保ったまま、足音 → ！ → 短い間 → いつもの会話窓。
    tween(1.75,u=>{
      const t=u*1.75;
@@ -495,12 +501,12 @@ function prologue(store,audio,images={}){
    if(o.key==='wardrobe'&&!s.found)return findSana();
    const key=s.room+'/'+o.id,n=s.examined[key]||0;s.examined[key]=n+1;
    const lines=(o.key==='window'&&['hall','guest','study','music'].includes(s.room)&&Kan.調べる.rear)||Kan.調べる[o.id]||Kan.調べる[o.key]||['ここには　いない'];
-   const cycle=['floorlamp','tea','chest','curtain','lamp','tv','radioTable'].includes(o.id)||o.key==='curtain';
+   const cycle=['floorlamp','chest','lamp','tv','radio'].includes(o.id)||o.key==='curtain';
    const text=lines[cycle?n%lines.length:Math.min(n,lines.length-1)];
    switch(o.id){
      case 'gram': audio.gramophone();s.playingUntil=s.t+4.5;break;
      case 'piano': audio.melody(n>0);break;
-     case 'tv':case 'radioTable':audio.switchOn(n%2===0);break;
+     case 'tv':case 'radio':audio.switchOn(n%2===0);break;
      case 'floorlamp':audio.tickle();break;
      case 'clock':audio.bell();break;
      case 'lamp':audio.tickle();break;
