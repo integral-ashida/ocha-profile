@@ -292,7 +292,7 @@ function prologue(store,audio){
  }
  function moving(dt,dx,dy,boost){
    let p=hero(),x=p.x,y=p.y,oldDistance=p.distance;
-   const speed=boost?94:s.fast?78:60,amount=speed*dt;
+   const speed=boost?94:s.fast?94:60,amount=speed*dt;
    for(let a of s.kids)a.go=false;
    if(dx||dy){
       s.route=[];target=null;
