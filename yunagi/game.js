@@ -1,6 +1,5 @@
 'use strict';
 (async()=>{
- // 編集したセリフの誤記を、該当箇所が分かるように案内する。
  const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
  if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
  for(const key of ['冒頭','合流前のそう','後ろからの声','さなと合流','合流後のそう','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
@@ -24,24 +23,26 @@
  const game=prologue(store,Sound),s=game.s;
  const touch=matchMedia('(pointer:coarse)').matches;
  let old='',last=0;
+
+ // 操作案内
+ el('guide').textContent=touch
+   ?'タップで移動・決定・調べる'
+   :'方向キー 移動 ｜ Space 決定・調べる ｜ Shift 走る ｜ Esc メニュー';
+
  function update(){
-   let info='',key='';
-   if(s.menu?.title&&s.menuAlpha<.45){info=''}
-   else if(s.menu){info=touch?'項目をタップ':'↑ ↓　選択　　　Space　決定';key=s.menu.back?'戻る':''}
-   else if(s.mode==='play'){
-     const action=s.cue?.kind==='post'?'セーブ':'調べる';
-     info=touch?'行き先をタップ':innerWidth<720?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　　Shift　走る';
-     key='メニュー'
-   }else if(s.mode==='count'&&s.number<10){
-     info=touch?'タップで数える':'Space 数える'
-   }else if(s.mode==='count'&&!s.countDone){info=''}
-   else if(s.typing&&s.mode==='talk'){info=touch?'タップで進む':'Space 会話を進める'}
-   else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space 会話を進める'}
+   let key='';
+   if(s.menu?.title&&s.menuAlpha<.45){key=''}
+   else if(s.menu){key=s.menu.back?'戻る':''}
+   else if(s.mode==='play'){key='メニュー'}
+
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
-   let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
+   let id=[key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
    if(id===old)return;
-   old=id;el('guide').textContent=info;el('menu').hidden=!key;el('menu').textContent=key;
-   el('sound').textContent=Sound.enabled?'音あり':'消音';if(el('announce').textContent!==cue)el('announce').textContent=cue;
+   old=id;
+   el('menu').hidden=!key;
+   el('menu').textContent=key;
+   el('sound').textContent=Sound.enabled?'音あり':'消音';
+   if(el('announce').textContent!==cue)el('announce').textContent=cue;
    el('talk').hidden=!touch||s.mode!=='play'||!!s.menu;
    el('talk').textContent=s.cue?.kind==='post'?'セーブ':'調べる'
  }
