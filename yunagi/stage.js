@@ -87,7 +87,7 @@ function stageRenderer(canvas,images,create,layer=null){
      word(name,C,y,size,off?'#ac9f938e':sel?'#ffe4aa':cream)
    });ctx.restore()
  }
- const names=['あかり','そう','さな'];
+ const names=['あかり','てる','さな'];
  function paint(s){
    boxes=[];camera=scene(s,s.t);
    title(s);
@@ -102,7 +102,7 @@ function stageRenderer(canvas,images,create,layer=null){
      const twoLines=str.includes('\n');
      if(s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
-     if(i!=null)word(s.voice?'さな　（階下から）':names[i],94,y+65,s.voice?40:48,s.voice?'#c2dafa':'#ffda8d','left',700);
+     if(i!=null)word(s.voice?'さな　（１階から）':names[i],94,y+65,s.voice?40:48,s.voice?'#c2dafa':'#ffda8d','left',700);
      a.forEach((l,j)=>word(i===null?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left'));
      if(!s.typing&&(s.mode!=="count"||s.number<10||s.countDone)){
        ctx.strokeStyle=cream;ctx.lineWidth=3;let yy=y+204+3*Math.sin(s.t*4);

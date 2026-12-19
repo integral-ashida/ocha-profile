@@ -19,14 +19,12 @@ function interior(images,create,person){
    for(let x=6;x<w-10;x+=82)im('column',x,4);
    for(let [y,ht,col] of [[0,9,'#21191c'],[5,1,'#957052'],[11,2,'#3d2821'],[70,2,'#452b27'],[72,1,'#a37b4a'],[94,4,'#2d1b18'],[95,1,'#75503b']])box(0,y,w,ht,col);
    const light=g.createLinearGradient(0,98,0,150);light.addColorStop(0,'#160e1cad');light.addColorStop(1,'#140c1400');box(0,98,w,52,light);
-   if(m.rug==='runner'){
-     for(let x=20;x<w-23;x+=250)g.drawImage(images.runner,0,0,Math.min(w-x-20,250),30,x,166,Math.min(w-x-20,250),49);
+   if(m.key==="foyer")im("carpet",w/2-41,142);
+   else if(m.rug==="runner"){
+     for(let x=17;x<w-17;x+=251){const len=Math.min(w-x-17,251);g.drawImage(images.runner,2,0,len,30,x,134,len,37)}
    }else if(m.rug){
-     const rug=images[m.rug];let x=(w-rug.width)>>1,y=m.key==='foyer'?149:160;
-     g.globalAlpha=.89;im(m.rug,x,y);g.globalAlpha=1;box(x,y,rug.width,rug.height,'#1c132539');
-     if(m.key==='foyer'){
-       for(let i=0;i<4;i++)box(w/2-31+i*2,y+rug.height,62-4*i,h-y-rug.height,['#362126','#bf874b','#653331','#6d2128'][i])
-     }
+     const rug=images[m.rug],x=m.key==="playroom"?22:(w-rug.width)>>1,y={playroom:122,study:127,guest:126,music:119}[m.key];
+     g.globalAlpha=.88;im(m.rug,x,y);g.globalAlpha=1;box(x,y,rug.width,rug.height,"#1c132539");
    }
    for(const o of m.items){
      if(o.key==='window'){
@@ -74,10 +72,11 @@ function interior(images,create,person){
    const m=House.rooms[s.room];
    if(!cache.has(m.key))cache.set(m.key,build(m));
    const {floor,lightmap}=cache.get(m.key);
-   const x=Math.round(clamp(s.cam.x-W/2,-9,m.w-W+9)),y=Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
+   const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,-9,m.w-W+9));
+   const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,'#08080c');g.drawImage(floor,0,0);
    let personStack=[...s.kids];
-   if(s.room==='foyer'&&s.found)personStack.push({x:210,y:292,id:2,dir:'right',alpha:1});
+   if(s.room==='foyer'&&s.found)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
    const sorted=m.items.filter(o=>!o.exit).concat(personStack).sort((a,b)=>a.y-b.y);
    for(const o of sorted){
      if(o.x<x-90||o.x>x+W+90)continue;
@@ -85,6 +84,20 @@ function interior(images,create,person){
      const key=House.look(m,s,o),img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height;
      const seen=s.examined[m.key+'/'+o.id]||0;
      g.drawImage(img,sx,sy);
+     // 窓は玄関の反対側。１階には花、２階には小枝と巣。
+     if(o.key==='window'){
+       const px=(dx,dy,w,h,color)=>rect(g,o.x+dx,o.y+dy,w,h,color);
+       if(m.key==='foyer'||m.key==='playroom'){
+         for(const [a,b] of [[-13,-10],[-7,-13],[5,-10],[12,-12]]){
+           px(a-2,b+2,5,2,'#53643e');px(a-2,b-1,5,3,'#656488');px(a-1,b-2,3,2,'#a2acc9');
+           px(a-2,b-1,1,1,'#e0d1db');px(a+1,b,2,1,'#8f92ce')
+         }
+       }else{
+         for(let n=0;n<13;n++)px(2+n,-29-Math.floor(n*.43),1,2,'#695339');
+         px(4,-34,8,2,'#705335');px(5,-32,6,1,'#493025');px(6,-35,4,1,'#4b3724');
+         px(4,-34,4,1,'#c29258');px(8,-33,4,1,'#996d42')
+       }
+     }
      if(o.id==='radioTable')g.drawImage(images.radio,o.x-11,o.y-49);
      if(o.id==='tea'&&seen%2===1)g.drawImage(images.book,o.x-12,o.y-38);
      if(o.key==='wardrobe'&&!s.found&&!s.opened){
@@ -94,21 +107,23 @@ function interior(images,create,person){
        const dx=Math.round(4*Math.sin(t*2.3));
        rect(g,o.x+dx-1,o.y-21,3,3,'#dab669')
      }
+     if(o.key==="floorlamp"&&seen%2)glow(g,o.x,o.y-43,68,"#ffcf7099");
      if(o.key==='lamp'&&!(seen%2))glow(g,o.x,o.y-42,63,'#ffce707e');
      if(o.key==='post'&&Math.sin(t*3)>.34){
        rect(g,o.x+5,o.y-39,1,7,'#ffe4a6');rect(g,o.x+2,o.y-36,7,1,'#fffbde')
      }
      if(o.key==='tv'&&seen%2){
-       rect(g,o.x-6,o.y-46,25,16,'#958e76');
-       for(let j=0;j<8;j++)rect(g,o.x-6,o.y-45+2*j,25,1,'#413b4573');
-       rect(g,o.x+Math.floor(t*18)%20-6,o.y-40,3,2,'#d5d7bf')
+       rect(g,o.x-4,o.y-44,18,13,'#958e76');
+       for(let j=0;j<6;j++)rect(g,o.x-4,o.y-43+2*j,18,1,'#413b4573');
+       rect(g,o.x+Math.floor(t*18)%15-4,o.y-40,3,2,'#d5d7bf')
      }
      if(o.key==='gram'&&s.playingUntil>t){
        let h=Math.floor(t*10)%14;rect(g,o.x+5,o.y-55-h,1,6,'#ffeab8');rect(g,o.x+3,o.y-50-h,3,2,'#ffeab8')
      }
    }
+   if(m.key==="hall")g.drawImage(images.rail,m.w/2-103,m.h-26);
    g.drawImage(lightmap,0,0);
-   for(let i=0;i<17;i++){
+   for(let i=0;i<11;i++){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }

@@ -26,7 +26,7 @@ function timber(open,rate){
 const Sound=(()=>{
  let ctx,master,noise,enabled=true,inside=false,awake=false,started=false;
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=mado81';
+ let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=teru9b';
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
@@ -149,6 +149,5 @@ const Sound=(()=>{
  tickle:()=>osc(820,785,.1,.024),
  rustle:()=>air(2110,.6,.53,.055,0,.079),
  write:()=>{air(4150,1.3,.52,.073);air(3500,1.3,.33,.07,.3);osc(988,988,.87,.025,.5)},
- ping:()=>{[0,.23,.39].forEach((t,i)=>osc(735+74*i,556,.14,.062-i*.012,t))},
  bell:()=>{osc(2093,2093,2.2,.049);osc(3163,3163,1.7,.019,.04)}}
 })();

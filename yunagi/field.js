@@ -45,12 +45,12 @@ const Field=(()=>{
    if(Math.abs(y-585)<9&&Math.abs(x-gx)>60)return true;
    return props.some(p=>Math.abs(p.x-x)<p.w+6&&Math.abs(p.y-y)<p.h+4)
  };
- const assets={...House.assets,garden:'garden.webp',akari:'actors/akari.png',sou:'actors/sou.png',sana:'actors/sana.png'};
+ const assets={...House.assets,garden:'garden.webp',akari:'actors/akari.png',teru:'actors/teru.png',sana:'actors/sana.png'};
  for(const n of ['grass',...new Set(props.map(p=>p.key))])assets[n]='tiles/'+(n==='parkBench'?'bench':n)+'.png';
  function painter(display,images,create){
    const buf=create(W,H),c=buf.getContext('2d'),g=display.getContext('2d');
    const paint=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)};
-   const actors=[images.akari,images.sou,images.sana];
+   const actors=[images.akari,images.teru,images.sana];
    const shade=c.createRadialGradient(208,148,67,208,156,265);
    shade.addColorStop(0,'#05120b00');shade.addColorStop(.55,'#0b20111a');shade.addColorStop(1,'#05131abd');
    // 一度だけ縮小し、拡大縮小と色調整を毎フレーム繰り返さない。

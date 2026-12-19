@@ -1,10 +1,14 @@
 'use strict';
 // 進行と移動。背景描画、音、操作ボタンからは独立させる。
+function fullWidth(text){
+ return String(text).replace(/[｡-ﾟ]+/g,m=>m.normalize('NFKC')).replace(/[ \t]/g,'　').replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xfee0))
+}
 function prologue(store,audio,images={}){
  const D=Serifu;
  // 表示幅を超える文章を２行ずつに区切る。句読点が行頭に残らないよう調整。
  function pages([name,text]){
-   const id=name?['あかり','そう','さな'].indexOf(name):null;
+   text=fullWidth(text);
+   const id=name?['あかり','てる','さな'].indexOf(name):null;
    const lines=[],limit=name?21:23;
    for(const line of text.split('\n')){
      const chars=Array.from(line);
@@ -21,7 +25,7 @@ function prologue(store,audio,images={}){
    return out
  }
  const {path,spots,gx}=Field;
- const blocked=(x,y)=>s.room?House.blocked(map(),x,y)||(s.room==='foyer'&&s.found&&Math.hypot(x-210,y-292)<14):Field.blocked(x,y);
+ const blocked=(x,y)=>s.room?House.blocked(map(),x,y)||(s.room==='foyer'&&s.found&&Math.hypot(x-House.meet.x,y-House.meet.y)<14):Field.blocked(x,y);
  const len=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const face=(a,b)=>Math.abs(a.x-b.x)>Math.abs(a.y-b.y)?(b.x>a.x?'right':'left'):(b.y>a.y?'down':'up');
  const actor=(id,x,y,dir='up')=>({id,x,y,dir,go:false,distance:0,alpha:1});
@@ -31,13 +35,13 @@ function prologue(store,audio,images={}){
  const hero=()=>s.kids[0],key=n=>'mado.prologue4.'+n;
  const read=n=>{try{let data=JSON.parse(store.getItem(key(n)));return data&&data.kids?.length>=1&&(!data.room||House.rooms[data.room])&&data.trail?.length?data:null}catch{return null}};
  const saved=()=>[1,2,3].some(n=>read(n));
- function message(text,duration=2){s.hint=text;s.hintEnd=s.t+duration}
+ function message(text,duration=2){s.hint=fullWidth(text);s.hintEnd=s.t+duration}
  function save(n){
-  if(![1,2,3].includes(n)||nearby()?.kind!=='post')return;
+  if(![1,2,3].includes(n)||!(s.room?map().items.some(o=>o.kind==='post'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
   try{
     const {kids,birds,joined,talks,clues}=s;
-    store.setItem(key(n),JSON.stringify({room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
-    if(n){message('記録 '+n+' に保存しました。');audio.write()}
+    store.setItem(key(n),JSON.stringify({layout:9,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
+    if(n){message('記録　'+n+'　に保存しました。');audio.write()}
   }catch{if(n)message('このブラウザには保存できません。')}
  }
  function inactive(){
@@ -49,6 +53,7 @@ function prologue(store,audio,images={}){
  const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;
  let glyphs=[],cursor=0,printAt=0;
  function show(line,keep=false){
+   line=[line[0],fullWidth(line[1])];
    const earlier=keep&&s.line?s.line[1]:'';
    s.line=line;
    const text=line[1];
@@ -91,6 +96,7 @@ function prologue(store,audio,images={}){
    menu('',[['はじめから',()=>begin()],['つづきから',()=>slots(false,home),!saved()],['設定',()=>settings(home)]],null,true)
  }
  function menu(name,rows,back,title=false,desc=''){
+    rows=rows.map(([label,fn,off])=>[fullWidth(label),fn,off]);
     inactive();s.menu={name,rows,back,title,desc,index:rows.findIndex(r=>!r[2])}
  }
  function close(){s.menu=null;inactive()}
@@ -100,7 +106,7 @@ function prologue(store,audio,images={}){
  function slots(write,back){
    const rows=[];
    for(let n=1;n<=3;n++){
-     const d=read(n),title='記録 '+n,date=d&&new Date(d.date);
+     const d=read(n),title='記録　'+n,date=d&&new Date(d.date);
      const stamp=d?('0'+date.getHours()).slice(-2)+'時'+('0'+date.getMinutes()).slice(-2)+'分　'+(d.room?House.rooms[d.room].name.split('　')[1]:(d.joined?'三人で':'姉弟で')):'空き';
      const run=()=>{close();if(write){save(n);play()}else begin(d)};
      rows.push([title+'　　'+stamp,()=>{
@@ -131,7 +137,15 @@ function prologue(store,audio,images={}){
    close();resetInside();s.title=false;s.fade=1;s.logo=0;s.door=0;s.hint='';s.cue=null;
    audio.room(false);s.birds=[null,null];s.joined=false;s.talks=[0,0,0];s.clues={};s.kids=[actor(0,path(1082),1082),actor(1,path(1082),1116)];
    if(data){for(let k of ['kids','birds','joined','talks','clues'])s[k]=data[k];trail=data.trail;
-      if(data.room){s.room=data.room;s.found=data.found;s.examined=data.examined||{};s.searched=data.searched||{};s.roomLabel=map().name;s.labelUntil=s.t+2.6;audio.inside()}
+      if(data.room){s.room=data.room;s.found=data.found;s.examined=data.examined||{};s.searched=data.searched||{};
+        // 旧版からは同じ階のポストへ戻す。
+        if(data.layout!==9){
+          const m=map(),post=m.items.find(o=>o.kind==='post'),gate=m.items.find(o=>o.exit);
+          if(post||blocked(hero().x,hero().y)){
+            s.kids=[actor(0,post?post.x:gate.x,post?post.y+15:m.h-47,'up')];resetTrail()
+          }
+        }
+        s.roomLabel=map().name;s.labelUntil=s.t+2.6;audio.inside()}
    }
    else resetTrail();
    s.endAlpha=0;s.cam={x:hero().x,y:hero().y-10};
@@ -255,7 +269,7 @@ function prologue(store,audio,images={}){
  function companion(a){
    const p=hero(),dir=p.dir;let n=s.talks[a.id]++;
    p.dir=face(p,a);a.dir=face(a,p);
-   const words=a.id===1?(s.joined?D.合流後のそう:D.合流前のそう):D.合流後のさな;
+   const words=a.id===1?(s.joined?D.合流後のてる:D.合流前のてる):D.合流後のさな;
    if(!words.length){p.dir=dir;return}
    msgList([words[n%words.length]],()=>{p.dir=dir;play()})
  }
@@ -381,9 +395,9 @@ function prologue(store,audio,images={}){
  }
  function map(){return House.rooms[s.room]}
  function objective(){
-   if(!s.room)return s.joined?'三人で、道の先の館へ。':'そうと一緒に、道を北へ。';
-   if(!s.found)return s.room==='guest'?'ふたりをみつけよう':s.room==='foyer'||s.room==='playroom'?'ふたりをみつけよう　　二階へ':'真ん中の扉は　客室だ';
-   if(!s.searched.music&&!s.searched.study)return 'そうをさがそう　　書斎と音楽室';
+   if(!s.room)return s.joined?'三人で、道の先の館へ。':'てると一緒に、道を北へ。';
+   if(!s.found)return s.room==='guest'?'ふたりをみつけよう':s.room==='foyer'||s.room==='playroom'?'ふたりをみつけよう　　２階へ':'真ん中の扉は　客室だ';
+   if(!s.searched.music&&!s.searched.study)return 'てるをさがそう　　書斎と音楽室';
    return s.searched.study?'音楽室も　さがしてみよう':'書斎も　さがしてみよう'
  }
  function place(room,x,y,dir){
@@ -394,7 +408,7 @@ function prologue(store,audio,images={}){
    // 館のタイトルが浮かび終わってから暗転。背景とロゴを一緒に消す。
    tween(.86,u=>{s.blackout=smooth(u)},()=>{
      s.fade=1;s.blackout=0;s.logo=0;s.entryShot=false;s.door=0;
-     place('foyer',270,310,'up');audio.inside();
+     place('foyer',House.rooms.foyer.w/2,House.rooms.foyer.h-40,'up');audio.inside();
      transition(0,.95,()=>msgList(Kan.玄関,play))
    })
  }
@@ -410,40 +424,40 @@ function prologue(store,audio,images={}){
    })
  }
  function houseNear(){
-   if(s.room==='foyer'&&s.found&&len(hero(),{x:210,y:292})<=33)
-     return {x:210,y:292,id:'sana',name:'さな',w:8,d:8};
+   if(s.room==='foyer'&&s.found&&len(hero(),House.meet)<=26)
+     return House.meet;
    return House.near(map(),hero())
  }
  function findSana(){
-   const p=hero();
+   const p=hero(),m=map(),{x,y}=m.items.find(o=>o.key==='wardrobe'),exit=m.items.find(o=>o.exit);
    const showSana=()=>{
      audio.door();s.opened=true;
-     const n=actor(2,413,108,'down');n.alpha=0;s.kids.push(n);
+     const n=actor(2,x,y-2,'down');n.alpha=0;s.kids.push(n);
      tween(1.12,u=>{
        n.alpha=smooth(clamp(u*4,0,1));
-       step(n,{x:413-38*smooth(clamp((u-.3)/.7,0,1)),y:108+31*smooth(clamp(u*1.7,0,1))},false);
+       step(n,{x:x-34*smooth(clamp((u-.3)/.7,0,1)),y:y-2+36*smooth(clamp(u*1.7,0,1))},false);
        if(u>.4)p.dir='left'
      },()=>{
-       p.dir='left';n.dir='right';
+       p.dir='left';n.dir='right';n.go=false;
        msgList(Kan.発見,()=>{
          s.found=true;s.sanaLeaving=true;
-         const way=[{x:295,y:185},{x:239,y:256},{x:239,y:319}];
+         const way=[{x:x-62,y:y+56},{x:exit.x,y:exit.y-53},{x:exit.x,y:exit.y-7}];
          let prior=0;
-         tween(3.28,u=>{
-           if(way.length)progress(n,way,(u-prior)*3.28*76);else n.go=false;
+         tween(2.25,u=>{
+           if(way.length)progress(n,way,(u-prior)*2.25*72);else n.go=false;
            prior=u;n.alpha=1-smooth(clamp((u-.88)/.12,0,1));
            p.dir=face(p,n);
-           s.cam.x=413-104*smooth(clamp(u*1.8,0,1));s.cam.y=137+88*smooth(u)
+           
          },()=>{
            s.kids.length=1;s.sanaLeaving=false;audio.door(false);
-           tween(.58,u=>{s.cam.x=309+104*smooth(u);s.cam.y=225-88*smooth(u)},play)
+           tween(.4,()=>{},play)
          })
        })
      })
    };
-   positions([{x:413,y:150}],60,.22,()=>{
+   positions([{x,y:y+41}],60,.22,()=>{
      p.dir='up';msgList(Kan.発見前,showSana)
-   },137)
+   },y+28)
  }
  function downstairs(){
    const p=hero();
@@ -455,7 +469,7 @@ function prologue(store,audio,images={}){
      s.notice=t>=.57&&t<1.45?t-.57+.001:0
    },()=>{
      s.notice=0;s.voice=true;
-     msgList(Kan.階下,()=>{
+     msgList(Kan['１階'],()=>{
        s.voice=false;s.finish=true;
        tween(1.45,u=>s.fade=.96*smooth(u),()=>{s.endAt=s.t;mode('end')})
      })
@@ -469,14 +483,14 @@ function prologue(store,audio,images={}){
    if(o.id==='sana')return msgList(Kan.待ち合わせ,play);
    if(o.key==='wardrobe'&&!s.found)return findSana();
    const key=s.room+'/'+o.id,n=s.examined[key]||0;s.examined[key]=n+1;
-   const lines=Kan.調べる[o.id]||Kan.調べる[o.key]||['ここには　いない'];
-   const cycle=['tea','chest','curtain','lamp','tv','radioTable'].includes(o.id)||o.key==='curtain';
+   const lines=(o.key==='window'&&['hall','guest','study','music'].includes(s.room)&&Kan.調べる.rear)||Kan.調べる[o.id]||Kan.調べる[o.key]||['ここには　いない'];
+   const cycle=['floorlamp','tea','chest','curtain','lamp','tv','radioTable'].includes(o.id)||o.key==='curtain';
    const text=lines[cycle?n%lines.length:Math.min(n,lines.length-1)];
    switch(o.id){
      case 'gram': audio.gramophone();s.playingUntil=s.t+4.5;break;
      case 'piano': audio.melody(n>0);break;
      case 'tv':case 'radioTable':audio.switchOn(n%2===0);break;
-     case 'ping':audio.ping();break;
+     case 'floorlamp':audio.tickle();break;
      case 'clock':audio.bell();break;
      case 'lamp':audio.tickle();break;
      case 'chest':audio.door(n%2===0);break;
@@ -492,11 +506,12 @@ function prologue(store,audio,images={}){
  }
  function indoorClick(x,y){
     const m=map(),p=hero();
+    if(x<0||x>=m.w||y<0||y>m.h+24)return;
     let o=House.hit(m,x,y,images);
-    if(s.room==='foyer'&&s.found&&Math.abs(x-210)<14&&y>=260&&y<300)o={id:'sana',x:210,y:292,d:9,w:9};
+    if(s.room==='foyer'&&s.found&&Math.abs(x-House.meet.x)<14&&y>=House.meet.y-32&&y<House.meet.y+5)o=House.meet;
     target=null;s.route=[];
     if(o){
-      if(House.distance(p,o)<=23)return examine(o);
+      if(o.key!=='stairs'&&House.distance(p,o)<=23)return examine(o);
       x=o.x;y=o.exit?m.h-12:o.wall?113:o.y+14;target=o
     }
     s.route=route(p,{x:clamp(x,19,m.w-19),y:clamp(y,104,m.h-7)});

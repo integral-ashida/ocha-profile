@@ -2,15 +2,17 @@
 (async()=>{
  // 編集したセリフの誤記を、該当箇所が分かるように案内する。
  const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
+ if(typeof Kan==='undefined'||!Array.isArray(Kan['１階']))throw new Error('kan-serifu.js　の「１階」の項目と引用符を確認してください。');
  if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
- for(const key of ['冒頭','合流前のそう','後ろからの声','さなと合流','合流後のそう','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
+ for(const key of ['冒頭','合流前のてる','後ろからの声','さなと合流','合流後のてる','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
    const section=Serifu[key];
    if(!Array.isArray(section))fail(key);
    for(const [j,line] of section.entries()){
-     if(!Array.isArray(line)||line.length!==2||!['','あかり','そう','さな'].includes(line[0])||typeof line[1]!=='string')
+     if(!Array.isArray(line)||line.length!==2||!['','あかり','てる','さな'].includes(line[0])||typeof line[1]!=='string')
        fail(key+' の '+(j+1)+' 行目')
    }
  }
+ if(typeof Kan==='undefined'||!Array.isArray(Kan['１階']))throw new Error('kan-serifu.js　の「１階」の項目と引用符を確認してください。');
  if(typeof Serifu.数える前!=='string')fail('数える前');
  if(!Array.isArray(Serifu.数える)||Serifu.数える.length!==10||Array.from(Serifu.数える).some(n=>typeof n!=='string'||!n.trim()))fail('数える・十行');
  const el=id=>document.getElementById(id),display=el('screen'),held=new Set();
@@ -20,7 +22,7 @@
  let done=0,idx=0,backup=null,backupMode=new URL(location.href).searchParams.has("retry");
  const note=()=>{
     const first=pending.keys().next().value||'画像';
-    boot.progress((backupMode?'画像を復元中　':'画像を読み込み中　')+done+' / '+entries.length,first+' の読み込みに時間がかかっています。')
+    boot.progress((backupMode?'画像を復元中　':'画像を読み込み中　')+fullWidth(done+' ／ '+entries.length),first+' の読み込みに時間がかかっています。')
  };
  function loadImage(path,url,ms){
    return new Promise((resolve,reject)=>{
@@ -50,7 +52,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=mado81';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=teru9b';document.head.appendChild(node)
     });
     return backup
  }
@@ -59,7 +61,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=mado81',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=teru9b',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -90,7 +92,7 @@
    else if(s.menu){info=touch?'項目をタップ':'↑ ↓　選択　　　Space　決定';key=s.menu.back?'戻る':''}
    else if(s.mode==='play'){
      const action=s.cue?.kind==='post'?'セーブ':(s.cue?.name?'調べる（'+s.cue.name+'）':'調べる');
-     info=touch?(s.cue?.name||'行き先をタップ'):innerWidth<720?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　Shift　走る　　X　メニュー';
+     info=touch?(s.cue?.name||'行き先をタップ'):el('guide').parentElement.clientWidth<830?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　Shift　走る　　X　メニュー';
      key='メニュー'
    }else if(s.mode==='count'&&s.number<10){
      info=touch?'タップでひとつ数える':'Space　ひとつ数える'
@@ -100,7 +102,7 @@
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
    let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
    if(id===old)return;
-   old=id;el('guide').textContent=info;el('menu').hidden=!key;el('menu').textContent=key;
+   old=id;el('guide').textContent=fullWidth(info.replace(/Space/g,'スペース'));el('menu').hidden=!key;el('menu').textContent=key;
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
    el('talk').hidden=!touch||s.mode!=='play'||!!s.menu;
    el('talk').textContent=s.cue?.kind==='post'?'セーブ':s.cue?.to?'移動':'調べる'
