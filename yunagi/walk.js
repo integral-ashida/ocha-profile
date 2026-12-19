@@ -1,8 +1,6 @@
 'use strict';
-// 進行と移動。背景描画、音、操作ボタンからは独立させる。
 function prologue(store,audio,images={}){
  const D=Serifu;
- // 表示幅を超える文章を２行ずつに区切る。句読点が行頭に残らないよう調整。
  function pages([name,text]){
    const id=name?['あかり','そう','さな'].indexOf(name):null;
    const lines=[],limit=name?21:23;
