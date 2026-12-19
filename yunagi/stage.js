@@ -94,7 +94,14 @@ function stageRenderer(canvas,images,create){
    }
    if(!s.title&&s.endAlpha>0){
      ctx.save();ctx.globalAlpha=s.endAlpha;
-     word('決定でタイトルに戻る',C,867,34,'#fff8dd');ctx.restore()
+     const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
+     word(
+      isIPhone
+       ? '続きはPCで遊べます'
+       : 'タイトルへ戻る',
+      C,867,34,'#fff8dd'
+   );
+    ctx.restore()
    }
  }
  function hit(x,y){return boxes.findIndex(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)}
