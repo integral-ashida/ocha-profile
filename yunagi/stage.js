@@ -1,7 +1,7 @@
 'use strict';
 function stageRenderer(canvas,images,create){
  const scene=Field.painter(canvas,images,create),ctx=canvas.getContext('2d');
- const face='"Hiragino Mincho ProN","Yu Mincho",serif';
+ const face='"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif';
  const logo=titleLettering(create);
  const cream='#faf3de',gold='#eecd88',C=624;
  let camera={},boxes=[];
@@ -78,7 +78,7 @@ function stageRenderer(canvas,images,create){
      const twoLines=str.includes('\n');
      if(s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
-     if(i!=null)word(names[i],94,y+65,45,'#ffda8d','left',500);
+     if(i!=null)word(names[i],94,y+65,48,'#ffda8d','left',700);
      a.forEach((l,j)=>word(i===null?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left'));
      if(!s.typing&&(s.mode!=="count"||s.number<10||s.countDone)){
        ctx.strokeStyle=cream;ctx.lineWidth=3;let yy=y+204+3*Math.sin(s.t*4);
@@ -94,14 +94,7 @@ function stageRenderer(canvas,images,create){
    }
    if(!s.title&&s.endAlpha>0){
      ctx.save();ctx.globalAlpha=s.endAlpha;
-     const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
-     word(
-      isIPhone
-       ? '続きはPCで遊べます'
-       : 'タイトルへ戻る',
-      C,867,34,'#fff8dd'
-   );
-    ctx.restore()
+     word('決定でタイトルに戻る',C,867,34,'#fff8dd');ctx.restore()
    }
  }
  function hit(x,y){return boxes.findIndex(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)}

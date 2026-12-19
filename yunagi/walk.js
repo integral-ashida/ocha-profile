@@ -356,7 +356,7 @@ function prologue(store,audio){
      a.alpha=1-smooth(f(4.32,4.76));
      if(t>=5.98&&!shut){shut=true;audio.door(false);audio.room(true)}
      s.cam.x=301+19*smooth(f(0,2.6));s.cam.y=303-15*smooth(f(.45,3))-53*smooth(f(6.36,9.1));
-     s.logo=smooth(f(9.68,11.88));s.endAlpha=smooth(f(13.05,13.8))
+     s.logo=smooth(f(9.68,13.05));s.endAlpha=smooth(f(13.05,13.8))
    },()=>mode('end'))
  }
  function tick(dt,dx=0,dy=0,boost=false){
