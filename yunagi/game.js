@@ -1,6 +1,5 @@
 'use strict';
 (async()=>{
- // 編集したセリフの誤記を、該当箇所が分かるように案内する。
  const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
  if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
  for(const key of ['冒頭','合流前のそう','後ろからの声','さなと合流','合流後のそう','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
@@ -25,6 +24,7 @@
  const game=prologue(store,Sound,assets),s=game.s;
  const touch=matchMedia('(pointer:coarse)').matches;
  let old='',last=0;
+<<<<<<< HEAD
  document.addEventListener('visibilitychange',()=>{held.clear();last=0});
  function update(){
    let info='',key='';
@@ -42,10 +42,31 @@
    }else if(s.mode==='count'&&!s.countDone){info=''}
    else if(s.typing&&s.mode==='talk'){info=touch?'タップで全文表示':'Space ／ クリックで全文表示'}
    else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space ／ クリックで進む'}
+=======
+
+ // 操作案内
+ el('guide').textContent=touch
+   ?'タップで移動・決定・調べる'
+   :'↑↓←→ 移動 ｜ Space 調べる ｜ +Shift 走る ｜ X メニュー';
+
+ function update(){
+   let key='';
+   if(s.menu?.title&&s.menuAlpha<.45){key=''}
+   else if(s.menu){key=s.menu.back?'戻る':''}
+   else if(s.mode==='play'){key='メニュー'}
+
+>>>>>>> 474d515c983292734b6196d2f11c04e2fd57a5c3
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
-   let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
+   let id=[key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
    if(id===old)return;
+<<<<<<< HEAD
    old=id;el('guide').textContent=info;el('menu').hidden=!key;el('menu').textContent=key;
+=======
+   old=id;
+   el('menu').hidden=!key;
+   el('menu').textContent=key;
+   el('sound').textContent=Sound.enabled?'音あり':'消音';
+>>>>>>> 474d515c983292734b6196d2f11c04e2fd57a5c3
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
    el('talk').hidden=!touch||s.mode!=='play'||!!s.menu;
    el('talk').textContent=s.cue?.kind==='post'?'セーブ':s.cue?.to?'移動':'調べる'
