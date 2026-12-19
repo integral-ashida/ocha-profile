@@ -38,10 +38,10 @@ function prologue(store,audio,images={}){
  const saved=()=>[1,2,3].some(n=>read(n));
  function message(text,duration=2){s.hint=fullWidth(text);s.hintEnd=s.t+duration}
  function save(n){
-  if(![1,2,3].includes(n)||!(s.room?s.room==='foyer'&&map().items.some(o=>o.kind==='notebook'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
+  if(![1,2,3].includes(n)||!(s.room?map().items.some(o=>o.kind==='notebook'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
   try{
     const {kids,birds,joined,talks,clues}=s;
-    store.setItem(key(n),JSON.stringify({layout:11,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
+    store.setItem(key(n),JSON.stringify({layout:12,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
     if(n){message('記録　'+n+'　に保存しました。');audio.write()}
   }catch{if(n)message('このブラウザには保存できません。')}
  }
@@ -96,9 +96,9 @@ function prologue(store,audio,images={}){
    mode('title');titleStep(0);audio.room(true);
    menu('',[['はじめから',()=>begin()],['つづきから',()=>slots(false,home),!saved()],['設定',()=>settings(home)]],null,true)
  }
- function menu(name,rows,back,title=false,desc=''){
+ function menu(name,rows,back,title=false,layout=''){
     rows=rows.map(([label,fn,off])=>[fullWidth(label),fn,off]);
-    inactive();s.menu={name,rows,back,title,desc,index:rows.findIndex(r=>!r[2])}
+    inactive();s.menu={name,rows,back,title,layout,index:rows.findIndex(r=>!r[2])}
  }
  function close(){s.menu=null;inactive()}
  function settings(back){
@@ -121,9 +121,9 @@ function prologue(store,audio,images={}){
    if(s.mode==='end'){home();return}
    if(s.mode!=='play')return;
    menu('ひとやすみ',[
-     ['もどる',close],['ロード',()=>slots(false,pauseMenu),!saved()],['設定',()=>settings(pauseMenu)],
-     ['タイトルへ',()=>menu('記録せずに戻りますか？',[['もどる',pauseMenu],['タイトルへ',home]],pauseMenu)]
-   ],close,false,objective())
+     ['ゲームに戻る',close],['ロード',()=>slots(false,pauseMenu),!saved()],['設定',()=>settings(pauseMenu)],
+     ['タイトル画面へ',()=>menu('記録せずに戻りますか？',[['戻る',pauseMenu],['タイトル画面へ',home]],pauseMenu)]
+   ],close,false,'rest')
  }
  function pauseMenu(){close();pause()}
  function choose(i=s.menu?.index){
@@ -139,10 +139,10 @@ function prologue(store,audio,images={}){
    audio.room(false);s.birds=[null,null];s.joined=false;s.talks=[0,0,0];s.clues={};s.kids=[actor(0,path(1082),1082),actor(1,path(1082),1116)];
    if(data){for(let k of ['kids','birds','joined','talks','clues'])s[k]=data[k];trail=data.trail;
       if(data.room){s.room=data.room;s.found=data.found;s.examined=data.examined||{};s.searched=data.searched||{};
-        // 以前の２階の記録もその場所から再開できる。壁や家具に重なる古い座標だけ避ける。
-        if(data.layout!==11){
+        // 旧版は同じ階にある自由帳の前から再開する。屋外の座標は変更しない。
+        if(data.layout!==12){
           const m=map(),book=m.items.find(o=>o.kind==='notebook'),gate=m.items.find(o=>o.exit);
-          if(blocked(hero().x,hero().y)){
+          if(book||blocked(hero().x,hero().y)){
             s.kids=[actor(0,book?book.x:gate.x,book?book.y+15:m.h-47,'up')];resetTrail()
           }
         }
@@ -401,12 +401,6 @@ function prologue(store,audio,images={}){
      roomLabel:'',labelUntil:0,finish:false,notice:0,voice:false,sanaLeaving:false,blackout:0,exitLock:false,backLock:false})
  }
  function map(){return House.rooms[s.room]}
- function objective(){
-   if(!s.room)return s.joined?'三人で、道の先の館へ。':'てると一緒に、道を北へ。';
-   if(!s.found)return s.room==='guest'?'ふたりをみつけよう':s.room==='foyer'||s.room==='playroom'?'ふたりをみつけよう　　２階へ':'真ん中の扉は　客室だ';
-   if(!s.searched.music&&!s.searched.study)return 'てるをさがそう　　書斎と音楽室';
-   return s.searched.study?'音楽室も　さがしてみよう':'書斎も　さがしてみよう'
- }
  function place(room,x,y,dir){
    s.room=room;s.kids=[actor(0,x,y,dir)];resetTrail();s.cam={x,y:y-13};
    s.roomLabel=map().name;s.labelUntil=s.t+1.9;s.hint='';s.playingUntil=0
@@ -419,11 +413,29 @@ function prologue(store,audio,images={}){
      transition(0,.95,()=>msgList(Kan.玄関,play))
    })
  }
+ // 上下階で踏み板の中心をつなぐ。移動中の靴音は階段の効果音だけにする。
+ function takeStairs(o){
+   const from=s.room,p=hero(),x=p.x,y=p.y,dir=o.exit?'down':'up';
+   const last=o.y+(o.exit?10:-14);
+   audio.stairs();
+   tween(.34,u=>{
+     step(p,{x:x+(o.x-x)*smooth(u),y:y+(last-y)*u},false);
+     p.dir=dir;s.fade=smooth(u)
+   },()=>{
+     const entry=House.rooms[o.to].items.find(g=>g.stair&&g.to===from);
+     const first=entry.y+(entry.exit?2:-12),end=entry.y+(entry.exit?-33:29);
+     place(o.to,entry.x,first,dir);
+     tween(.38,u=>{
+       step(hero(),{x:entry.x,y:first+(end-first)*u},false);
+       s.fade=1-smooth(u)
+     },()=>{s.changing=false;play()})
+   })
+ }
  function travel(o){
    const from=s.room,dest=o.to;
    s.changing=true;
-   if(['hall','foyer'].includes(dest)&&['hall','foyer'].includes(from))audio.stairs();
-   else audio.door();
+   if(o.stair)return takeStairs(o);
+   audio.door();
    transition(1,.34,()=>{
      const m=House.rooms[dest],gate=m.items.find(a=>a.to===from);
      if(gate.exit)place(dest,gate.x,m.h-47,'up');
@@ -493,7 +505,7 @@ function prologue(store,audio,images={}){
    if(o.kind==='notebook')return slots(true,close);
    if(o.id==='sana')return msgList(Kan.待ち合わせ,play);
    if(o.key==='mirror'){
-     return positions([{x:o.x,y:o.y+24}],66,.1,()=>{p.dir='up';readItem(o)},o.y)
+     return positions([{x:o.x,y:o.y+17}],54,.22,()=>{p.dir='up';readItem(o)},o.y)
    }
    readItem(o)
  }
@@ -528,8 +540,8 @@ function prologue(store,audio,images={}){
     if(s.room==='foyer'&&s.found&&Math.abs(x-House.meet.x)<14&&y>=House.meet.y-32&&y<House.meet.y+5)o=House.meet;
     target=null;s.route=[];
     if(o){
-      if(o.key!=='stairs'&&House.distance(p,o)<=23)return examine(o);
-      x=o.x;y=o.exit?m.h-12:o.wall?113:o.y+14;target=o
+      if(!o.stair&&House.distance(p,o)<=23)return examine(o);
+      x=o.x;y=o.exit?m.h-12:o.wall?113:o.y+(o.key==='mirror'?17:14);target=o
     }
     s.route=route(p,{x:clamp(x,19,m.w-19),y:clamp(y,104,m.h-7)});
     if(!s.route.length)target=null

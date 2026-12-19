@@ -69,19 +69,22 @@ function stageRenderer(canvas,images,create,layer=null){
  }
  function menu(s){
    let m=s.menu,top=590,step=80;
+   const rest=m.layout==='rest',gap=rest?48:0;
    if(!m.title){
-     fill(0,0,1248,936,'#0c0e135f');
-     let h=175+m.rows.length*76+(m.desc?65:0),y=(936-h)/2;
-     panel(247,y,754,h);word(m.name,C,y+74,42,gold);rule(C,y+106,292);
-     if(m.desc)word(m.desc,C,y+163,[...m.desc].length>18?30:34);
-     top=y+(m.desc?241:183);step=76;
+     fill(0,0,1248,936,rest?'#07081299':'#0c0e135f');
+     step=rest?79:76;
+     const h=175+m.rows.length*step+gap,y=Math.round((936-h)/2),w=rest?550:754;
+     panel(C-w/2,y,w,h);word(m.name,C,y+74,42,gold);rule(C,y+106,w/2-65);
+     top=y+183;
    }
    ctx.save();ctx.shadowBlur=7;ctx.shadowColor='#050504';ctx.shadowOffsetY=3;
    m.rows.forEach(([name,fn,off],i)=>{
-     let y=top+step*i,sel=i===m.index,size=m.title?46:([...name].length>14?31:39);
-     let b=[m.title?393:265,y-53,m.title?462:718,step-2];boxes.push(b);
+     // 余白を行として扱わない。クリック判定も文字と同じ位置にずらす。
+     let y=top+step*i+(i?gap:0),sel=i===m.index,size=m.title?46:([...name].length>14?31:39);
+     const bw=m.title?462:rest?500:718;
+     boxes.push([C-bw/2,y-53,bw,step-2]);
      if(sel){
-       const rr=(m.title?161:303)+Math.sin(s.t*3)*3;
+       const rr=(m.title?161:rest?192:303)+Math.sin(s.t*3)*3;
        diamond(C-rr,y-14,7,gold);diamond(C+rr,y-14,7,gold)
      }
      word(name,C,y,size,off?'#ac9f938e':sel?'#ffe4aa':cream)

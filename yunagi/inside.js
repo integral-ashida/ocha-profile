@@ -23,38 +23,44 @@ function interior(images,create,person){
    }
    return c
  });
- // 姿見の原画（38×61）の内側。幅の違う上端と、脚の彫刻がせり出す下端。
- const silver=[[16,9,6,1],[14,10,10,1],[13,11,12,1],[12,12,14,1],
-     [11,13,15,2],[11,15,16,31],[11,46,5,1],[22,46,5,1],[11,47,1,1]];
- function reflect(g,s,x,y,o){
-   const p=s.kids[0],dx=p.x-o.x,dy=p.y-o.y;
-   g.save();g.translate(x,y);g.beginPath();
-   for(const r of silver)g.rect(...r);
-   g.clip();
-   // 向かいの板壁、腰板、板張りの床。縁には元絵の暗さを残す。
-   const px=(x,y,w,h,c)=>rect(g,x,y,w,h,c);
-   g.globalAlpha=.46;
-   g.drawImage(images.panel,0,0,12,84,11,6,16,24);
-   g.drawImage(images.boards,0,0,44,26,10,30,18,17);
-   g.globalAlpha=1;
-   px(11,9,16,38,'#45607b45');px(11,27,16,1,'#c69a6d66');
-   px(11,29,16,1,'#241c27af');px(11,30,16,2,'#241c2744');
-   if(Math.abs(dx)<28&&dy>0&&dy<85){
-     const row={up:0,down:3,left:1,right:2}[p.dir];
+ // ガラスだけを別の面に描く。人物は本編と同じ１ドット幅で、足元を鏡の面で折り返す。
+ const lens=create(images.glass.width,images.glass.height),v=lens.getContext('2d');
+ v.imageSmoothingEnabled=false;
+ const silver=create(lens.width,lens.height);
+ {
+   const h=silver.getContext('2d');
+   const coat=h.createLinearGradient(0,5,45,55);
+   coat.addColorStop(0,'#e2eff750');coat.addColorStop(.42,'#92b2c22f');coat.addColorStop(.84,'#636d8e2b');coat.addColorStop(1,'#29304248');
+   rect(h,0,0,48,80,coat);
+   for(let i=0;i<48;i++){
+     rect(h,i,42-i,1,4,'#e2fbff14');rect(h,i,48-i,1,1,'#e2fbff24');
+     rect(h,i,87-i,1,5,'#d3def50d');
+   }
+   let r=417;
+   for(let i=0;i<175;i++){
+     r=Math.imul(r,1664525)+1013904223>>>0;
+     const x=r%48,y=r>>>8&63;
+     if(x<15||x>32||y<16||y>60)rect(h,x,y,1,1,(r&64)?'#321d214a':'#eddfc957')
+   }
+   rect(h,10,10,1,55,'#26202dbb');rect(h,37,10,1,55,'#26202dbb')
+ }
+ function reflect(g,s,sx,sy,o,floor){
+   const p=s.kids[0],plane=o.y-6,cx=Math.round(p.x)-sx,base=2*plane-Math.round(p.y)-sy;
+   v.clearRect(0,0,lens.width,lens.height);
+   v.save();v.translate(-sx,2*plane-sy);v.scale(1,-1);v.drawImage(floor,0,0);v.restore();
+   rect(v,0,0,48,80,'#26303f60');
+   if(p.y>plane&&cx>-6&&cx<54&&base>7){
+     const row={up:0,down:3,left:2,right:1}[p.dir];
      const col=p.go?[0,1,2,1][Math.floor(p.distance/7)%4]:1;
-     const size=Math.round(30-dy*.083),cx=19+Math.round(dx*.82),base=46-Math.round(dy*.17);
-     g.save();g.globalAlpha=.84;g.translate(cx,base);
-     if(p.dir==='up'||p.dir==='down')g.scale(-1,1);
-     g.drawImage(images.akari,col*32,row*32,32,32,-Math.round(size*.5),-size,size,size);
-     g.restore()
+     rect(v,cx-8,base-2,16,4,'#100d1750');rect(v,cx-5,base-1,10,2,'#150f187f');
+     v.save();v.globalAlpha=.93;v.translate(cx,base);
+     v.scale(-1,1);
+     v.drawImage(images.akari,col*32,row*32,32,32,-16,-31,32,32);
+     v.restore()
    }
-   for(let i=0;i<16;i++){
-     px(11+i,24-i,1,3,'#d6edfa13');px(11+i,28-i,1,1,'#ecf3fe2c');
-     px(11+i,46-i,1,4,'#cacfe30d')
-   }
-   px(11,9,1,38,'#17132380');px(26,9,1,38,'#17132390');
-   px(12,14,1,31,'#dbeefa1b');px(14,11,6,1,'#fbf6dc2a');
-   g.restore()
+   v.drawImage(silver,0,0);
+   v.save();v.globalCompositeOperation='destination-in';v.drawImage(images.glass,0,0);v.restore();
+   g.drawImage(lens,sx,sy)
  }
  function build(m){
    const w=m.w,h=m.h,c=create(w,h+28),g=c.getContext('2d');g.imageSmoothingEnabled=false;
@@ -64,23 +70,24 @@ function interior(images,create,person){
    box(0,96,w,h-96,'#21122551');
    for(let x=3;x<w;x+=12)im('panel',x,10);
    box(0,9,w,63,m.tone+'8c');
-   for(let x=6;x<w-10;x+=82)im('column',x,4);
+   // 壁の両端だけに取り付ける。窓の中央を柱が貫かないようにする。
+   for(const x of [10,w-19])im('column',x,4);
    for(let [y,ht,col] of [[0,9,'#21191c'],[5,1,'#957052'],[11,2,'#3d2821'],[70,2,'#452b27'],[72,1,'#a37b4a'],[94,4,'#2d1b18'],[95,1,'#75503b']])box(0,y,w,ht,col);
    const light=g.createLinearGradient(0,98,0,150);light.addColorStop(0,'#160e1cad');light.addColorStop(1,'#140c1400');box(0,98,w,52,light);
    if(m.rug==="runner"){
-     for(let x=17;x<w-17;x+=251){const len=Math.min(w-x-17,251);g.drawImage(images.runner,2,0,len,30,x,134,len,37)}
+     for(let x=17;x<w-17;x+=251){const len=Math.min(w-x-17,251);g.drawImage(images.runner,2,0,len,30,x,138,len,30)}
    }else if(m.rug){
-     const rug=images[m.rug],x=m.key==="playroom"?22:(w-rug.width)>>1,y={playroom:122,study:127,guest:126,music:119}[m.key];
+     const rug=images[m.rug],x=m.key==="playroom"?14:(w-rug.width)>>1,y={playroom:125,study:112,guest:108,music:106}[m.key];
      g.globalAlpha=.88;im(m.rug,x,y);g.globalAlpha=1;box(x,y,rug.width,rug.height,"#1c132539");
    }
    for(const o of m.items){
      if(o.key==='window'){
-       glow(g,o.x,95,100,'#ffd27955');
+       glow(g,o.x,95,88,'#ffd27946');
        g.save();g.globalCompositeOperation='screen';
        for(let i=-2;i<2;i++)for(let j=0;j<6;j++){
-         const yp=110+j*12,xp=o.x+i*11+5+j*8;
+         const yp=110+j*12,xp=o.x+i*11+2+j*(o.x>w*.70?-6:6);
          g.fillStyle='rgba(255,200,105,'+(.215-j*.028)+')';
-         g.beginPath();g.moveTo(xp,yp);g.lineTo(xp+9,yp);g.lineTo(xp+16,yp+10);g.lineTo(xp+7,yp+10);g.fill()
+         g.beginPath();g.moveTo(xp,yp);g.lineTo(xp+9,yp);const ds=o.x>w*.70?-5:5;g.lineTo(xp+9+ds,yp+10);g.lineTo(xp+ds,yp+10);g.fill()
        }
        g.restore()
      }
@@ -94,23 +101,25 @@ function interior(images,create,person){
    }
    box(0,h,w,28,'#08080c');box(2,h-3,w-4,8,'#28191b');box(2,h-3,w-4,1,'#835b40');
    const exit=m.items.find(o=>o.exit),ex=exit.x,k=exit.w;
-   box(ex-k,h-4,k*2,23,'#432e25');
-   if(exit.key==='down'){
-    for(let i=0;i<7;i++){box(ex-k,h+i*4-6,k*2,3,'rgb('+(134-i*16)+','+(80-i*10)+','+(53-i*6)+')')}
-   }else for(let i=0;i<3;i++)box(ex-k,h+i*6-2,k*2,2,'#8d6548');
-   for(let side of [-1,1]){
-    let xx=ex+side*k-5;
-    box(xx,h-15,10,30,'#23171a');box(xx+1,h-14,8,8,'#865537');box(xx+2,h-13,6,1,'#d3a375')
+   if(exit.key!=='down'){
+     box(ex-k,h-4,k*2,23,'#432e25');
+     for(let i=0;i<3;i++)box(ex-k,h+i*6-2,k*2,2,'#8d6548');
+     for(let side of [-1,1]){
+       let xx=ex+side*k-5;
+       box(xx,h-15,10,30,'#23171a');box(xx+1,h-14,8,8,'#865537');box(xx+2,h-13,6,1,'#d3a375')
+     }
+     for(let n=0;n<3;n++)box(ex-6+n*2,h+2+n*2,12-4*n,2,'#f4d793')
+   }else{
+     im('landing',ex-images.landing.width/2,h+24-images.landing.height)
    }
-   for(let n=0;n<4;n++)box(ex-6+n*2,h+2+n*2,12-4*n,2,'#f4d793');
    const lightmap=create(w,h+28),f=lightmap.getContext('2d');
    rect(f,0,0,w,h,m.tone+'1c');
    let q=f.createRadialGradient(w*.5,h*.48,55,w*.5,h*.5,w*.58);
-   q.addColorStop(0,'#15122a00');q.addColorStop(.65,'#100d223f');q.addColorStop(1,'#100c21aa');rect(f,0,0,w,h+28,q);
+   q.addColorStop(0,'#15122a00');q.addColorStop(.65,'#100d224a');q.addColorStop(1,'#100c21aa');rect(f,0,0,w,h+28,q);
    const shade=f.createLinearGradient(0,0,0,h);
-   shade.addColorStop(0,'#120f1e70');shade.addColorStop(.18,'#15111d00');shade.addColorStop(.65,'#130d1b00');shade.addColorStop(1,'#110e2059');rect(f,0,0,w,h,shade);
+   shade.addColorStop(0,'#120f1e70');shade.addColorStop(.18,'#15111d00');shade.addColorStop(.68,'#130d1b00');shade.addColorStop(1,'#110e2067');rect(f,0,0,w,h,shade);
    for(let o of m.items){
-      if(o.key==='window')glow(f,o.x+12,84,98,'#ffdd8c2b');
+      if(o.key==='window')glow(f,o.x,84,84,'#ffdd8c20');
       if(o.key==='notebook')glow(f,o.x, o.y-23,33,'#ffb55315')
    }
    return {floor:c,lightmap}
@@ -119,17 +128,21 @@ function interior(images,create,person){
    const m=House.rooms[s.room];
    if(!cache.has(m.key))cache.set(m.key,build(m));
    const {floor,lightmap}=cache.get(m.key);
-   const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,-9,m.w-W+9));
+   // 廊下を左へ戻るときも玄関ホールと同じ位置でカメラを止める。
+   const left=m.key==='hall'?(House.rooms.foyer.w-W)/2:-9;
+   const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,left,m.w-W+9));
    const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,'#08080c');g.drawImage(floor,0,0);
    let personStack=[...s.kids];
    if(s.room==='foyer'&&s.found)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
-   const sorted=m.items.filter(o=>!o.exit).concat(personStack).sort((a,b)=>a.y-b.y);
+   const floorY=o=>o.stair?0:o.y;
+   const sorted=m.items.filter(o=>!o.exit).concat(personStack).sort((a,b)=>floorY(a)-floorY(b));
    for(const o of sorted){
      if(o.x<x-90||o.x>x+W+90)continue;
      if(!o.key){person(g,o);continue}
      const key=House.look(m,s,o),img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height-(o.lift||0);
      const seen=s.examined[m.key+'/'+o.id]||0;
+     if(o.key==='stairs')rect(g,sx,0,img.width,sy,'#08070b');
      g.drawImage(img,sx,sy);
      // 窓は玄関の反対側。１階には花、２階には小枝と巣。
      if(o.key==='window'){
@@ -148,7 +161,7 @@ function interior(images,create,person){
      if(o.key==='wardrobe'&&!s.found&&!s.opened){
        g.drawImage(images.hem,o.x-6,o.y-15)
      }
-     if(o.key==='mirror')reflect(g,s,sx,sy,o);
+     if(o.key==='mirror')reflect(g,s,sx,sy,o,floor);
      if(o.key==="floorlamp"&&seen%2)glow(g,o.x,o.y-43,68,"#ffcf7099");
      if(o.key==='lamp'&&!(seen%2))glow(g,o.x,o.y-42,63,'#ffce707e');
      if(o.key==='notebook'){
@@ -164,7 +177,7 @@ function interior(images,create,person){
        let h=Math.floor(t*10)%14;rect(g,o.x+5,o.y-55-h,1,6,'#ffeab8');rect(g,o.x+3,o.y-50-h,3,2,'#ffeab8')
      }
    }
-   if(m.key==="hall")g.drawImage(images.rail,m.w/2-103,m.h-26);
+
    g.drawImage(lightmap,0,0);
    for(let i=0;i<11;i++){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
