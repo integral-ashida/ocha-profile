@@ -33,8 +33,8 @@ function prologue(store,audio){
   try{
     const {kids,birds,joined,talks,clues}=s;
     store.setItem(key(n),JSON.stringify({kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
-    if(n){message('記録 '+n+' に保存しました。');audio.write()}
-  }catch{if(n)message('このブラウザには保存できません。')}
+    if(n){message('セーブ '+n+' に保存しました');audio.write()}
+  }catch{if(n)message('このブラウザには保存できません')}
  }
  function inactive(){
   s.route=[];target=null;s.kids.forEach(a=>a.go=false);
@@ -91,7 +91,7 @@ function prologue(store,audio){
  }
  function close(){s.menu=null;inactive()}
  function settings(back){
-   menu('設定',[['音　　'+(audio.enabled?'あり':'なし'),()=>{audio.toggle();settings(back)}],['歩く速さ　　'+(s.fast?'はやい':'ふつう'),()=>{s.fast=!s.fast;settings(back);s.menu.index=1}],['戻る',back]],back)
+   menu('設定',[['音　　'+(audio.enabled?'あり':'なし'),()=>{audio.toggle();settings(back)}],['常時ダッシュ　　'+(s.fast?'ON':'OFF'),()=>{s.fast=!s.fast;settings(back);s.menu.index=1}],['戻る',back]],back)
  }
  function slots(write,back){
    const rows=[];
@@ -100,7 +100,7 @@ function prologue(store,audio){
      const stamp=d?('0'+date.getHours()).slice(-2)+'時'+('0'+date.getMinutes()).slice(-2)+'分　'+(d.joined?'三人で':'姉弟で'):'空き';
      const run=()=>{close();if(write){save(n);play()}else begin(d)};
      rows.push([title+'　　'+stamp,()=>{
-       if(write&&d)menu('上書きしますか？',[['戻る',()=>slots(true,back)],['上書きする',run]],()=>slots(true,back));else run()
+       if(write&&d)menu('上書きしますか？',[['いいえ',()=>slots(true,back)],['はい',run]],()=>slots(true,back));else run()
      },!d&&!write])
    }
    rows.push(['戻る',back]);menu(write?(back===close?'ポストに記録を残す':'セーブ'):'つづきから',rows,back)
