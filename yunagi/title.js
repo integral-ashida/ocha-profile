@@ -78,7 +78,7 @@ function titleLettering(create){
  'M0 30 Q5 36 26 26 L32 21 L43 29 L35 43 L12 78 Q5 93 1 81 Q-2 74 6 66 L25 39 Q3 54 0 30Z',
  'M31 45 C50 24 72 10 82 23 C94 38 61 90 106 68 L107 70 C98 86 74 94 66 77 C59 64 82 9 55 32 Q43 41 32 55Z'
  ]);
- // かすかな活版の粒。位置を固定し、ちらつきを防ぐ。
+ // かすつぶ
  g.globalCompositeOperation='source-atop';
  let z=483;const random=()=>((z=Math.imul(1664525,z)+1013904223>>>0)/4294967296);
  for(let i=0;i<14500;i++){
