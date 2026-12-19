@@ -5,10 +5,11 @@ main{width:min(100vw,calc((100vh - 44px)*4/3),1280px);width:min(100vw,calc((100d
 #stage{position:relative;aspect-ratio:4/3;cursor:pointer;touch-action:manipulation;container-type:inline-size}
 canvas{width:100%;height:100%;display:block}
 button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;touch-action:manipulation}
-#start{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);font-size:clamp(16px,2.7cqw,29px);white-space:nowrap;letter-spacing:.2em;padding:.5em 1.55em .5em 1.75em;background:#121517e8;outline:1px solid #d0c5a988;outline-offset:-5px;border:1px solid #dccea8;box-shadow:0 2px 12px #19120555}
-#start:hover{background:#191814}
+#loading{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);font-size:clamp(16px,2.7cqw,29px);white-space:nowrap;letter-spacing:.2em;padding:.5em 1.55em .5em 1.75em;background:#121517e8;outline:1px solid #d0c5a988;outline-offset:-5px;border:1px solid #dccea8;box-shadow:0 2px 12px #19120555}
+#loading:hover{background:#191814}
 footer{height:43px;display:flex;align-items:center;gap:clamp(10px,2vw,24px);font:13px "Yu Gothic",sans-serif;letter-spacing:.04em;color:#c0bcb1;padding:0 6px;white-space:nowrap}
 footer button{height:100%;min-width:24px}button:disabled{opacity:.5;cursor:default}footer button:hover{color:white}
 svg{vertical-align:middle;width:19px;stroke:currentColor;stroke-width:1.5;fill:none}
-#info{margin-right:auto;color:#948f85;font-size:.92em}#text{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#guide{margin-right:auto;color:#948f85;font-size:.92em}#announce{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(max-width:550px),(max-height:450px){footer{font-size:11px;gap:11px}}
+#stage{touch-action:none}#guide{overflow:hidden;text-overflow:ellipsis;color:#c7c0b4}button:disabled{opacity:.4}

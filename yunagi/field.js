@@ -1,0 +1,134 @@
+'use strict';
+// 1ドットを全レイヤーで共有。地形・家具・キャラクターとも足元中央を配置の基準にする。
+const Field=(()=>{
+ const W=416,H=312,tw=640,th=1260;
+ const path=y=>320+Math.sin((y-430)*.01)*Math.min(1,Math.max(0,(y-430)/190))*52;
+ const clamp=(v,a,b)=>Math.min(b,Math.max(v,a));
+ const specs={bench:[23,9],gate:[14,8],post:[10,6],tree:[11,5],bush:[18,7]};
+ const props=[],parts=[];
+ const add=(key,x,y,kind='')=>{
+  const [w,h]=specs[key.replace(/\d/g,'')];
+  props.push({key,x:Math.round(x),y,w,h,kind})
+ };
+ let seed=307;
+ function rng(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}
+ const gx=Math.round(path(592));
+ for(let d of [-1,1]){
+   for(let y=45;y<1350;y+=30+rng(20)){
+     const axis=path(y),edge=y<355?172:117;
+     for(let j=3;j>=0;j--){
+       let x=axis+d*(edge+j*47+rng(30));
+       if(y<335&&Math.abs(x-320)<155)continue;
+       add('tree'+rng(6),x,y+rng(30))
+     }
+   }
+   for(let y=298;y<1220;y+=27+rng(26)){
+     let x=path(y)+d*(91+rng(32));
+     if(y<327)x=320+d*(92+rng(46));
+     if(Math.abs(y-592)<45||Math.abs(y-824)<45)continue;
+     add('bush'+rng(4),x,y)
+   }
+   add('gate',gx+d*65,592);
+   for(let j=0;j<7;j++)parts.push({side:d,x:gx+d*(78+24*j),y:586})
+   for(let i=0;i<4;i++)add('bush'+(i%2+1),320+d*(66+i*24),294+rng(14));
+ }
+ add('post',gx+37,601,'post');
+ add('bench',path(854)-67,854,'bench');
+ add('bush2',path(871)-96,867);
+ add('bush2',path(1007)+69,1007,'flowers');
+ add('bush3',path(459)-77,459,'red');
+ add('bush1',path(733)+82,733);
+ const spots=props.filter(p=>p.kind);
+ const blocked=(x,y)=>{
+   if(y>1145||y<300||Math.abs(x-path(y))>110)return true;
+   if(y<313&&Math.abs(x-320)>31)return true;
+   if(Math.abs(y-585)<9&&Math.abs(x-gx)>60)return true;
+   return props.some(p=>Math.abs(p.x-x)<p.w+6&&Math.abs(p.y-y)<p.h+4)
+ };
+ const assets={garden:'garden.webp',akari:'actors/akari.png',sou:'actors/sou.png',sana:'actors/sana.png'};
+ for(const n of ['grass',...new Set(props.map(p=>p.key))])assets[n]='tiles/'+n+'.png';
+ function painter(display,images,create){
+   const buf=create(W,H),c=buf.getContext('2d'),g=display.getContext('2d');
+   const paint=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)};
+   const actors=[images.akari,images.sou,images.sana];
+   const shade=c.createRadialGradient(208,148,67,208,156,265);
+   shade.addColorStop(0,'#05120b00');shade.addColorStop(.55,'#0b20111a');shade.addColorStop(1,'#05131abd');
+   function bird(x,y,t,i){
+     const f=Math.max(0,t-i*.15),sign=i===1?-1:1;
+     if(f>2.6)return;
+     x+=sign*(f*54+f*f*21);y-=f*62;
+     paint(x-3,y-2,6,3,'#39352a');paint(x+sign*2,y-3,2,2,'#231e1c');paint(x-1,y,3,1,'#d7cfa8');
+     if(f)for(let j=0;j<5;j++)paint(x-j*sign,y-2+Math.sin(29*f)*j,3,2,'#242423')
+   }
+   function frame(state,t){
+    let {title,cam,kids,door,birds}=state;
+    let x=title?112:clamp(Math.round(cam.x)-208,0,tw-W),y=title?0:clamp(Math.round(cam.y)-156,79,th-H);
+    c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
+    if(title){
+     c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+     c.drawImage(images.garden,0,0,1024,768,0,0,W,H);
+     paint(0,0,W,H,'#201b37a6');
+     const dusk=c.createLinearGradient(0,0,0,312);
+     dusk.addColorStop(0,'#ec8c5c57');dusk.addColorStop(.38,'#44213032');dusk.addColorStop(1,'#070915c7');
+     paint(0,0,W,H,dusk);
+     let halo=c.createRadialGradient(206,113,5,206,113,88);
+     halo.addColorStop(0,'#ffbd6b68');halo.addColorStop(1,'#ffb47200');paint(0,0,W,H,halo);
+     for(let col of [178,193,208,223])for(let row of [104,117,130,143])paint(col,row,12,10,'#ffc3715e')
+    }else{
+     c.translate(-x,-y);c.drawImage(images.grass,x,y,W,H,x,y,W,H);
+     // 館もほかの物と同じ解像度で描く。
+     if(y<310){
+       c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+       c.drawImage(images.garden,0,0,1024,792,176,79,288,223);
+       c.imageSmoothingEnabled=false;
+       if(door){
+        paint(297,230,46,51,'#241d1b');paint(300,232,40,46,'#33281f');paint(315,249,9,15,'#756b50');paint(319,249,1,15,'#352a21');paint(315,256,9,1,'#352a21');
+        const w=Math.max(2,Math.round(23*(1-door)));
+        for(let i=0;i<2;i++)c.drawImage(images.garden,431+i*80,538,80,180,i?343-w:297,230,w,51)
+       }
+     }
+     for(let seg of parts){
+       let x0=seg.x+(seg.side<0?-24:0);
+       for(let k=0;k<24;k+=4){
+         paint(x0+k,seg.y-23,4,25,'#3d2f23');paint(x0+k,seg.y-23,3,23,'#755a3e');paint(x0+k,seg.y-22,1,20,'#8a755a')
+       }
+       for(let dh of [-19,-6]){paint(x0,seg.y+dh,24,3,'#4d3e2e');paint(x0,seg.y+dh,24,1,'#ad8863')}
+     }
+     const visible=props.filter(o=>o.y>=y-2&&o.y<y+H+128&&o.x>x-56&&o.x<x+W+56);
+     for(let o of visible){
+        let w=o.key.startsWith('tree')?38:o.w+3;
+        c.fillStyle='#11191d45';c.beginPath();c.ellipse(o.x+w*.28,o.y,w,Math.max(4,w*.32),-.06,0,Math.PI*2);c.fill()
+     }
+     for(let a of visible.concat(kids).sort((a,b)=>a.y-b.y)){
+       if(a.key){
+         let im=images[a.key];c.drawImage(im,a.x-im.width/2,a.y-im.height);
+         if(a.kind==='post'&&Math.sin(t*3)>.57){
+           paint(a.x+4,a.y-40,1,5,'#ffe4a6');paint(a.x+2,a.y-38,5,1,'#fff7ca')
+         }
+       }else{
+         let X=Math.round(a.x),Y=Math.round(a.y);
+         c.globalAlpha=a.alpha??1;
+         paint(X-8,Y-2,16,3,'#14120c63');paint(X-6,Y-3,12,5,'#19150e47');
+         let col=a.go?[0,1,2,1][Math.floor(a.distance/7)%4]:1,row={down:0,left:1,right:2,up:3}[a.dir];
+         c.drawImage(actors[a.id],col*32,row*32,32,32,X-16,Y-31,32,32);
+         c.globalAlpha=1
+       }
+     }
+     for(let i=0;i<2;i++){
+       const by=[971,457][i],bx=path(by),f=birds[i]===null?0:t-birds[i];
+       for(let k=0;k<3;k++)bird(bx-12+10*k,by+(k%2)*9,f,k)
+     }
+     c.setTransform(1,0,0,1,0,0)
+    }
+    for(let i=0;i<31;i++){
+     let u=(59*i+6*t)%426-5,v=(i*97+Math.sin(i+t*.7)*6+2*t)%320;
+     c.globalAlpha=(.28+.25*Math.cos(i*7+t));paint(u,v,1,1,'#fff8b6')
+    }
+    c.globalAlpha=1;paint(0,0,W,H,shade);
+    g.imageSmoothingEnabled=false;g.drawImage(buf,0,0,display.width,display.height);
+    return {x,y}
+   }
+   return frame
+ }
+ return {W,H,path,spots,blocked,assets,painter,gx}
+})();

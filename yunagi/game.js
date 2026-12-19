@@ -1,84 +1,76 @@
 'use strict';
-// この版は、三人が館に入って題名が出るところまで。
-(()=>{
- const $=s=>document.getElementById(s),stage=$('stage'),canvas=$('screen');
- const start=$('start'),again=$('again'),play=$('play'),mute=$('mute'),full=$('full');
- const track=new Audio('yunagi/morning.mp3?v=pl1');
- track.preload='auto';
- let scene,mode='loading',elapsed=0,origin=0,noTrack=false,serial=0,shown='',prev=-1;
- const clock=()=>performance.now()/1000;
- function image(name){
-   return new Promise((ok,fail)=>{
-     const im=new Image();
-     im.onload=()=>ok(im);im.onerror=fail;
-     im.src='yunagi/'+name
-   })
+(async()=>{
+ const el=id=>document.getElementById(id),display=el('screen'),held=new Set();
+ let store=null;try{store=localStorage}catch{}
+ const assets={};
+ await Promise.all(Object.entries(Field.assets).map(([k,path])=>new Promise((ok,no)=>{
+    const img=new Image();img.onload=()=>{assets[k]=img;ok()};img.onerror=no;
+    img.src='yunagi/'+path+'?v=walk4'
+ })));
+ const renderer=stageRenderer(display,assets,(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c});
+ const game=prologue(store,Sound),s=game.s;
+ const touch=matchMedia('(pointer:coarse)').matches;
+ let old='',last=0;
+ function update(){
+   let info='',key='';
+   if(s.menu){info=touch?'項目をタップ':'↑ ↓　選択　　　Space　決定';key=s.menu.back?'戻る':''}
+   else if(s.mode==='play'){
+     let action=s.cue?.kind==='post'?'セーブ':s.cue?.kind?'調べる':s.cue?.id===1?'そうに話す':s.cue?.id===2?'さなに話す':'話す';
+     info=touch?'行き先をタップ':innerWidth<720?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　　Shift　走る';
+     key='メニュー'
+   }else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space ／ クリックで進む'}
+   const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
+   let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
+   if(id===old)return;
+   old=id;el('guide').textContent=info;el('menu').hidden=!key;el('menu').textContent=key;
+   el('sound').textContent=Sound.enabled?'音あり':'消音';el('announce').textContent=cue;
+   el('talk').hidden=!touch||s.mode!=='play'||!!s.menu;
+   el('talk').textContent=s.cue?.kind==='post'?'セーブ':s.cue?.kind?'調べる':'話す'
  }
- function labels(){
-   const loading=mode==='loading',ended=mode==='ended',idle=mode==='idle';
-   start.hidden=!(loading||idle);
-   start.disabled=loading;
-   play.disabled=loading||ended;
-   play.textContent=mode==='playing'?'一時停止':ended?'上映終了':'再生';
-   again.disabled=loading||idle;
-   $('info').textContent=ended?'窓の外は夕暮れ':'プロローグ';
-   mute.textContent=track.muted?'消音':'音あり'
+ function run(now){
+    const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000));last=now;
+    if(!document.hidden){
+      if(s.mode!=='play'||s.menu)held.clear();
+      const axis=(k,n)=>Number(held.has(k)||held.has(n));
+      const x=axis('ArrowRight','KeyD')-axis('ArrowLeft','KeyA'),y=axis('ArrowDown','KeyS')-axis('ArrowUp','KeyW');
+      game.tick(dt,x,y,!!axis('ShiftLeft','ShiftRight'));
+      Sound.tick(dt,!!s.menu&&!s.title);renderer.paint(s);update()
+    }
+    requestAnimationFrame(run)
  }
- function render(t){
-   const msg=scene.frame(t);
-   if(shown!==msg){shown=msg;$('text').textContent=msg}
+ function point(e){
+    let r=display.getBoundingClientRect();
+    return [(e.clientX-r.left)*1248/r.width,(e.clientY-r.top)*936/r.height]
  }
- function resume(reset){
-   if(!scene)return;
-   const id=++serial;
-   if(reset){track.pause();elapsed=0;prev=-1;try{track.currentTime=0}catch{}}
-   mode='playing';origin=clock()-elapsed;labels();
-   if(!noTrack)track.play().catch(()=>{
-      if(id!==serial)return;
-      origin=clock()-elapsed;noTrack=true;track.pause();
-      mute.textContent='音声なし';mute.disabled=true
-   });
- }
- function pause(){
-   if(mode!=='playing')return;
-   serial++;mode='paused';track.pause();labels()
- }
- function toggle(){
-   if(mode==='playing')pause();
-   else if(mode==='idle'||mode==='paused')resume(mode==='idle')
- }
- function tick(){
-   if(mode==='playing'){
-     elapsed=noTrack?clock()-origin:track.currentTime;
-     if(elapsed>=68||track.ended){
-       render(68);track.pause();mode='ended';labels();
-     }else if(elapsed-prev>=1/30){render(elapsed);prev=elapsed}
-   }
-   requestAnimationFrame(tick)
- }
- stage.onclick=toggle;
- play.onclick=toggle;
- again.onclick=()=>resume(true);
- mute.onclick=()=>{track.muted=!track.muted;labels()};
- full.hidden=!document.fullscreenEnabled;
- full.onclick=async()=>{try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen()
- }catch{full.hidden=true}};
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
- document.addEventListener('keydown',e=>{
-   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
-   if(e.code==='Space'||e.code==='Enter'){
-     if(e.code==='Enter'&&document.activeElement?.tagName==='BUTTON')return;
-     e.preventDefault();toggle()
-   }
-   if(e.code==='KeyR'&&!again.disabled)resume(true);
-   if(e.code==='KeyF'&&!full.hidden)full.click();
-   if(e.code==='KeyM')mute.click()
- });
- labels();
- Promise.all([image('garden.webp'),...['akari','sou','sana'].map(k=>image('actors/'+k+'.png'))]).then(([garden,...kids])=>{
-    scene=makePrologue(canvas,{garden,kids},(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
-    render(0);mode='idle';start.textContent='はじめる';labels();requestAnimationFrame(tick)
- }).catch(e=>{console.error(e);start.textContent='画像を読み込めませんでした'});
-})();
+ display.onpointermove=e=>{
+    if(!s.menu||e.pointerType!=='mouse')return;
+    let i=renderer.hit(...point(e));if(i>=0&&!s.menu.rows[i]?.[2])s.menu.index=i
+ };
+ display.onpointerdown=e=>{
+   if(e.button!==0)return;
+   e.preventDefault();Sound.unlock();held.clear();
+   const pt=point(e);
+   if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
+   else game.click(...renderer.world(...pt));
+   renderer.paint(s);update()
+ };
+ window.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||!(/^(Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Key[WASDZMXF]|Space|Enter|Escape|Backspace)$/.test(e.code)))return;
+    e.preventDefault();if(e.repeat)return;Sound.unlock();
+    const k=e.code;
+    if(k==='KeyM')Sound.toggle();
+    else if(k==='KeyF')el('full').click();
+    else if(['Escape','KeyX','Backspace'].includes(k))game.pause();
+    else if(['Space','Enter','KeyZ'].includes(k))game.interact();
+    else if(s.menu){if(!k.startsWith('Shift'))game.moveMenu(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k)?-1:1)}
+    else if(s.mode==='play')held.add(k)
+ };
+ window.onkeyup=e=>held.delete(e.code);
+ window.onblur=()=>held.clear();
+ el('talk').onclick=()=>{Sound.unlock();game.interact()};
+ el('menu').onclick=()=>{Sound.unlock();game.pause()};
+ el('sound').onclick=()=>{Sound.unlock();Sound.toggle();update()};
+ el('full').hidden=!document.fullscreenEnabled;
+ el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true}};
+ el('loading').hidden=true;renderer.paint(s);update();requestAnimationFrame(run)
+})().catch(err=>{console.error(err);document.getElementById('loading').textContent='読み込めませんでした。ZIPを展開して開いてください。'});
