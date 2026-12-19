@@ -1,11 +1,8 @@
 'use strict';
-<<<<<<< HEAD
 // 進行と移動。背景描画、音、操作ボタンからは独立させる。
 function prologue(store,audio,images={}){
-=======
-function prologue(store,audio){
->>>>>>> 474d515c983292734b6196d2f11c04e2fd57a5c3
  const D=Serifu;
+ // 表示幅を超える文章を２行ずつに区切る。句読点が行頭に残らないよう調整。
  function pages([name,text]){
    const id=name?['あかり','そう','さな'].indexOf(name):null;
    const lines=[],limit=name?21:23;
@@ -39,15 +36,9 @@ function prologue(store,audio){
   if(![1,2,3].includes(n)||nearby()?.kind!=='post')return;
   try{
     const {kids,birds,joined,talks,clues}=s;
-<<<<<<< HEAD
     store.setItem(key(n),JSON.stringify({room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
     if(n){message('記録 '+n+' に保存しました。');audio.write()}
   }catch{if(n)message('このブラウザには保存できません。')}
-=======
-    store.setItem(key(n),JSON.stringify({kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
-    if(n){message('セーブ '+n+' に保存しました');audio.write()}
-  }catch{if(n)message('このブラウザには保存できません')}
->>>>>>> 474d515c983292734b6196d2f11c04e2fd57a5c3
  }
  function inactive(){
   s.route=[];target=null;s.kids.forEach(a=>a.go=false);
@@ -104,7 +95,7 @@ function prologue(store,audio){
  }
  function close(){s.menu=null;inactive()}
  function settings(back){
-   menu('設定',[['音　　'+(audio.enabled?'ON':'OFF'),()=>{audio.toggle();settings(back)}],['常時ダッシュ　　'+(s.fast?'ON':'OFF'),()=>{s.fast=!s.fast;settings(back);s.menu.index=1}],['戻る',back]],back)
+   menu('設定',[['音　　'+(audio.enabled?'あり':'なし'),()=>{audio.toggle();settings(back)}],['歩く速さ　　'+(s.fast?'はやい':'ふつう'),()=>{s.fast=!s.fast;settings(back);s.menu.index=1}],['戻る',back]],back)
  }
  function slots(write,back){
    const rows=[];
@@ -113,7 +104,7 @@ function prologue(store,audio){
      const stamp=d?('0'+date.getHours()).slice(-2)+'時'+('0'+date.getMinutes()).slice(-2)+'分　'+(d.room?House.rooms[d.room].name.split('　')[1]:(d.joined?'三人で':'姉弟で')):'空き';
      const run=()=>{close();if(write){save(n);play()}else begin(d)};
      rows.push([title+'　　'+stamp,()=>{
-       if(write&&d)menu('上書きしますか？',[['いいえ',()=>slots(true,back)],['はい',run]],()=>slots(true,back));else run()
+       if(write&&d)menu('上書きしますか？',[['戻る',()=>slots(true,back)],['上書きする',run]],()=>slots(true,back));else run()
      },!d&&!write])
    }
    rows.push(['戻る',back]);menu(write?(back===close?'ポストに記録を残す':'セーブ'):'つづきから',rows,back)
@@ -123,15 +114,9 @@ function prologue(store,audio){
    if(s.mode==='end'){home();return}
    if(s.mode!=='play')return;
    menu('ひとやすみ',[
-<<<<<<< HEAD
      ['もどる',close],['ロード',()=>slots(false,pauseMenu),!saved()],['設定',()=>settings(pauseMenu)],
      ['タイトルへ',()=>menu('記録せずに戻りますか？',[['もどる',pauseMenu],['タイトルへ',home]],pauseMenu)]
    ],close,false,objective())
-=======
-     ['もどる',close],['セーブ',()=>slots(true,pauseMenu)],['ロード',()=>slots(false,pauseMenu),!saved()],['設定',()=>settings(pauseMenu)],
-     ['タイトルへ',()=>{save();home()}]
-   ],close,false,s.joined?'３人でかくれんぼをしよう':'館を目指そう')
->>>>>>> 474d515c983292734b6196d2f11c04e2fd57a5c3
  }
  function pauseMenu(){close();pause()}
  function choose(i=s.menu?.index){
@@ -324,7 +309,7 @@ function prologue(store,audio){
    if(dy<=0)s.backLock=false;
    if(dy>0&&hero().y>=1081&&!s.backLock)return boundary();
    let p=hero(),x=p.x,y=p.y,oldDistance=p.distance;
-   const speed=boost?94:s.fast?94:60,amount=speed*dt;
+   const speed=boost?94:s.fast?78:60,amount=speed*dt;
    for(let a of s.kids)a.go=false;
    if(dx||dy){
       s.route=[];target=null;

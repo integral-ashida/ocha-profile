@@ -1,13 +1,7 @@
 'use strict';
-<<<<<<< HEAD
 function stageRenderer(canvas,images,create,layer=null){
  const scene=Field.painter(canvas,images,create);let ctx=canvas.getContext('2d');
  const face='"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif';
-=======
-function stageRenderer(canvas,images,create){
- const scene=Field.painter(canvas,images,create),ctx=canvas.getContext('2d');
- const face='"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","MS PMincho",serif';
->>>>>>> 474d515c983292734b6196d2f11c04e2fd57a5c3
  const logo=titleLettering(create);
  const cream='#faf3de',gold='#eecd88',C=624;
  let camera={},boxes=[];
@@ -108,11 +102,7 @@ function stageRenderer(canvas,images,create){
      const twoLines=str.includes('\n');
      if(s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
-<<<<<<< HEAD
      if(i!=null)word(s.voice?'さな　（階下から）':names[i],94,y+65,s.voice?40:48,s.voice?'#c2dafa':'#ffda8d','left',700);
-=======
-     if(i!=null)word(names[i],94,y+65,45,'#ffda8d','left',500);
->>>>>>> 474d515c983292734b6196d2f11c04e2fd57a5c3
      a.forEach((l,j)=>word(i===null?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left'));
      if(!s.typing&&(s.mode!=="count"||s.number<10||s.countDone)){
        ctx.strokeStyle=cream;ctx.lineWidth=3;let yy=y+204+3*Math.sin(s.t*4);
