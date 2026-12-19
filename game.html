@@ -1,55 +1,23 @@
 <!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070713">
-  <title>夕凪のかくれんぼ｜ホラーゲーム｜お茶。</title>
-  <meta name="description" content="12年越しのかくれんぼが、再び始まる。森の中の児童養護施設「夕凪の家」をめぐるPC向け探索ホラー。短編体験版。">
-  <meta property="og:title" content="夕凪のかくれんぼ">
-  <meta property="og:image" content="https://integral-ashida.github.io/ocha-profile/yunagi/cover.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="yunagi/style.css?v=0607">
-</head>
-<body>
-  <main id="frame">
-    <div id="stage">
-      <canvas width="640" height="360" id="screen" aria-label="夕凪の家　探索画面"></canvas>
-      <div id="title">
-        <div id="logo">
-          <h1><span>夕凪</span><i>の</i><br><b>かくれんぼ</b></h1>
-          <p>12年越しのかくれんぼが、再び始まる。</p>
-        </div>
-        <nav id="titleMenu" aria-label="タイトル"></nav>
-        <a id="back" href="index.html">お茶。へ戻る</a>
-        <p id="credit">制作　お茶。</p>
-      </div>
-      <div id="prompt"></div>
-      <div id="stamp" role="status"></div>
-      <div id="veil" hidden></div>
-      <div id="words" hidden>
-        <div id="speaker"></div>
-        <div id="bodyText" aria-live="polite"></div>
-        <span id="more">▼</span>
-      </div>
-      <section id="panel" hidden>
-        <h2 id="heading"></h2>
-        <div id="details"></div>
-        <div id="buttons"></div>
-      </section>
-      <div id="cut" hidden></div>
-    </div>
-    <footer>
-      <span id="guide">方向キー　選択　／　Space　決定</span>
-      <div>
-        <button id="mute">音あり</button>
-        <button id="full">全画面</button>
-      </div>
-    </footer>
-    <noscript>JavaScript を有効にしてください。</noscript>
-  </main>
-  <script src="yunagi/sound.js?v=0607"></script>
-  <script src="yunagi/stage.js?v=0607"></script>
-  <script src="yunagi/game.js?v=0607"></script>
-</body>
-</html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0c">
+<title>窓の外は夕暮れ｜お茶。</title>
+<meta name="description" content="夏の朝、三人は古い館でかくれんぼを始める。『窓の外は夕暮れ』プロローグ。">
+<meta property="og:image" content="https://integral-ashida.github.io/ocha-profile/yunagi/garden.webp">
+<link rel="stylesheet" href="yunagi/style.css?v=pl1">
+</head><body>
+<main>
+<div id="stage"><canvas id="screen" width="960" height="720" aria-label="窓の外は夕暮れ　プロローグ"></canvas>
+<button id="start" disabled>読み込み中</button>
+<div id="text" aria-live="polite"></div></div>
+<footer>
+<button id="play" disabled>再生</button><span id="info">プロローグ</span>
+<button id="again" disabled>もう一度</button><button id="mute">音あり</button>
+<button id="full" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg></button>
+</footer>
+<noscript>JavaScript を有効にしてください。</noscript>
+</main>
+<script src="yunagi/stage.js?v=pl1"></script>
+<script src="yunagi/game.js?v=pl1"></script>
+</body></html>
