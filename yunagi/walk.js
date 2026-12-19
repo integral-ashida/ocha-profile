@@ -91,7 +91,7 @@ function prologue(store,audio){
  }
  function close(){s.menu=null;inactive()}
  function settings(back){
-   menu('設定',[['音　　'+(audio.enabled?'あり':'なし'),()=>{audio.toggle();settings(back)}],['常時ダッシュ　　'+(s.fast?'ON':'OFF'),()=>{s.fast=!s.fast;settings(back);s.menu.index=1}],['戻る',back]],back)
+   menu('設定',[['音　　'+(audio.enabled?'ON':'OFF'),()=>{audio.toggle();settings(back)}],['常時ダッシュ　　'+(s.fast?'ON':'OFF'),()=>{s.fast=!s.fast;settings(back);s.menu.index=1}],['戻る',back]],back)
  }
  function slots(write,back){
    const rows=[];
@@ -112,7 +112,7 @@ function prologue(store,audio){
    menu('ひとやすみ',[
      ['もどる',close],['セーブ',()=>slots(true,pauseMenu)],['ロード',()=>slots(false,pauseMenu),!saved()],['設定',()=>settings(pauseMenu)],
      ['タイトルへ',()=>{save();home()}]
-   ],close,false,s.joined?'三人で、道の先の館へ。':'そうと一緒に、道を北へ。')
+   ],close,false,s.joined?'３人でかくれんぼをしよう':'館を目指そう')
  }
  function pauseMenu(){close();pause()}
  function choose(i=s.menu?.index){
