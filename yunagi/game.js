@@ -27,7 +27,7 @@
  // 操作案内
  el('guide').textContent=touch
    ?'タップで移動・決定・調べる'
-   :'方向キー 移動 ｜ Space 決定・調べる ｜ Shift 走る ｜ Esc メニュー';
+   :'方向キー 移動 ｜ Space 決定・調べる ｜ Shift 走る ｜ X メニュー';
 
  function update(){
    let key='';
