@@ -5,11 +5,11 @@ function prologue(store,audio){
  // 表示幅を超える文章を２行ずつに区切る。句読点が行頭に残らないよう調整。
  function pages([name,text]){
    const id=name?['あかり','そう','さな'].indexOf(name):null;
-   const lines=[];
+   const lines=[],limit=name?21:23;
    for(const line of text.split('\n')){
      const chars=Array.from(line);
-     while(chars.length>24){
-       let end=24;
+     while(chars.length>limit){
+       let end=limit;
        if('、。！？…」』）'.includes(chars[end]))end++;
        if('「『（'.includes(chars[end-1]))end--;
        lines.push(chars.splice(0,end).join(''))
@@ -42,21 +42,50 @@ function prologue(store,audio){
   s.route=[];target=null;s.kids.forEach(a=>a.go=false);
   
  }
- function mode(m){s.mode=m;inactive();s.line=null;after=s.t+.12}
+ // 会話の進行と、文字の表示を分けて管理する。時間は秒。
+ const interval=.052;
+ const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;
+ let glyphs=[],cursor=0,printAt=0;
+ function show(line,keep=false){
+   const earlier=keep&&s.line?s.line[1]:'';
+   s.line=line;
+   const text=line[1];
+   s.visible=earlier&&text.startsWith(earlier)?earlier:'';
+   const rest=text.slice(s.visible.length);
+   glyphs=graphemes?Array.from(graphemes.segment(rest),a=>a.segment):Array.from(rest);
+   cursor=0;printAt=s.t+.035;s.typing=glyphs.length>0
+ }
+ function print(){
+   while(s.typing&&s.t>=printAt){
+     const ch=glyphs[cursor++];s.visible+=ch;
+     s.typing=cursor<glyphs.length;
+     const pause=/[。！？!?]/.test(ch)?.21:ch==='…'?.175:ch==='\n'?.105:/[、，　 ]/.test(ch)?.095:0;
+     printAt+=(s.mode==='count'?.046:interval)+pause
+   }
+ }
+ function mode(m){s.mode=m;inactive();s.line=null;s.typing=false;s.visible='';after=s.t+.12}
  function msgList(arr,next){
    let q=arr.flatMap(pages);
    function pop(){
      if(!q.length){s.line=null;callback=null;next();return}
-     mode('talk');s.line=q.shift();callback=pop
+     mode('talk');show(q.shift());callback=pop
    }
    pop()
  }
  function tween(sec,draw,next){mode('scene');anim={sec,draw,next,time:0};draw(0)}
  function transition(to,sec,next){const a=s.fade;tween(sec,u=>s.fade=a+(to-a)*smooth(u),next)}
  function play(){mode('play');s.cue=nearby()}
+ let titleTime=0;
+ function titleStep(dt){
+   titleTime+=dt;
+   s.logo=smooth(clamp((titleTime-.55)/2.9,0,1));
+   s.menuAlpha=smooth(clamp((titleTime-2.55)/.98,0,1))
+ }
  function home(){
+   const returning=s.title&&!!s.menu;
+   titleTime=returning?4:0;
    s.title=true;s.fade=0;s.logo=0;s.hint='';s.door=0;s.kids=[];s.menu=null;
-   mode('title');audio.room(true);
+   mode('title');titleStep(0);audio.room(true);
    menu('',[['はじめから',()=>begin()],['つづきから',()=>slots(false,home),!saved()],['設定',()=>settings(home)]],null,true)
  }
  function menu(name,rows,back,title=false,desc=''){
@@ -89,10 +118,11 @@ function prologue(store,audio){
  }
  function pauseMenu(){close();pause()}
  function choose(i=s.menu?.index){
+    if(s.menu?.title&&s.menuAlpha<.45){titleStep(4);return}
     let r=s.menu?.rows[i];if(!r||r[2])return;audio.tickle();r[1]()
  }
  function moveMenu(d){
-   let m=s.menu;if(!m)return;
+   let m=s.menu;if(!m)return;if(m.title)titleStep(4);
    do m.index=(m.index+d+m.rows.length)%m.rows.length;while(m.rows[m.index][2]);audio.tickle()
  }
  function begin(data){
@@ -100,7 +130,7 @@ function prologue(store,audio){
    audio.room(false);s.birds=[null,null];s.joined=false;s.talks=[0,0,0];s.clues={};s.kids=[actor(0,path(1082),1082),actor(1,path(1082),1116)];
    if(data){for(let k of ['kids','birds','joined','talks','clues'])s[k]=data[k];trail=data.trail}
    else resetTrail();
-   s.cam={x:hero().x,y:hero().y-10};
+   s.endAlpha=0;s.cam={x:hero().x,y:hero().y-10};
    transition(0,.72,()=>{
      if(data){play();return}
      msgList(D.冒頭,()=>{play();save()})
@@ -242,6 +272,9 @@ function prologue(store,audio){
  function interact(){
     if(s.menu)return choose();
     if(s.mode==='count')return countNext();
+    if(s.mode==='talk'&&s.typing){
+      s.visible=s.line[1];s.typing=false;after=s.t;return
+    }
     if(s.t<after)return;
     if(s.mode==='end')return home();
     if(s.mode==='talk'){callback();return}
@@ -289,13 +322,13 @@ function prologue(store,audio){
  // 数字だけを入力で進める。「いち」でふたりが走り出したあとは足を止めない。
  let hideTime=0;
  function count(){
-   mode('count');s.number=0;s.countDone=false;s.line=[0,D.数える前];hideTime=0
+   mode('count');s.number=0;s.countDone=false;show([0,D.数える前]);hideTime=0
  }
  function countNext(){
    if(s.number<10){
-     s.line=[0,D.数える[s.number++]];
+     show([0,D.数える[s.number++]],true);
      if(s.number===10)after=s.t+.3;
-   }else if(s.countDone&&s.t>=after){
+   }else if(s.countDone&&!s.typing&&s.t>=after){
      hero().dir='up';msgList(D.数え終わり,enter)
    }
  }
@@ -314,8 +347,8 @@ function prologue(store,audio){
  }
  function enter(){
    let a=hero(),open=false,shut=false;
-   tween(10.7,u=>{
-     const t=u*10.7,f=(l,r)=>clamp((t-l)/(r-l),0,1);
+   tween(13.8,u=>{
+     const t=u*13.8,f=(l,r)=>clamp((t-l)/(r-l),0,1);
      const y=371-76*f(.43,2.6)-24*f(3.85,4.77);
      step(a,{x:301+19*f(.43,1.35),y});
      if(t>=2.9&&!open){audio.door();open=true}
@@ -323,13 +356,14 @@ function prologue(store,audio){
      a.alpha=1-smooth(f(4.32,4.76));
      if(t>=5.98&&!shut){shut=true;audio.door(false);audio.room(true)}
      s.cam.x=301+19*smooth(f(0,2.6));s.cam.y=303-15*smooth(f(.45,3))-53*smooth(f(6.36,9.1));
-     s.logo=smooth(f(9.08,10.7))
+     s.logo=smooth(f(9.68,13.05));s.endAlpha=smooth(f(13.05,13.8))
    },()=>mode('end'))
  }
  function tick(dt,dx=0,dy=0,boost=false){
    if(s.menu&&!s.title)return;
    s.t+=dt;
-   if(s.menu)return;
+   if(s.menu){if(s.menu.title)titleStep(dt);return}
+   if(s.typing)print();
    if(anim){
      let q=anim;q.time+=dt;let k=Math.min(1,q.time/q.sec);q.draw(k);
      if(k>=1){anim=null;q.next()}

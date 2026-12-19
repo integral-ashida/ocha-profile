@@ -26,7 +26,8 @@
  let old='',last=0;
  function update(){
    let info='',key='';
-   if(s.menu){info=touch?'項目をタップ':'↑ ↓　選択　　　Space　決定';key=s.menu.back?'戻る':''}
+   if(s.menu?.title&&s.menuAlpha<.45){info=''}
+   else if(s.menu){info=touch?'項目をタップ':'↑ ↓　選択　　　Space　決定';key=s.menu.back?'戻る':''}
    else if(s.mode==='play'){
      const action=s.cue?.kind==='post'?'セーブ':'調べる';
      info=touch?'行き先をタップ':innerWidth<720?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　　Shift　走る';
@@ -34,12 +35,13 @@
    }else if(s.mode==='count'&&s.number<10){
      info=touch?'タップでひとつ数える':'Space　ひとつ数える'
    }else if(s.mode==='count'&&!s.countDone){info=''}
+   else if(s.typing&&s.mode==='talk'){info=touch?'タップで全文表示':'Space ／ クリックで全文表示'}
    else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space ／ クリックで進む'}
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
    let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
    if(id===old)return;
    old=id;el('guide').textContent=info;el('menu').hidden=!key;el('menu').textContent=key;
-   el('sound').textContent=Sound.enabled?'音あり':'消音';el('announce').textContent=cue;
+   el('sound').textContent=Sound.enabled?'音あり':'消音';if(el('announce').textContent!==cue)el('announce').textContent=cue;
    el('talk').hidden=!touch||s.mode!=='play'||!!s.menu;
    el('talk').textContent=s.cue?.kind==='post'?'セーブ':'調べる'
  }
@@ -59,14 +61,15 @@
     return [(e.clientX-r.left)*1248/r.width,(e.clientY-r.top)*936/r.height]
  }
  display.onpointermove=e=>{
-    if(!s.menu||e.pointerType!=='mouse')return;
+    if(!s.menu||(s.menu.title&&s.menuAlpha<.45)||e.pointerType!=='mouse')return;
     let i=renderer.hit(...point(e));if(i>=0&&!s.menu.rows[i]?.[2])s.menu.index=i
  };
  display.onpointerdown=e=>{
    if(e.button!==0)return;
    e.preventDefault();Sound.unlock();held.clear();
    const pt=point(e);
-   if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
+   if(s.menu?.title&&s.menuAlpha<.45)game.interact();
+   else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
    else game.click(...renderer.world(...pt));
    renderer.paint(s);update()
  };
