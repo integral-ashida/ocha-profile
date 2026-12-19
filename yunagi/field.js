@@ -82,10 +82,9 @@ const Field=(()=>{
        c.drawImage(images.garden,0,0,1024,792,176,79,288,223);
        c.imageSmoothingEnabled=false;
        if(door){
-        paint(297,230,46,51,'#241d1b');paint(300,232,40,46,'#33281f');paint(315,249,9,15,'#756b50');paint(319,249,1,15,'#352a21');paint(315,256,9,1,'#352a21');
+        paint(297,230,46,51,'#000000');
         const w=Math.max(2,Math.round(23*(1-door)));
         for(let i=0;i<2;i++)c.drawImage(images.garden,431+i*80,538,80,180,i?343-w:297,230,w,51)
-       }
      }
      for(let seg of parts){
        let x0=seg.x+(seg.side<0?-24:0);
