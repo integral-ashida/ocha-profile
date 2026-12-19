@@ -1,7 +1,7 @@
 'use strict';
 function stageRenderer(canvas,images,create){
  const scene=Field.painter(canvas,images,create),ctx=canvas.getContext('2d');
- const face='"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
+ const face='"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","MS PMincho",serif';
  const logo=titleLettering(create);
  const cream='#faf3de',gold='#eecd88',C=624;
  let camera={},boxes=[];
