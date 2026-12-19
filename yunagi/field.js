@@ -4,7 +4,7 @@ const Field=(()=>{
  const W=416,H=312,tw=640,th=1260;
  const path=y=>320+Math.sin((y-430)*.01)*Math.min(1,Math.max(0,(y-430)/190))*52;
  const clamp=(v,a,b)=>Math.min(b,Math.max(v,a));
- const specs={bench:[23,9],gate:[14,8],post:[10,6],tree:[11,5],bush:[18,7]};
+ const specs={parkBench:[23,9],gate:[14,8],post:[10,6],tree:[11,5],bush:[18,7]};
  const props=[],parts=[];
  const add=(key,x,y,kind='')=>{
   const [w,h]=specs[key.replace(/\d/g,'')];
@@ -33,7 +33,7 @@ const Field=(()=>{
    for(let i=0;i<4;i++)add('bush'+(i%2+1),320+d*(66+i*24),294+rng(14));
  }
  add('post',gx+37,601,'post');
- add('bench',path(854)-67,854,'bench');
+ add('parkBench',path(854)-67,854,'bench');
  add('bush2',path(871)-96,867);
  add('bush2',path(1007)+69,1007,'flowers');
  add('bush3',path(459)-77,459,'red');
@@ -45,26 +45,28 @@ const Field=(()=>{
    if(Math.abs(y-585)<9&&Math.abs(x-gx)>60)return true;
    return props.some(p=>Math.abs(p.x-x)<p.w+6&&Math.abs(p.y-y)<p.h+4)
  };
- const assets={garden:'garden.webp',akari:'actors/akari.png',sou:'actors/sou.png',sana:'actors/sana.png'};
- for(const n of ['grass',...new Set(props.map(p=>p.key))])assets[n]='tiles/'+n+'.png';
+ const assets={...House.assets,garden:'garden.webp',akari:'actors/akari.png',sou:'actors/sou.png',sana:'actors/sana.png'};
+ for(const n of ['grass',...new Set(props.map(p=>p.key))])assets[n]='tiles/'+(n==='parkBench'?'bench':n)+'.png';
  function painter(display,images,create){
    const buf=create(W,H),c=buf.getContext('2d'),g=display.getContext('2d');
    const paint=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)};
    const actors=[images.akari,images.sou,images.sana];
    const shade=c.createRadialGradient(208,148,67,208,156,265);
    shade.addColorStop(0,'#05120b00');shade.addColorStop(.55,'#0b20111a');shade.addColorStop(1,'#05131abd');
-   function bird(x,y,t,i){
-     const f=Math.max(0,t-i*.15),sign=i===1?-1:1;
-     if(f>2.6)return;
-     x+=sign*(f*54+f*f*21);y-=f*62;
-     paint(x-3,y-2,6,3,'#39352a');paint(x+sign*2,y-3,2,2,'#231e1c');paint(x-1,y,3,1,'#d7cfa8');
-     if(f)for(let j=0;j<5;j++)paint(x-j*sign,y-2+Math.sin(29*f)*j,3,2,'#242423')
+   // 一度だけ縮小し、拡大縮小と色調整を毎フレーム繰り返さない。
+   const home=create(W,H),house=create(288,223);
+   function person(c,a){
+         let X=Math.round(a.x),Y=Math.round(a.y);
+         c.globalAlpha=a.alpha??1;
+         paint(X-8,Y-2,16,3,'#14120c63');paint(X-6,Y-3,12,5,'#19150e47');
+         let col=a.go?[0,1,2,1][Math.floor(a.distance/7)%4]:1,row={down:0,left:1,right:2,up:3}[a.dir];
+         c.drawImage(actors[a.id],col*32,row*32,32,32,X-16,Y-31,32,32);
+         c.globalAlpha=1
+
    }
-   function frame(state,t){
-    let {title,cam,kids,door,birds}=state;
-    let x=title?112:clamp(Math.round(cam.x)-208,0,tw-W),y=title?0:clamp(Math.round(cam.y)-156,79,th-H);
-    c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
-    if(title){
+   const indoor=interior(images,create,person);
+   function backdrop(c){
+    const paint=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
      c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
      c.drawImage(images.garden,0,0,1024,768,0,0,W,H);
      paint(0,0,W,H,'#201b37a6');
@@ -74,19 +76,12 @@ const Field=(()=>{
      let halo=c.createRadialGradient(206,113,5,206,113,88);
      halo.addColorStop(0,'#ffbd6b68');halo.addColorStop(1,'#ffb47200');paint(0,0,W,H,halo);
      for(let col of [178,193,208,223])for(let row of [104,117,130,143])paint(col,row,12,10,'#ffc3715e')
-    }else{
-     c.translate(-x,-y);c.drawImage(images.grass,x,y,W,H,x,y,W,H);
-     // 館もほかの物と同じ解像度で描く。
-     if(y<310){
-       c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-       c.drawImage(images.garden,0,0,1024,792,176,79,288,223);
-       c.imageSmoothingEnabled=false;
-       if(door){
-        paint(297,230,46,51,'#000000');
-        const w=Math.max(2,Math.round(23*(1-door)));
-        for(let i=0;i<2;i++)c.drawImage(images.garden,431+i*80,538,80,180,i?343-w:297,230,w,51)
-      }
-     }
+
+   }
+   backdrop(home.getContext('2d'));
+   const houseCtx=house.getContext('2d');houseCtx.imageSmoothingEnabled=true;houseCtx.imageSmoothingQuality='high';
+   houseCtx.drawImage(images.garden,0,0,1024,792,0,0,288,223);
+   function details(c,x,y,kids,t){
      for(let seg of parts){
        let x0=seg.x+(seg.side<0?-24:0);
        for(let k=0;k<24;k+=4){
@@ -106,25 +101,66 @@ const Field=(()=>{
            paint(a.x+4,a.y-40,1,5,'#ffe4a6');paint(a.x+2,a.y-38,5,1,'#fff7ca')
          }
        }else{
-         let X=Math.round(a.x),Y=Math.round(a.y);
-         c.globalAlpha=a.alpha??1;
-         paint(X-8,Y-2,16,3,'#14120c63');paint(X-6,Y-3,12,5,'#19150e47');
-         let col=a.go?[0,1,2,1][Math.floor(a.distance/7)%4]:1,row={down:0,left:1,right:2,up:3}[a.dir];
-         c.drawImage(actors[a.id],col*32,row*32,32,32,X-16,Y-31,32,32);
-         c.globalAlpha=1
+         person(c,a)
        }
      }
+
+   }
+   // 玄関の演出中は人物が中央の道にいるので、樹冠や柵をまとめておける。
+   const gardenCache=create(640,525),pre=gardenCache.getContext('2d');
+   pre.imageSmoothingEnabled=false;pre.drawImage(images.grass,0,0);pre.drawImage(house,176,79);
+   for(const o of props.filter(o=>o.y<655).sort((a,b)=>a.y-b.y)){
+     let w=o.key.startsWith('tree')?38:o.w+3;
+     pre.fillStyle='#11191d45';pre.beginPath();pre.ellipse(o.x+w*.28,o.y,w,Math.max(4,w*.32),-.06,0,Math.PI*2);pre.fill()
+   }
+   for(const o of props.filter(o=>o.y<655).sort((a,b)=>a.y-b.y)){
+     const im=images[o.key];pre.drawImage(im,Math.round(o.x-im.width/2),o.y-im.height)
+   }
+   // メジロの白いアイリングとルリビタキの青い尾・橙色の脇腹。
+   function bird(x,y,t,i,blue){
+     const f=Math.max(0,t-i*.15),sign=i===1?-1:1;
+     if(f>2.6)return;
+     x+=sign*(f*54+f*f*21);y-=f*62;
+     const back=blue?'#3176bd':'#91ad36',wing=blue?'#164794':'#55742c',top=blue?'#77b5f6':'#c0d94c';
+     const p=(a,b,w,h,col)=>paint(x+(sign>0?a:1-a-w),y+b,w,h,col);
+     if(!f){p(-5,-1,10,2,'#221b155d');p(-1,-2,1,2,'#493328');p(2,-2,1,2,'#493328')}
+     p(-7,-5,6,2,wing);p(-8,-6,3,1,back);p(-4,-7,8,5,'#27352b');p(-3,-5,7,4,'#302d25');p(-4,-6,8,3,back);
+     p(-2,-4,6,2,'#f5ead0');p(-2,-4,3,2,blue?'#ffa53b':'#dee76f');p(-4,-6,5,2,wing);
+     p(1,-9,5,5,back);p(2,-10,3,1,top);p(5,-7,3,1,'#2b251c');
+     p(2,-8,3,3,blue?'#194465':'#fffde5');p(3,-7,1,1,'#100f16');p(2,-4,3,1,blue?'#ffefdd':'#f6e46e');
+     if(f)for(let j=0;j<6;j++)p(-1-j,-6+Math.sin(29*f)*j,3,2,j<4?back:wing)
+   }
+   function frame(state,t){
+    let {title,cam,kids,door,birds}=state;
+    let x=title?112:clamp(Math.round(cam.x)-208,0,tw-W),y=title?0:clamp(Math.round(cam.y)-156,79,th-H);
+    c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
+    if(state.room){
+      const pos=indoor(c,state,t);x=pos.x;y=pos.y;
+    }else if(title){
+     c.drawImage(home,0,0);
+    }else{
+     c.translate(-x,-y);
+     if(state.entryShot){c.drawImage(gardenCache,x,y,W,H,x,y,W,H)}
+     else{c.drawImage(images.grass,x,y,W,H,x,y,W,H);if(y<310)c.drawImage(house,176,79)}
+     if(y<310){
+       if(door){
+        paint(297,230,46,51,'#241d1b');paint(300,232,40,46,'#33281f');paint(315,249,9,15,'#756b50');paint(319,249,1,15,'#352a21');paint(315,256,9,1,'#352a21');
+        const w=Math.max(2,Math.round(23*(1-door)));
+        for(let i=0;i<2;i++)c.drawImage(house,121+i*23,151,23,51,i?343-w:297,230,w,51)
+       }
+     }
+     if(state.entryShot){for(let a of kids)if(a.alpha>0)person(c,a)}else details(c,x,y,kids,t);
      for(let i=0;i<2;i++){
        const by=[971,457][i],bx=path(by),f=birds[i]===null?0:t-birds[i];
-       for(let k=0;k<3;k++)bird(bx-12+10*k,by+(k%2)*9,f,k)
+       for(let k=0;k<3;k++)bird(bx-18+18*k,by+(k%2)*14,f,k,i===1)
      }
      c.setTransform(1,0,0,1,0,0)
     }
-    for(let i=0;i<31;i++){
+    if(!state.room)for(let i=0;i<31;i++){
      let u=(59*i+6*t)%426-5,v=(i*97+Math.sin(i+t*.7)*6+2*t)%320;
      c.globalAlpha=(.28+.25*Math.cos(i*7+t));paint(u,v,1,1,'#fff8b6')
     }
-    c.globalAlpha=1;paint(0,0,W,H,shade);
+    c.globalAlpha=1;if(!state.room)paint(0,0,W,H,shade);
     g.imageSmoothingEnabled=false;g.drawImage(buf,0,0,display.width,display.height);
     return {x,y}
    }

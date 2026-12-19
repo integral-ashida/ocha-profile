@@ -1,9 +1,32 @@
 'use strict';
 // フィールドの音と効果音は Web Audio で合成する。楽曲は「朝」。
+// ドアの取っ手、木枠と小さな反響。音程の上下する軋みは使わない。
+function timber(open,rate){
+ const wave=new Float32Array(Math.ceil(rate*.84));
+ let seed=75;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296-.5);
+ function tap(start,vol,scale,decay){
+   let index=Math.floor(start*rate),low=0;
+   for(let i=0;i<rate*decay*6&&i+index<wave.length;i++){
+     const t=i/rate,u=t*Math.PI*2*scale,attack=Math.min(1,t/.0012),n=rnd();low+=.24*(n-low);
+     let v=low*1.8+.34*Math.sin(137*u)+.23*Math.sin(244*u+.1)+.17*Math.sin(346*u)+.08*Math.sin(691*u);
+     wave[index+i]+=vol*attack*(v*Math.exp(-t/decay)+n*1.4*Math.exp(-t/.006));
+   }
+ }
+ if(open){tap(.002,.31,3.4,.014);tap(.058,.17,5.1,.01);tap(.121,.41,1.1,.042);tap(.158,.096,1.8,.025)}
+ else{tap(.025,.5,.78,.056);tap(.037,.24,1.25,.028);tap(.106,.25,3,.017)}
+ let a=0,b=0;
+ for(let i=0;i<wave.length;i++){
+   const t=i/rate,n=rnd();
+   a+=.043*(n-a);b+=.11*(n-b);
+   if(open&&t>.13&&t<.56)wave[i]+=(b-a)*.18*Math.sin((t-.13)/.43*Math.PI)**2;
+   for(const [lag,amp] of [[.037,.105],[.073,.09],[.121,.046]])wave[i]+=(wave[i-Math.floor(lag*rate)]||0)*amp
+ }
+ return wave
+}
 const Sound=(()=>{
  let ctx,master,noise,enabled=true,inside=false,awake=false,started=false;
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- const piano=new Audio('yunagi/asa.mp3?v=mado1');
+ let musicGain;const piano=new Audio('yunagi/asa.mp3?v=mado1');
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
@@ -16,6 +39,14 @@ const Sound=(()=>{
      try{
        ctx=new (window.AudioContext||window.webkitAudioContext)();
        master=ctx.createGain();master.connect(ctx.destination);
+       // iOS では要素の volume が効かない場合もあるため、公開時は音楽にもゲインを使う。
+       if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&ctx.createMediaElementSource){
+         try{
+           const gain=ctx.createGain();gain.gain.value=0;
+           const media=ctx.createMediaElementSource(piano);media.connect(gain);gain.connect(ctx.destination);
+           musicGain=gain;piano.volume=1
+         }catch{}
+       }
        noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
        const v=noise.getChannelData(0);
        for(let i=0;i<v.length;i++)v[i]=Math.random()*2-1;
@@ -45,11 +76,30 @@ const Sound=(()=>{
    if(ground==='path'){air(1500*pitch,.55,.26,.09*light);air(4200,1.2,.19,.04*light,.04)}
    else {osc(144*pitch,81,.22,.082*light,0,'sine',.009);air(470*pitch,.85,.16,.073*light);air(1300,1.1,.21,.024*light,.033)}
  }
+ const knocks={};
  function door(open=true){
-   osc(315,145,.16,.09);air(850,2,.21,.12);
-   if(open){air(385,3,.68,.11,.05,.13);osc(247,350,.59,.018,.06,'triangle',.09)}
-   else {osc(105,60,.4,.16,.06);air(250,.8,.26,.21,.067)}
+   if(!ctx||!enabled)return;
+   if(!knocks[open]){
+     const samples=timber(open,ctx.sampleRate),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);
+     buffer.getChannelData(0).set(samples);knocks[open]=buffer
+   }
+   const source=ctx.createBufferSource();source.buffer=knocks[open];source.connect(master);source.start()
  }
+ function stairs(){
+   for(let i=0;i<4;i++){air(285+i*11,1,.17,.09,i*.145);osc(129+i*3,85,.15,.038,.145*i)}
+ }
+ function below(){
+   quiet=6;for(let i=0;i<3;i++){
+     const d=.21+i*.33;
+     air(230,1,.32,.076,d);osc(99,79,.23,.047,d)
+   }
+ }
+ function melody(chord){
+   (chord?[261.63,329.63,392]:[392]).forEach((f,i)=>{
+     osc(f,f,1.95,.14,i*.29);osc(f*2,f*2,1.18,.044,i*.29);osc(f*3,f*3,.7,.013,i*.29)
+   })
+ }
+ function switchOn(on){air(1840,.55,.07,.072);if(on)air(2130,.6,.89,.039,.07,.13)}
  function birds(){
    for(let j=0;j<6;j++)air(730+j*93,.9,.24,.105-j*.012,j*.113,.05);
  }
@@ -67,9 +117,10 @@ const Sound=(()=>{
  }
  function tick(dt,paused){
    if(!awake)return;
-   let target=paused?.09:inside?.36:.19;
+   let target=quiet>0?.045:paused?.09:inside?.25:.19;
    if(!started&&inside){started=true;try{piano.currentTime=0}catch{}}
-   piano.volume+= (target-piano.volume)*Math.min(1,dt*1.3);
+   if(musicGain)musicGain.gain.setTargetAtTime(enabled?target:0,ctx.currentTime,.36);
+   else piano.volume=Math.max(0,Math.min(1,piano.volume+(target-piano.volume)*Math.min(1,dt*1.3)));
    if(!enabled||paused)return;
    quiet-=dt;
    if((wind-=dt)<=0){air(580,.82,4.8,inside?.006:.021,0,1.22);air(3800,.7,5,inside?.003:.009,0,1.4);wind=1.88}
@@ -91,7 +142,8 @@ const Sound=(()=>{
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){piano.pause();ctx?.suspend().catch(()=>{})}else if(awake)unlock()
  });
- return {unlock,tick,step,birds,bird,door,key,gramophone,
+ return {unlock,tick,step,birds,bird,door,key,gramophone,stairs,below,melody,switchOn,
+ inside(){inside=true;started=true;quiet=1.35},
  get enabled(){return enabled},toggle(){enabled=!enabled;refresh();try{localStorage.setItem('mado.oto',enabled?'on':'off')}catch{}},
  room(v){inside=v;if(!v)started=false},
  tickle:()=>osc(820,785,.1,.024),
