@@ -1,5 +1,4 @@
 'use strict';
-// 「窓の外は夕暮れ」専用の七文字。端末の日本語フォントに依存しないよう、字形を直接描く。
 function titleLettering(create){
  const sheet=create(1064,212),g=sheet.getContext('2d');
  const ink=g.createLinearGradient(0,24,0,189);
