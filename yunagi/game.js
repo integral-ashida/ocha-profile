@@ -1,5 +1,18 @@
 'use strict';
 (async()=>{
+ // 編集したセリフの誤記を、該当箇所が分かるように案内する。
+ const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
+ if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
+ for(const key of ['冒頭','合流前のそう','後ろからの声','さなと合流','合流後のそう','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
+   const section=Serifu[key];
+   if(!Array.isArray(section))fail(key);
+   for(const [j,line] of section.entries()){
+     if(!Array.isArray(line)||line.length!==2||!['','あかり','そう','さな'].includes(line[0])||typeof line[1]!=='string')
+       fail(key+' の '+(j+1)+' 行目')
+   }
+ }
+ if(typeof Serifu.数える前!=='string')fail('数える前');
+ if(!Array.isArray(Serifu.数える)||Serifu.数える.length!==10||Array.from(Serifu.数える).some(n=>typeof n!=='string'||!n.trim()))fail('数える・十行');
  const el=id=>document.getElementById(id),display=el('screen'),held=new Set();
  let store=null;try{store=localStorage}catch{}
  const assets={};
@@ -15,17 +28,20 @@
    let info='',key='';
    if(s.menu){info=touch?'項目をタップ':'↑ ↓　選択　　　Space　決定';key=s.menu.back?'戻る':''}
    else if(s.mode==='play'){
-     let action=s.cue?.kind==='post'?'セーブ':s.cue?.kind?'調べる':s.cue?.id===1?'そうに話す':s.cue?.id===2?'さなに話す':'話す';
+     const action=s.cue?.kind==='post'?'セーブ':'調べる';
      info=touch?'行き先をタップ':innerWidth<720?'矢印　移動　／　Space　'+action:'方向キー　移動　　　Space　'+action+'　　　Shift　走る';
      key='メニュー'
-   }else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space ／ クリックで進む'}
+   }else if(s.mode==='count'&&s.number<10){
+     info=touch?'タップでひとつ数える':'Space　ひとつ数える'
+   }else if(s.mode==='count'&&!s.countDone){info=''}
+   else if(s.line||s.mode==='end'){info=touch?'タップで進む':'Space ／ クリックで進む'}
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||'';
    let id=[info,key,cue,s.cue?.kind,s.cue?.id,s.mode,Sound.enabled].join('/');
    if(id===old)return;
    old=id;el('guide').textContent=info;el('menu').hidden=!key;el('menu').textContent=key;
    el('sound').textContent=Sound.enabled?'音あり':'消音';el('announce').textContent=cue;
    el('talk').hidden=!touch||s.mode!=='play'||!!s.menu;
-   el('talk').textContent=s.cue?.kind==='post'?'セーブ':s.cue?.kind?'調べる':'話す'
+   el('talk').textContent=s.cue?.kind==='post'?'セーブ':'調べる'
  }
  function run(now){
     const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000));last=now;
@@ -73,4 +89,4 @@
  el('full').hidden=!document.fullscreenEnabled;
  el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true}};
  el('loading').hidden=true;renderer.paint(s);update();requestAnimationFrame(run)
-})().catch(err=>{console.error(err);document.getElementById('loading').textContent='読み込めませんでした。ZIPを展開して開いてください。'});
+})().catch(err=>{console.error(err);document.getElementById('loading').textContent=err?.message?.startsWith('serifu.js')?err.message:'読み込めませんでした。ZIPを展開して開いてください。'});

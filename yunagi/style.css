@@ -13,3 +13,4 @@ svg{vertical-align:middle;width:19px;stroke:currentColor;stroke-width:1.5;fill:n
 #guide{margin-right:auto;color:#948f85;font-size:.92em}#announce{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(max-width:550px),(max-height:450px){footer{font-size:11px;gap:11px}}
 #stage{touch-action:none}#guide{overflow:hidden;text-overflow:ellipsis;color:#c7c0b4}button:disabled{opacity:.4}
+#loading{white-space:normal;width:max-content;max-width:96%;text-align:center}

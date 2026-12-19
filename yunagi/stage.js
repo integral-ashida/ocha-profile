@@ -2,6 +2,7 @@
 function stageRenderer(canvas,images,create){
  const scene=Field.painter(canvas,images,create),ctx=canvas.getContext('2d');
  const face='"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP","MS Mincho",serif';
+ const logo=titleLettering(create);
  const cream='#faf3de',gold='#eecd88',C=624;
  let camera={},boxes=[];
  function word(str,x,y,size,color=cream,align='center'){
@@ -25,10 +26,18 @@ function stageRenderer(canvas,images,create){
    band.addColorStop(0,'#160f0b00');band.addColorStop(.4,end?'#0c10158c':'#130f184f');band.addColorStop(.8,end?'#06111b56':'#09071451');band.addColorStop(1,'#0a080e95');
    fill(0,0,1248,936,band);
    ctx.shadowColor='#100c09';ctx.shadowBlur=14;ctx.shadowOffsetY=4;
-   const letters=[...'窓の外は夕暮れ'],sizes=[119,78,110,75,119,118,99],gap=16;
-   let x=C-(sizes.reduce((a,b)=>a+b)+6*gap)/2;
-   letters.forEach((l,i)=>{let sz=sizes[i];word(l,x+sz/2,top-(119-sz)*.27,sz);x+=sz+gap});
-   rule(C,top+54,351);
+   const width=950,height=212*width/1064;
+   ctx.shadowBlur=18;ctx.shadowColor='#150e0e';ctx.shadowOffsetY=5;
+   ctx.drawImage(logo,C-width/2,top-53-height/2,width,height);
+   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+   const y=top+67;
+   for(let d of [-1,1]){
+     const line=ctx.createLinearGradient(C,0,C+d*346,0);
+     line.addColorStop(0,'#f9d99f');line.addColorStop(1,'#f9d99f00');
+     fill(C+21*d,y,325*d,1.5,line);
+     fill(C+(d<0?-8:1),y-10,7,9,'#ffe1a5');
+     fill(C+(d<0?-8:1),y+1,7,9,'#e5a566')
+   }
    if(s.title){ctx.shadowBlur=4;word('制作　お茶。',C,891,22,'#dbcdb4')}
    ctx.restore()
  }
@@ -64,13 +73,13 @@ function stageRenderer(canvas,images,create){
    boxes=[];camera=scene(s,s.t);
    if((s.title&&!s.menu?.name)||s.logo>0)title(s);
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
-   if(s.line||s.count){
-     let [i,str]=s.line||[0,s.count],a=str.split('\n'),y=700;
+   if(s.line){
+     let [i,str]=s.line,a=str.split('\n'),y=700;
      if(s.kids.some(k=>k.alpha>.01&&k.y-camera.y>229))y=32;
      panel(58,y,1132,202);
      if(i!=null)word(names[i],111,y+58,31,gold,'left');
      a.forEach((l,j)=>word(i===null?l:(j===0?'「':'　')+l+(j===a.length-1?'」':''),i==null?110:92,y+(i==null? (a.length===1?113:87):113)+j*51,37,cream,'left'));
-     if(s.line){
+     if(s.mode!=="count"||s.number<10||s.countDone){
        ctx.strokeStyle=cream;ctx.lineWidth=3;let yy=y+173+3*Math.sin(s.t*4);
        ctx.beginPath();ctx.moveTo(1129,yy-7);ctx.lineTo(1140,yy+1);ctx.lineTo(1151,yy-7);ctx.stroke()
      }

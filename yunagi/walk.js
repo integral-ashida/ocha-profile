@@ -1,6 +1,25 @@
 'use strict';
 // 進行と移動。背景描画、音、操作ボタンからは独立させる。
 function prologue(store,audio){
+ const D=Serifu;
+ // 表示幅を超える文章を２行ずつに区切る。句読点が行頭に残らないよう調整。
+ function pages([name,text]){
+   const id=name?['あかり','そう','さな'].indexOf(name):null;
+   const lines=[];
+   for(const line of text.split('\n')){
+     const chars=Array.from(line);
+     while(chars.length>24){
+       let end=24;
+       if('、。！？…」』）'.includes(chars[end]))end++;
+       if('「『（'.includes(chars[end-1]))end--;
+       lines.push(chars.splice(0,end).join(''))
+     }
+     lines.push(chars.join(''))
+   }
+   const out=[];
+   while(lines.length)out.push([id,lines.splice(0,2).join('\n')]);
+   return out
+ }
  const {path,blocked,spots,gx}=Field;
  const len=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const face=(a,b)=>Math.abs(a.x-b.x)>Math.abs(a.y-b.y)?(b.x>a.x?'right':'left'):(b.y>a.y?'down':'up');
@@ -25,7 +44,7 @@ function prologue(store,audio){
  }
  function mode(m){s.mode=m;inactive();s.line=null;after=s.t+.12}
  function msgList(arr,next){
-   let q=arr.slice();
+   let q=arr.flatMap(pages);
    function pop(){
      if(!q.length){s.line=null;callback=null;next();return}
      mode('talk');s.line=q.shift();callback=pop
@@ -84,7 +103,7 @@ function prologue(store,audio){
    s.cam={x:hero().x,y:hero().y-10};
    transition(0,.72,()=>{
      if(data){play();return}
-     msgList([[null,'いつものように、そうとふたりで\n館に遊びに来た。'],[null,'さなちゃんは今日、おばあちゃんの家に行くから、\n来られないって言ってた。']],()=>{play();save()})
+     msgList(D.冒頭,()=>{play();save()})
    })
  }
  // 通った道を短い線分で保存し、同じ道を一人ずつ、34ドットずつ遅れて歩かせる。
@@ -186,14 +205,14 @@ function prologue(store,audio){
  function meet(){
    const a=hero(),b=s.kids[1],y=a.y;
    a.dir='down';b.dir='down';
-   msgList([[null,'「あかりー！」']],()=>{
+   msgList(D.後ろからの声,()=>{
      const x=path(y),ny=y+204;
      let n=actor(2,path(ny),ny);s.kids.push(n);
      positions([{x:x-18,y},{x:x+18,y:y+11},{x:path(y+52),y:y+52}],85,1.85,()=>{
        a.dir=b.dir='down';n.dir='up';
-       msgList([[0,'あ、さなちゃん。'],[0,'おばあちゃんの家に行くんじゃなかったの？'],[2,'うん。今日、おばあちゃんの家に行く予定、\nなくなったんだ。'],[1,'じゃあ、今日は三人で遊べるね。']],()=>{
+       msgList(D.さなと合流,()=>{
          positions([{x,y},{x,y:y+34},{x,y:y+68}],52,.57,()=>{
-            s.joined=true;for(let c of s.kids)c.dir='up';resetTrail();play();save()
+            s.joined=true;s.talks[1]=0;for(let c of s.kids)c.dir='up';resetTrail();play();save()
          },y-10)
        })
      },y+30)
@@ -202,15 +221,18 @@ function prologue(store,audio){
  function companion(a){
    const p=hero(),dir=p.dir;let n=s.talks[a.id]++;
    p.dir=face(p,a);a.dir=face(a,p);
-   let words=a.id===1?(s.joined?['今度は、ぼくが最後まで隠れるからね。','お姉ちゃん、今日はどこまで数える？']:['今日もかくれんぼしよう！','きのうは、すぐ見つかっちゃったもんなあ。']):['そうくん、走るの速くなったね。','わたし、もう隠れるところ決めたよ。'];
-   msgList([[a.id,words[n%words.length]]],()=>{p.dir=dir;play()})
+   const words=a.id===1?(s.joined?D.合流後のそう:D.合流前のそう):D.合流後のさな;
+   if(!words.length){p.dir=dir;return}
+   msgList([words[n%words.length]],()=>{p.dir=dir;play()})
  }
  function check(o){
    if(!o)return;
    if(typeof o.id==='number')return companion(o);
    if(o.kind==='post')return slots(true,close);
-   const lines={bench:['いつも、ここでくつひもを結び直す。','ベンチの下に、どんぐりがひとつ。'],flowers:['雨のしずくが、まだ葉っぱに残っている。','青いあじさいだ。'],red:['花の間を、ちょうちょが飛んでいった。','赤い花が咲いている。']};
-   let i=s.clues[o.kind]||0;s.clues[o.kind]=i+1;msgList([[null,lines[o.kind][Math.min(1,i)]]],play)
+   const lines={bench:D.ベンチ,flowers:D.あじさい,red:D.赤い花}[o.kind];
+   if(!lines?.length)return;
+   let i=s.clues[o.kind]||0;s.clues[o.kind]=i+1;
+   msgList([lines[Math.min(lines.length-1,i)]],play)
  }
  function nearby(){
    let p=hero(),obj=spots.find(o=>len(p,o)<o.w+17);
@@ -219,6 +241,7 @@ function prologue(store,audio){
  }
  function interact(){
     if(s.menu)return choose();
+    if(s.mode==='count')return countNext();
     if(s.t<after)return;
     if(s.mode==='end')return home();
     if(s.mode==='talk'){callback();return}
@@ -260,27 +283,34 @@ function prologue(store,audio){
    save();
    positions([{x:301,y:371},{x:341,y:356},{x:302,y:332}],72,1,()=>{
      let [a,b,n]=s.kids;a.dir='right';b.dir='left';n.dir='down';
-     msgList([[1,'かくれんぼしよう！'],[0,'じゃ、わたしが鬼ね。'],[2,'十までね。ゆっくりだよ。']],()=>{a.dir='down';b.dir=n.dir='up';count()})
+     msgList(D.館の前,()=>{a.dir='down';b.dir=n.dir='up';count()})
    },303)
  }
+ // 数字だけを入力で進める。「いち」でふたりが走り出したあとは足を止めない。
+ let hideTime=0;
  function count(){
-   let [a,b,n]=s.kids,opened=false,shut=false;
-   tween(8.1,u=>{
-     let t=8.1*u;
-     s.count=['いち、','いち、に、','いち、に、さん……','し、','し、ご、','し、ご、ろく、','し、ご、ろく、しち……','はち、','はち、きゅう、','はち、きゅう、じゅう。'][Math.min(9,Math.floor(t/.775))];
+   mode('count');s.number=0;s.countDone=false;s.line=[0,D.数える前];hideTime=0
+ }
+ function countNext(){
+   if(s.number<10){
+     s.line=[0,D.数える[s.number++]];
+     if(s.number===10)after=s.t+.3;
+   }else if(s.countDone&&s.t>=after){
+     hero().dir='up';msgList(D.数え終わり,enter)
+   }
+ }
+ function hiding(dt){
+     if(!s.number||s.countDone)return;
+     const [,b,n]=s.kids,last=hideTime,t=hideTime+=dt;
      for(let [i,k] of [b,n].entries()){
        let v=clamp((t-.3-i*1.17)/(i?1.58:1.94),0,1);
        if(v>0&&v<1)step(k,{x:(i?302:341)+(i?15:-18)*Math.min(1,v*1.45),y:(i?332:356)-(i?60:84)*v});
        else k.go=false;
        k.alpha=1-smooth(clamp((v-.8)/.2,0,1))
      }
-     if(t>1.12&&!opened){audio.door();opened=true}
+     if(last<1.12&&t>=1.12)audio.door()
      s.door=smooth(clamp((t-1.12)/.6,0,1))-smooth(clamp((t-3.58)/.72,0,1));
-     if(t>4.27&&!shut){audio.door(false);shut=true}
-   },()=>{
-     s.count='';a.dir='up';
-     msgList([[0,'もーいーかーい'],[null,'「もーいーよー」']],enter)
-   })
+     if(t>=4.31){audio.door(false);s.door=0;s.countDone=true}
  }
  function enter(){
    let a=hero(),open=false,shut=false;
@@ -303,7 +333,8 @@ function prologue(store,audio){
    if(anim){
      let q=anim;q.time+=dt;let k=Math.min(1,q.time/q.sec);q.draw(k);
      if(k>=1){anim=null;q.next()}
-   }else if(s.mode==='play')moving(dt,dx,dy,boost)
+   }else if(s.mode==='count')hiding(dt);
+   else if(s.mode==='play')moving(dt,dx,dy,boost)
  }
  home();
  return {s,tick,choose,moveMenu,interact,pause,click,home,save,read}
