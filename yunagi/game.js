@@ -51,7 +51,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=summer19b';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=summer20c';document.head.appendChild(node)
     });
     return backup
  }
@@ -60,7 +60,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer19b',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer20c',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -88,17 +88,23 @@
    if(author.hidden===credit)author.hidden=!credit;
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
    if(s.menu?.title&&s.menuAlpha<.45)info='';
+   else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
+   else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｉ　閉じる';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
-   else if(s.mode==='drawVeil')info=touch?'タップ　カーテンに隠れる':'Space　カーテンに隠れる';
+   else if(s.board)info=['photo','family','image'].includes(s.board.type)?(touch?'タップ　戻る':'Space　戻る'):(touch?'タップ　選択・決定':'↑↓←→　選択｜Space　決定｜X　戻る');
+   else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
+   else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
    else if(s.chase)info=touch?'左側をタップ　逃げる':'←　逃げる'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー';
    else if(s.mode==='ring')info=touch?'タップ　電話に出る':'Space　電話に出る';
    else if(s.room==='supper'&&s.mode==='play'&&s.dusk.pick!=null)
       info=touch?'座らせる椅子をタップ':'↑↓←→　移動｜Space　座らせる｜X　元に戻す';
-   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー';
+   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる'+(s.autoRun?'':'｜+Shift　走る')+(s.searching?'':'｜I　持ち物')+'｜X　メニュー';
    else if(s.mode==='count'&&s.number<10)info=touch?'タップ　数える':'Space　数える';
    else if(s.mode==='count'&&!s.countDone)info='';
    else if(s.line||s.mode==='end'||s.mode==='threshold'||s.mode==='goal')info=touch?'タップ　進む':'Space　進む';
    info=info.replace(/｜/g,'　｜　');
+   const pack=el('pocket');
+   if(pack)pack.hidden=!touch||s.mode!=='play'||!!(s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
@@ -144,6 +150,8 @@
     let r=display.getBoundingClientRect();
     return [(e.clientX-r.left)*1248/r.width,(e.clientY-r.top)*936/r.height]
  }
+ const bagButton=el('pocket');
+ if(bagButton)bagButton.onclick=()=>{Sound.unlock();clearMoves();game.inventory();renderer.paint(s);update()};
  display.onpointermove=e=>{
     if(!s.menu||(s.menu.title&&s.menuAlpha<.45)||e.pointerType!=='mouse')return;
     let i=renderer.hit(...point(e));if(i>=0&&!s.menu.rows[i]?.[2])s.menu.index=i
@@ -154,27 +162,38 @@
    const pt=point(e);
    if(s.menu?.title&&s.menuAlpha<.45)return;
 
+   else if(s.board){
+     let b=s.board;
+     if(b.type==='family')game.boardKey('ok');
+     else game.boardKey((b.type==='music'?MusicBox:Plates).hit(b,...pt))
+   }
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
    else{
      const [x,y]=renderer.world(...pt),p=s.kids[0];
      const atFeet=s.room==='supper'&&s.dusk.turned&&!s.dusk.key&&House.hit(House.rooms.supper,x,y,assets,s)?.id==='floorKey';
-     if(touch&&s.mode==='play'&&p&&!atFeet&&Math.abs(x-p.x)<13&&y>=p.y-32&&y<=p.y+3)game.pause();
+     if(s.exposure&&s.route.length){s.route.length=0;game.click(p.x,p.y)}
+     else if(touch&&s.mode==='play'&&p&&!atFeet&&Math.abs(x-p.x)<13&&y>=p.y-32&&y<=p.y+3)game.pause();
      else game.click(x,y)
    }
    renderer.paint(s);update()
  };
  window.onkeydown=e=>{
     if(e.target?.tagName==='A'&&e.code==='Enter')return;
-    if(e.ctrlKey||e.metaKey||e.altKey||!(/^(Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Key[WASDZMXF]|Space|Enter|Escape|Backspace)$/.test(e.code)))return;
+    if(e.ctrlKey||e.metaKey||e.altKey||!(/^(Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Key[WASDZMXFI]|Space|Enter|Escape|Backspace)$/.test(e.code)))return;
     e.preventDefault();if(e.repeat)return;Sound.unlock();
     const k=e.code;
+    if(s.board){
+      const a={Space:'ok',Enter:'ok',KeyZ:'ok',KeyX:'back',Escape:'back',Backspace:'back',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyS:'down',KeyW:'up'}[k];
+      if(a)game.boardKey(a);return
+    }
+    if(k==='KeyI'){clearMoves();game.inventory();return}
     if(k.startsWith('Shift'))held.add(k);
     else if(k==='KeyM')Sound.toggle();
     else if(k==='KeyF')el('full').click();
     else if(['Escape','KeyX','Backspace'].includes(k))game.pause();
     else if(['Space','Enter','KeyZ'].includes(k))game.interact();
 
-    else if(s.menu){if(!k.startsWith('Shift'))game.moveMenu(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k)?-1:1)}
+    else if(s.menu){if(!k.startsWith('Shift'))game.moveMenu(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k)?-1:1,['ArrowUp','ArrowDown','KeyW','KeyS'].includes(k))}
     else if(s.mode==='play'||s.changing||s.fx?.kind==='slam')held.add(k)
  };
  window.onkeyup=e=>held.delete(e.code);

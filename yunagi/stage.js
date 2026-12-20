@@ -88,8 +88,10 @@ function stageRenderer(canvas,images,create,layer=null){
  }
 
  function menu(s){
+   if(s.menu.layout==='bag')return Pocket.paint(ctx,images,create,s,boxes);
    if(s.menu.layout==='records')return records(s);
    let m=s.menu,top=590,step=80;
+   if(m.title&&m.rows.length===6){top=539;step=56}
    const rest=m.layout==='rest',gap=rest?48:0;
    if(!m.title){
      fill(0,0,1248,936,rest?'#07081299':'#0c0e135f');
@@ -112,9 +114,50 @@ function stageRenderer(canvas,images,create,layer=null){
    });ctx.restore()
  }
  const names=['あかり','てる','さな'];
+ // 鉛筆の線は印画紙の余白に残る。文字は書き順に一画ずつ。
+ const pencil=[
+  [[0,12],[6,12],[17,9]],[[11,3],[10,10],[5,27],[3,33]],
+  [[17,17],[22,15],[29,15],[26,18]],[[15,24],[15,27],[18,30],[28,30],[30,29]],
+  [[24,5],[27,9]],[[30,3],[33,6]]
+ ];
+ const inkLines=[...pencil,...pencil.map(l=>l.map(([x,y])=>[x+42,y+2])),
+  [[85,8],[86,19],[88,25],[92,29],[97,21]],[[105,10],[110,15],[114,24]],
+  [[123,10],[131,10],[149,7]],[[126,17],[132,18],[148,15]],
+  [[138,1],[138,7],[140,24],[139,31],[135,34],[129,33],[126,30],[128,26],[133,25],[143,27],[152,33]]
+ ];
+ function pencilNote(u){
+   ctx.save();ctx.translate(548,807);ctx.rotate(-.018);
+   ctx.lineJoin='round';ctx.lineCap='round';
+   inkLines.forEach((l,i)=>{
+     let k=Math.min(1,Math.max(0,u*inkLines.length-i));
+     if(!k)return;
+     let f=k*(l.length-1);
+     for(let a=0;a<2;a++){
+       ctx.beginPath();ctx.moveTo(l[0][0],l[0][1]+a);
+       for(let j=1;j<l.length&&j<=f+1;j++){
+          let [x,y]=l[j-1],r=Math.min(1,f+1-j);
+          ctx.lineTo(x+(l[j][0]-x)*r,y+(l[j][1]-y)*r+a)
+       }
+       ctx.strokeStyle=a?'#56302c59':'#3f2426bd';ctx.lineWidth=a?1.26:2.72;ctx.stroke()
+     }
+   });
+   ctx.restore()
+ }
  function paint(s){
-   boxes=[];camera=scene(s,s.t);
+   boxes=[];
+   if(s.cine){
+     ctx.save();Finale.paint(ctx,images,create,s);ctx.restore();
+     camera={x:0,y:0};
+     if(s.cine.cut==='home'&&s.ending==='special')LateArt.phone(ctx,images,create,s)
+   }else camera=scene(s,s.t);
+   if(s.board){
+     ctx.save();
+     if(s.board.type==='family')LateArt.family(ctx,images,create,s);
+     else (s.board.type==='music'?MusicBox:Plates).paint(ctx,images,create,s);
+     ctx.restore()
+   }
    title(s);
+   if(s.fx?.kind==='returnPrint'){Emulsion.paint(ctx,images,create,s);if(s.fx.note)pencilNote(s.fx.note)}
    if(s.blackout)fill(0,0,1248,936,'rgba(8,9,8,'+s.blackout+')');
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
    if(s.room&&s.mode!=='film'&&!s.line&&!s.menu&&s.labelUntil>s.t&&s.fade<.8&&!s.finish){
@@ -142,7 +185,7 @@ function stageRenderer(canvas,images,create,layer=null){
      for(let i=0;i<4;i++)fill(-148+i*6,-228-i*3,4,5+i*3,'#aebac6');
      fill(115,-237,29,13,'#a6b5bf');fill(118,-234,23,7,'#233040');fill(118,-234,16,7,'#a6b5bf');fill(145,-234,3,7,'#a6b5bf');
      word('着 信 中',0,-174,26,'#bfdcda','center',400);
-     // 紗名が自由帳に描いた自分の顔。通話の相手だけに出す。
+     // 夏の海で撮った紗名のアイコン。通話の相手だけに出す。
      ctx.save();
      ctx.translate(0,-65);
      ctx.beginPath();ctx.arc(0,0,86,0,2*Math.PI);
@@ -183,11 +226,28 @@ function stageRenderer(canvas,images,create,layer=null){
      word(next.slice(0,Math.max(0,Math.floor((u-.55)*43))),89,851,45,'#fffaf0','left',400);
      if(s.mode==='goal'){ctx.fillStyle='#fffae6';ctx.beginPath();let y=880+3*Math.sin(s.t*5);ctx.moveTo(1147,y-7);ctx.lineTo(1162,y+6);ctx.lineTo(1177,y-7);ctx.fill()}
    }
-   if(s.mode==='drawVeil'){
-     const w=422,x=626-w/2,y=748;
-     fill(x,y,w,82,'#0c0915f0');
-     word('カーテンに隠れる',626,y+52,36,'#f8e5bd','center',400);
-     fill(x,y+79,w*(1-s.veilTime/6.6),3,'#efd3a6')
+   if(s.mode==='credits'||s.mode==='end'){
+     const a=Math.min(1,(s.t-s.creditAt)*1.25);
+     ctx.save();fill(0,0,1248,936,'rgba(3,6,13,'+(.64*a)+')');ctx.globalAlpha=a;
+     const e=Story.endings[s.ending],u=s.t-s.creditAt;
+     const phase=u<8?0:u<15?1:2;
+     if(s.mode==='end'){
+       word('結末　'+e[1],C,317,32,gold);rule(C,367,175);
+       word(e[0],C,500,75,cream,'center',400);rule(C,590,175);
+       word('決定でタイトルに戻る',C,857,32,cream);
+     }else{
+       const period=[8,7,12][phase],v=u-[0,8,15][phase];
+       ctx.globalAlpha=a*Math.min(1,v/.85,Math.max(0,(period-v)/.95));
+       if(phase===0){
+        word('窓の外は夕暮れ',C,441,71,cream,'center',500);rule(C,506,257);
+        word('結末　'+e[1]+'　　'+e[0],C,595,37,gold)
+       }else if(phase===1){
+         word('東雲　明莉',C,350,47);word('東雲　照',C,475,47);word('瀬底　紗名',C,600,47)
+       }else{
+          word('企画・制作',C,383,33,gold);word('お茶。',C,495,64);rule(C,562,155)
+       }
+     }
+     ctx.restore();return
    }
    if(fx?.kind==='caught'){
      const n=fx.u,x=Math.floor(Math.max(0,Math.min(1,(n-.26)*1.67))*625);
@@ -212,7 +272,7 @@ function stageRenderer(canvas,images,create,layer=null){
    if(s.line){
      let [i,str]=s.line,a=s.visible.split('\n'),y=685;
      const twoLines=str.includes('\n');
-     if(s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
+     if(!s.cine&&s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
      if(i!=null)word(s.voice?'さな　（１階から）':s.fromUp?'てる　（上の階から）':s.onPhone&&i===2?'さな　（電話）':names[i],94,y+65,45,(s.voice||s.onPhone&&i===2||s.fromUp)?'#c2dafa':'#ffda8d','left',400);
      a.forEach((l,j)=>word(i===null||str.startsWith('（')?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left',400));
@@ -222,17 +282,13 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v19',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v20',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);ctx.restore()
    }
    if(s.hint&&s.hintEnd>s.t&&!s.menu){
      fill(738,35,465,70,'#0c0e0ecb');word(s.hint,970,82,28)
-   }
-   if(s.mode==='end'&&!s.menu){
-     ctx.save();ctx.globalAlpha=Math.min(1,(s.t-(s.endAt||0))*1.1);word('つづく',C,470,54);rule(C,521,165);
-     word('決定でタイトルに戻る',C,867,34,'#fff8dd');ctx.restore()
    }
  }
  function hit(x,y){return boxes.findIndex(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)}

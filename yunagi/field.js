@@ -49,7 +49,7 @@ const Field=(()=>{
    if(Math.abs(y-585)<9&&Math.abs(x-gx)>60)return true;
    return props.some(p=>Math.abs(p.x-x)<p.w+6&&Math.abs(p.y-y)<p.h+4)
  };
- const assets={...House.assets,garden:'garden.webp',akari:'actors/akari.png',teru:'actors/teru.png',sana:'actors/sana.png',sanaNote:'actors/sana-note.webp'};
+ const assets={...House.assets,garden:'garden.webp',akari:'actors/akari.png',teru:'actors/teru.png',sana:'actors/sana.png',sanaNote:'actors/sana-sea.webp'};
  for(const n of ['grass',...new Set(props.map(p=>p.key))])assets[n]='tiles/'+(n==='parkBench'?'bench':n)+'.png';
  function painter(display,images,create){
    const buf=create(W,H),c=buf.getContext('2d'),g=display.getContext('2d');
@@ -59,12 +59,28 @@ const Field=(()=>{
    shade.addColorStop(0,'#05120b00');shade.addColorStop(.55,'#0b20111a');shade.addColorStop(1,'#05131abd');
    // 一度だけ縮小し、拡大縮小と色調整を毎フレーム繰り返さない。
    const home=create(W,H),house=create(288,435);
-   function person(c,a){
+   // 物置で帽子を返すまでは、髪が見える。身体と歩幅は元の１２コマを共有。
+   const bare=create(96,128),hair=bare.getContext('2d');
+   const locks=[
+    ['.....11.1.....','...11221211...','..1233333321..','.123344334321.','.1344333433321','12333333223231','12323232221221','12221222..1121','12..1.2.....21','1...........1.'],
+    ['.......1......','....1112111...','...123332231..','..12344433321.','..13443343321.','.1233333333321','.1123223322321','..1.1221222221','.....1..122221','.........1211.'],
+    ['.....11.1.....','...11221211...','..1233333321..','.123344334321.','.1344333433321','12333333323321','12323323322321','12322332222221','12222222223221','.122321223221.']
+   ],tone=['','#382220','#593329','#794531','#985d42'];
+   for(let row=0;row<4;row++)for(let col=0;col<3;col++){
+     const ox=col*32,oy=row*32,j=col===1?0:1;
+     const start=oy+11+j,tiles=locks[row===0?0:row===3?2:1];
+     hair.drawImage(images.teru,ox,start,32,32-(start-oy),ox,start,32,32-(start-oy));
+     tiles.forEach((line,y)=>Array.from(line,(a,x)=>{
+       if(a!=='.'){hair.fillStyle=tone[+a];hair.fillRect(ox+9+(row===2?13-x:x),oy+4+j+y,1,1)}
+     }))
+   }
+   images.bareTeru=bare;
+   function person(c,a,hatOff=false){
          let X=Math.round(a.x),Y=Math.round(a.y);
          c.globalAlpha=a.alpha??1;
          paint(X-8,Y-2,16,3,'#14120c63');paint(X-6,Y-3,12,5,'#19150e47');
          let col=a.go?[0,1,2,1][Math.floor(a.distance/7)%4]:1,row={down:0,left:1,right:2,up:3}[a.dir];
-         c.drawImage(actors[a.id],col*32,row*32,32,32,X-16,Y-31,32,32);
+         c.drawImage(hatOff?bare:actors[a.id],col*32,row*32,32,32,X-16,Y-31,32,32);
          c.globalAlpha=1
 
    }
@@ -178,17 +194,7 @@ const Field=(()=>{
     }
     c.globalAlpha=1;if(!state.room)paint(0,0,W,H,shade);
         g.imageSmoothingEnabled=false;
-    if(state.room==='foyer'&&state.mirrorFocus>0){
-      // 木枠と明莉を一緒に追う。文字はこの処理の外で原寸のまま描く。
-      const k=state.mirrorFocus,m=House.rooms.foyer.items.find(p=>p.id==='mirror');
-      const dw=display.width,dh=display.height,z=1+k;
-      const ax=(m.x-x)/W*dw,ay=(m.y-41-y)/H*dh;
-      const ox=Math.round((dw*.5-2*ax)*k),oy=Math.round((dh*.30-2*ay)*k);
-      g.drawImage(buf,ox,oy,Math.round(dw*z),Math.round(dh*z));
-      const shade=g.createRadialGradient(ox+ax*z,oy+ay*z,44*z,ox+ax*z,oy+ay*z,277*z);
-      shade.addColorStop(0,'#08091200');shade.addColorStop(.58,'#06071590');shade.addColorStop(1,'#03030beb');
-      g.save();g.globalAlpha=k;g.fillStyle=shade;g.fillRect(0,0,dw,dh);g.restore()
-    }else g.drawImage(buf,0,0,display.width,display.height);
+    g.drawImage(buf,0,0,display.width,display.height);
     return {x,y}
    }
    return frame

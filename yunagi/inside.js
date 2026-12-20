@@ -131,7 +131,7 @@ function interior(images,create,person){
    const {w,h,key}=m,zones=m.zones||[[0,96,w,h]],c=create(w,h+28),g=c.getContext('2d');
    g.imageSmoothingEnabled=false;
    const box=(...a)=>rect(g,...a);
-   const stone=['atrium','passage','vest','upper','pantry'].includes(key);
+   const stone=['atrium','passage','vest','upper','pantry','bridge','studio','glass'].includes(key);
    const tile=images[stone?'flagstone':'parquet'],brick=['pantry','passage','vest'].includes(key);
    const top=zones[0],L=top[0],R=top[2];
    const inside=(x,y)=>zones.some(([l,t,r,b])=>x>=l&&x<r&&y>=t&&y<b);
@@ -307,10 +307,12 @@ function interior(images,create,person){
      if(!o.key){
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
-       person(g,o);
+       person(g,o,o.id===1&&s.dusk.rescued&&!s.dusk.returned);
        if(held&&o.dir!=='up')SupperArt.hold(g,s,o);
        continue
      }
+     if(o.art){if(!LateArt.object(g,images,s,t,o))Atelier.prop(g,images,s,t,o);continue}
+     if(m.key==='east'&&o.id==='portrait'&&s.dusk.callDone){Atelier.prop(g,images,s,t,{...o,id:'missingWoman'});continue}
      if(o.seat!=null){SupperArt.seat(g,images,s,t,o);continue}
      if(o.plate!=null)continue;
      if(o.id==='cap'){
@@ -403,8 +405,10 @@ function interior(images,create,person){
        spark(g,o.x+(p.x>=o.x?-10:10),o.y-7,t)
    }
    if(s.room==='east'||s.room==='upper'||s.room==='vest')Hallway.floor(g,images,s,t);
+   LateArt.details(g,images,s,t,m);
    g.drawImage(lightmap,0,0);
    if(m.shadow)nightLight(g,s,t,m,x,y);
+   if(m.floor>=3){g.save();Atelier.light(g,images,s,t,m);g.restore();LateArt.over(g,images,s,t,m,x,y)}
    if(!m.shadow)for(let i=0;i<11;i++){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
