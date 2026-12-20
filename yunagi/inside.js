@@ -131,7 +131,7 @@ function interior(images,create,person){
    const {w,h,key}=m,zones=m.zones||[[0,96,w,h]],c=create(w,h+28),g=c.getContext('2d');
    g.imageSmoothingEnabled=false;
    const box=(...a)=>rect(g,...a);
-   const stone=['atrium','passage','vest','green','upper','pantry','service'].includes(key);
+   const stone=['atrium','passage','vest','upper','pantry','service'].includes(key);
    const tile=images[stone?'flagstone':'parquet'],brick=['pantry','passage','vest','service'].includes(key);
    const top=zones[0],L=top[0],R=top[2];
    const inside=(x,y)=>zones.some(([l,t,r,b])=>x>=l&&x<r&&y>=t&&y<b);
@@ -239,7 +239,7 @@ function interior(images,create,person){
         const z=o.y-35;glow(g,o.x,z,73,'#ffad6335');glow(g,o.x,z,21+1.8*Math.sin(4*t+o.x),'#ffa34c49');
         for(let a of [-7,7]){rect(g,o.x+a,z-1,2,4,'#ffcb76');rect(g,o.x+a,z-2,1,4,'#fff2b5')}
       }
-      if(o.key==='mist'||o.key==='lily'||o.key==='orangery'){
+      if(o.key==='mist'||o.key==='lily'){
         if(o.id==='veil'){
           const k=LookingGlass.cover(s);if(k===1)continue;
           g.save();g.globalAlpha=1-k;
@@ -279,29 +279,106 @@ function interior(images,create,person){
    }
    g.restore()
  }
+ // 内窓の奥と手前の木枠で人物を挟む。奥の通路は実際の床と壁を流用する。
+ const panes=new Map();
+ function innerLayers(service){
+   if(panes.has(service))return panes.get(service);
+   const view=create(206,94),sash=create(206,94);
+   const h=view.getContext('2d'),f=sash.getContext('2d');
+   h.imageSmoothingEnabled=f.imageSmoothingEnabled=false;
+   const fill=(...a)=>rect(h,...a),edge=(...a)=>rect(f,...a);
+   const wall=images[service?'nightWall':'passWall'];
+   const floor=images[service?'parquet':'flagstone'];
+   for(let i=-25;i<206;i+=64)h.drawImage(wall,i,-36);
+   fill(0,0,206,60,service?'#47293855':'#959cb334');
+   if(service){
+      // 押し花の額は渡り廊下で見たもの。
+      for(let x=0;x<206;x+=16){
+         fill(x,44,1,15,'#120e17');fill(x+1,44,1,14,'#755249')
+      }
+      fill(0,42,206,2,'#211421');fill(0,42,206,1,'#9a775b');
+      fill(35,28,25,29,'#120d19a0');
+      h.drawImage(images.blossom,34,28,24,26)
+   }else{
+      // 左手の呼び鈴につながる線と碍子。
+      for(const y of [28,31,34]){
+         fill(0,y+1,206,1,'#0b101abc');fill(0,y,206,1,'#807066')
+      }
+      for(const x of [54,154]){
+         fill(x-3,25,7,14,'#1c171fc0');fill(x-3,25,6,12,'#655043');
+         for(const y of [28,31,34]){
+            fill(x-2,y-1,4,3,'#4c4141');fill(x-1,y-1,2,2,'#b4af9d');fill(x-1,y-1,1,1,'#ffedc5')
+         }
+      }
+   }
+   const lamp=service?161:30;
+   h.drawImage(images.bracket,lamp-10,24,21,38);
+   glow(h,lamp,35,49,'#ffb66a73');glow(h,lamp,35,16,'#ffac524c');
+   for(const p of [-6,6]){fill(lamp+p,34,2,4,'#ffd073');fill(lamp+p,33,1,4,'#fff8c6')}
+   for(const [y,col] of [[56,'#100e18'],[57,'#79624d'],[58,'#32232b'],[60,'#120e19']])fill(0,y,206,2,col);
+   // 寄せ木の細い目地は原寸のまま、敷石は奥ほど狭く描く。
+   if(service){
+      for(let x=0;x<206;x+=floor.width)h.drawImage(floor,x,62)
+   }else for(let i=0;i<30;i++){
+      const depth=i/30,w=Math.round(floor.width*(.72+.38*depth));
+      const v=Math.round(i*(2.4-.6*depth));
+      for(let x=103-2*w;x<206;x+=w)h.drawImage(floor,0,v,floor.width,1,x,62+i,w,1);
+   }
+   const light=h.createLinearGradient(0,62,0,92);
+   light.addColorStop(0,'#070714bc');light.addColorStop(.27,'#1815252a');
+   light.addColorStop(.64,service?'#41344375':'#aebdd438');light.addColorStop(1,'#0a0713c0');
+   fill(0,62,206,30,light);
+   glow(h,lamp,67,34,'#ffb25636');
+   for(const x of [0,206]){
+      const q=h.createLinearGradient(x,0,x===0?27:179,0);
+      q.addColorStop(0,'#080715ed');q.addColorStop(1,'#08071500');fill(x===0?0:179,0,27,94,q)
+   }
+   // 欄間の小窓・内側に落ちる影・左右の真鍮の引き手。
+   edge(0,12,206,77,'#5367961c');
+   for(const [start,width] of [[4,2],[8,1],[72,5],[80,1],[142,2],[186,6]]){
+      for(let j=0;j<63;j++)edge(start+Math.floor(j*.52),87-j,width,1,'#e3edff0e')
+   }
+   const dark='#120e19',wood='#503236',lit='#90684b',glint='#d4a966';
+   for(const y of [11,23,87]){
+     edge(0,y-1,206,5,dark);edge(0,y,206,2,wood);
+     edge(0,y,206,1,lit);edge(0,y+3,206,3,'#100c1a67')
+   }
+   for(let x=19;x<205;x+=34){
+     edge(x,13,2,9,dark);edge(x,13,1,9,wood)
+   }
+   for(const x of [2,68,138,203]){
+      edge(x-2,13,5,75,dark);edge(x-1,14,3,73,wood);edge(x-1,14,1,73,lit);
+      edge(x+2,25,2,62,'#100a1663');
+      for(const y of [24,84]){
+         edge(x-2,y,5,3,'#715039');edge(x-2,y,5,1,'#b9894d');edge(x-1,y+1,1,1,glint)
+      }
+   }
+   for(const x of [7,196]){
+      edge(x,51,3,11,dark);edge(x,51,2,10,'#8b5a30');
+      edge(x,52,1,8,glint);edge(x+1,52,1,1,'#fff4c4')
+   }
+   // 両側を行き来しても見失わないよう、左下の硝子の欠けは同じ場所に。
+   for(let i=0;i<18;i++){
+      const y=71+i-Math.floor(i/4)+(i>4&&i<10?1:0);
+      edge(5+i,y,1,2,'#16152aab');edge(5+i,y,1,1,'#d3e3ecac');
+      edge(5+i,y+2,1,85-y,'#c1dae423')
+   }
+   edge(0,90,206,3,dark);edge(0,90,206,1,'#845642');
+   const layers={view,sash};panes.set(service,layers);return layers
+ }
  function innerWindow(g,s,x,y){
-   g.save();g.beginPath();g.rect(x-101,y-79,202,77);g.clip();
-   rect(g,x-103,0,206,100,'#151525');
-   for(let i=-103;i<100;i+=64)g.drawImage(images.passWall,x+i,0);
-   rect(g,x-103,56,206,45,'#282231');
-   for(let j=0;j<7;j++)rect(g,x-103,56+j*6,206,1,'#131220');
-   glow(g,x+59,48,84,'#bbe2ec47');rect(g,x-110,5,220,90,'#11102353');
+   const {view,sash}=innerLayers(s.room==='service');
+   const top=y-93;
+   g.save();g.beginPath();g.rect(x-103,top+10,206,83);g.clip();
+   g.drawImage(view,x-103,top);
    if(s.pane)person(g,s.pane);
    LookingGlass.beyond(g,images,s,s.t);
-   rect(g,x-105,1,210,94,'#40597838');
-   for(let i=-80;i<90;i+=51){
-      for(let j=0;j<50;j++)rect(g,x+i+Math.floor(j*.6),82-j,3,1,'#d0e3ff0b')
-   }
-   for(let i=-2;i<=2;i++){
-      rect(g,x-2+i*50,8,4,89,'#130f1c');rect(g,x-1+i*50,8,1,89,'#524557')
-   }
-   for(let yy of [19,38,87])rect(g,x-102,yy,204,3,'#191423');
-   g.restore()
+   g.drawImage(sash,x-103,top);g.restore()
  }
  function nightItem(g,s,t,m,o,x,y){
    const d=s.dusk,fx=s.fx;
    switch(o.key){
-     case 'longGlass':innerWindow(g,s,o.x,o.y);if(m.key==='east')LookingGlass.cracks(g,s);break;
+     case 'longGlass':innerWindow(g,s,o.x,o.y);break;
      case 'mist':LookingGlass.side(g,images,s,t,o);break;
      case 'openGate':drawRuin(g,images,s,t,o);break;
      case 'twin':{
@@ -337,17 +414,6 @@ function interior(images,create,person){
           if(u===1)spark(g,157,py+3,t)
         }
         break
-     }
-     case 'basin':{
-       for(let j=0;j<8;j++)rect(g,o.x-22+(j*19)%45+Math.sin(t*1.65+j)*3,o.y-53+(j*11)%21,4,1,'#bdedec5a');
-       if(fx?.kind==='ripple'){
-         for(let k=0;k<3;k++){
-           let u=clamp(fx.u*1.4-k*.23,0,1);if(u<=0)continue;
-           g.strokeStyle='rgba(226,250,248,'+(.64*(1-u))+')';g.lineWidth=1;
-           g.beginPath();g.ellipse(o.x,o.y-42,28*u,14*u,0,0,Math.PI*2);g.stroke()
-         }
-       }
-       break
      }
    }
  }
@@ -422,7 +488,7 @@ function interior(images,create,person){
    }
 
 
-   if(s.room==='east')LookingGlass.floor(g,images,s,t);
+   if(s.room==='east'||s.room==='upper')LookingGlass.floor(g,images,s,t);
    g.drawImage(lightmap,0,0);
    if(m.shadow)nightLight(g,s,t,m,x,y);
    if(!m.shadow)for(let i=0;i<11;i++){

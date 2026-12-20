@@ -38,7 +38,8 @@ function prologue(store,audio,images={}){
  let callback=null,anim=null,trail=[],target=null,after=0;
  const hero=()=>s.kids[0],key=n=>'mado.prologue4.'+n;
  const read=n=>{try{let data=JSON.parse(store.getItem(key(n)));
-   if(data?.room&&![16,17].includes(data.layout)&&(!House.rooms[data.room]||House.rooms[data.room].shadow)){
+   if(data?.room&&data.room==="green"){data.room="parlor";data.kids=[actor(0,108,222,"up")];data.trail=[{x:108,y:222}]}
+   if(data?.room&&![16,17,18].includes(data.layout)&&(!House.rooms[data.room]||House.rooms[data.room].shadow)){
      data.room='foyer';data.kids=[actor(0,104,131,'up')];data.trail=[{x:104,y:131}];data.found=true;
      data.dusk={called:true,calledOut:true,open:false}
    }
@@ -49,7 +50,7 @@ function prologue(store,audio,images={}){
   if(![1,2,3].includes(n)||!(s.room?map().items.some(o=>o.kind==='notebook'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
   try{
     const {kids,birds,joined,talks,clues}=s;
-    store.setItem(key(n),JSON.stringify({layout:17,dusk:s.dusk,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
+    store.setItem(key(n),JSON.stringify({layout:18,dusk:s.dusk,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
     if(n){message('記録　'+n+'　に保存しました。');audio.write()}
   }catch{if(n)message('このブラウザには保存できません。')}
  }
@@ -162,7 +163,7 @@ function prologue(store,audio,images={}){
    if(data){for(let k of ['kids','birds','joined','talks','clues'])s[k]=data[k];trail=data.trail;
       if(data.room){s.room=data.room;s.found=data.found;s.examined=data.examined||{};s.searched=data.searched||{};
         // 旧別館の保存地点は１階の鏡の前に移す。日付・屋外・元の館の記録は保持。
-        if(data.layout===17)Object.assign(s.dusk,data.dusk||{});
+        if(data.layout===17||data.layout===18)Object.assign(s.dusk,data.dusk||{});
         else if(data.layout===16){
           const old=data.dusk||{},d=s.dusk;
           // 旧版の表階段と別館のイベントフラグを新しい状態へ対応させる。
@@ -179,6 +180,7 @@ function prologue(store,audio,images={}){
           const d=data.dusk||{};
           Object.assign(s.dusk,{called:!!d.called,calledOut:!!d.calledOut,open:!!d.open})
         }
+        if(map().shadow){s.kids=[{...hero(),id:0,alpha:1}];s.pane=null;resetTrail()}
         if(blocked(hero().x,hero().y)){
           const book=map().items.find(o=>o.kind==='notebook');
           if(book){s.kids=[actor(0,book.x,book.y+16,'up')];resetTrail()}
@@ -341,7 +343,7 @@ function prologue(store,audio,images={}){
     if(s.mode==='talk'&&s.typing){
       s.visible=s.line[1];s.typing=false;after=s.t;return
     }
-    if(s.mode==='drawVeil')return pullAcross();
+    if(s.mode==='drawVeil')return slipBehind();
     if(s.t<after)return;
     if(s.mode==='ring')return pickUp();
     if(s.mode==='goal'){s.fx=null;audio.score('dread');return play()}
@@ -444,7 +446,7 @@ function prologue(store,audio,images={}){
  // 館内のイベント。各部屋で調べた履歴と、紗名発見後の捜索状況は別に記録する。
  function resetInside(){
    anim=null;callback=null;target=null;
-   Object.assign(s,{pane:null,veilTime:0,chase:null,onPhone:false,fromUp:false,dusk:{called:false,open:false,seats:[2,0,1],seen:{},pick:null},fx:null,ghost:null,projection:null,room:null,changing:false,entryShot:false,found:false,opened:false,examined:{},searched:{},playingUntil:0,
+   Object.assign(s,{mirrorFocus:0,pane:null,veilTime:0,chase:null,onPhone:false,fromUp:false,dusk:{called:false,open:false,seats:[2,0,1],seen:{},pick:null},fx:null,ghost:null,projection:null,room:null,changing:false,entryShot:false,found:false,opened:false,examined:{},searched:{},playingUntil:0,
      roomLabel:'',labelUntil:0,finish:false,notice:0,voice:false,sanaLeaving:false,blackout:0,exitLock:false,backLock:false})
  }
  function map(){return House.rooms[s.room]}
@@ -598,9 +600,9 @@ function prologue(store,audio,images={}){
      hero().dir='up';
      waitFor(.44,()=>{
        audio.effect('bloom');
-       tween(2.85,u=>{s.fx={kind:'bloom',u}},()=>{
+       tween(4.45,u=>{s.fx={kind:'bloom',u};s.mirrorFocus=smooth(Math.min(1,u*2.98))},()=>{
          s.fx=null;d.open=true;
-         waitFor(.52,()=>lines('鏡奥'))
+         waitFor(.5,()=>lines('鏡奥',()=>tween(.94,u=>{s.mirrorFocus=1-smooth(u)},()=>{s.mirrorFocus=0;play()})))
        })
      })
    },o.y)
@@ -672,10 +674,10 @@ function prologue(store,audio,images={}){
    const p=hero(),start=s.cam.x;
    s.dusk.met=true;s.labelUntil=0;
    p.dir='up';audio.effect('distant');
-   const n=s.pane=actor(2,567,80,'right');
-   tween(1.32,u=>{
+   const n=s.pane=actor(2,486,80,'right');
+   tween(1.68,u=>{
      s.cam.x=start+(524-start)*smooth(u);
-     step(n,{x:567+106*clamp((u-.12)*1.37,0,1),y:80},false)
+     step(n,{x:486+188*clamp((u-.05)*1.13,0,1),y:80},false)
    },()=>{
      s.pane=null;
      waitFor(.45,()=>lines('気配',()=>{p.dir='right';play()}))
@@ -728,36 +730,41 @@ function prologue(store,audio,images={}){
       if(!struck&&u>=.27){struck=true;audio.effect('scratch')}
     },()=>{s.fx.u=1;mode('goal')})
  }
- // 電話の後はいったん操作が戻る。離れようとしたとき初めて内窓の様子が変わる。
- function fracture(){
+ // ２本の廊下をつなぐのは自分で開けた衣装棚。窓の向こうから右へ、音、寝室の順。
+ function traceToBedroom(){
    audio.score('hush');
-   const a=hero(),cx=s.cam.x,cy=s.cam.y;
-   a.dir='up';let burst=false;
-   audio.effect('cold');
-   tween(3.35,u=>{
+   const p=hero(),start=s.cam.x;
+   p.dir='up';let phase=0;
+   tween(4.08,u=>{
      s.fx={kind:'press',u};
-     const k=smooth(Math.min(1,u*2.2));
-     s.cam.x=cx+(537-cx)*k;
-     if(u>.53&&!burst){burst=true;audio.effect('fracture');a.dir='right'}
-     const shake=u<.53?0:3*Math.sin((u-.53)*105)*Math.max(0,1-(u-.53)*7);
-     s.cam.y=cy+(126-cy)*k+Math.round(shake);
+     const pan=(a,b)=>smooth(clamp((u-a)/(b-a),0,1));
+     s.cam.x=start+(526-start)*pan(0,.22)+144*pan(.41,.72);
+     if(phase===0&&u>.19){phase++;audio.effect('cold')}
+     if(phase===1&&u>.35){phase++;audio.step('wood',.46)}
+     if(phase===2&&u>.42){phase++;p.dir='right';audio.step('wood',.51)}
+     if(phase===3&&u>.49){phase++;audio.step('wood',.59)}
+     if(phase===4&&u>.65){phase++;audio.effect('move')}
+     if(phase===5&&u>.89){phase++;audio.effect('swing')}
    },()=>startRun(false))
  }
  function startRun(retry){
    if(retry){
-     place('east',439,148,'left');s.cam.x=537;s.cam.y=126;
+     place('east',439,148,'left');s.cam.x=560;s.cam.y=126;
      s.labelUntil=0;s.fade=0;s.fx=null
    }
-   const p=hero();p.dir='left';audio.effect('lunge');
-   tween(.67,u=>{
-     s.cam.x=537+(p.x-537)*smooth(u);s.cam.y=133+Math.round(Math.sin(25*u)*2*(1-u));
-     s.fx={kind:'slam',u}
+   const p=hero(),cx=s.cam.x;
+   p.dir='right';
+   if(!retry)audio.hunt(true,.12);
+   tween(retry?.59:1.33,u=>{
+     const k=retry?.75+u*.25:u;
+     s.cam.x=cx+(p.x+42-cx)*smooth(u);
+     s.fx={kind:'slam',u:k};if(k>.70)p.dir='left'
    },()=>{
-     s.fx=null;s.chase={time:0,x:570,y:148,stride:0,wave:0};
-     audio.hunt(true);play()
+     s.fx=null;s.chase={time:0,x:568,y:148,stride:194};
+     audio.hunt(true,.18);play()
    })
  }
- // 影が窓から窓へ先回りする。触れ判定は画面内の指先が追いついた瞬間だけ。
+ // 向かってくる指先と明莉の接触で判定。まっすぐ左へ逃げれば歩いても間に合う。
  function flight(dt,dx,dy,boost){
    const p=hero(),c=s.chase;c.time+=dt;
    p.go=false;
@@ -766,8 +773,7 @@ function prologue(store,audio,images={}){
      step(p,{x:clamp(p.x+dx*v,20,850),y:clamp(p.y+dy*v,107,171)})
    }else if(s.route.length)progress(p,s.route,dt*pace(boost));
    if(p.x<=94){escape();return}
-   if(c.time>.94||p.x<406){
-     // 明莉が走れば怪異も加速。離れ過ぎず、歩いても間に合う。
+   if(c.time>.86||p.x<406){
      const gap=c.x-p.x;
      const speed=gap>139?171:gap>114?99:gap>69?74:60;
      const d=dt*speed;
@@ -776,17 +782,13 @@ function prologue(store,audio,images={}){
      audio.hunt(true,1-clamp((gap-16)/152,0,1));
      if(c.x-p.x<=9){caught(false);return}
    }
-   for(const [i,x] of [345,146].entries()){
-     if(c.wave===i&&p.x<x+94){
-        c.wave++;c.shiver=c.time;c.at=x;audio.effect('cold')
-     }
-   }
    followCam(dt)
  }
  function caught(byWindow){
-   s.chase=null;audio.hunt(false);audio.score('hush');audio.effect('caught');hero().dir=byWindow?'up':'right';
+   const p=hero(),x=byWindow?256:s.chase.x;
+   s.chase=null;audio.hunt(false);audio.score('hush');audio.effect('caught');p.dir='right';
    s.veilTime=0;
-   tween(1.06,u=>{s.fx={kind:'caught',u,byWindow}},()=>{
+   tween(1.06,u=>{s.fx={kind:'caught',u,byWindow,x}},()=>{
      s.fx=null;s.fade=1;mode('caught');
      menu(byWindow?'踊り場':'渡り廊下',[['直前からやり直す',()=>{
        close();if(byWindow){s.fade=0;place('upper',112,131,'up');s.labelUntil=0;return faceWindow()}
@@ -795,26 +797,24 @@ function prologue(store,audio,images={}){
    })
  }
  function escape(){
-   s.chase=null;audio.hunt(false);audio.score('hush');
+   s.chase=null;
    const p=hero(),a={...p};
-   tween(.32,u=>{step(p,{x:a.x+(63-a.x)*u,y:a.y+(208-a.y)*u},false);s.fade=smooth(u)},()=>{
-     audio.door(false);place('upper',326,133,'left');s.labelUntil=0;
-     transition(0,.46,()=>{
-       const closed=s.dusk.covered;
-       positions([{x:112,y:131}],118,.15,()=>{
+   tween(.38,u=>{step(p,{x:a.x+(63-a.x)*u,y:a.y+(208-a.y)*u},false);s.fade=smooth(u)},()=>{
+     audio.door(false);place('upper',328,131,'left');s.labelUntil=0;
+     transition(0,.36,()=>{
+       positions([{x:112,y:131}],141,.1,()=>{
          hero().dir='up';
-         if(closed){
-            audio.effect('knock');return waitFor(.84,()=>{audio.effect('knock');waitFor(1.48,breathe)})
-         }
+         if(s.dusk.covered)return slipBehind();
          faceWindow()
        },131)
      })
    })
  }
  function faceWindow(){
-   audio.effect('cold');s.veilTime=0;
-   tween(.95,u=>{s.fx={kind:'frost',u}},()=>{
-     s.fx=null;mode('drawVeil');audio.hunt(true,.72)
+   s.veilTime=0;
+   audio.hunt(true,.55);
+   tween(.38,u=>{s.fx={kind:'frost',u}},()=>{
+     s.fx=null;mode('drawVeil')
    })
  }
  function changeVeil(shut,next){
@@ -823,20 +823,46 @@ function prologue(store,audio,images={}){
      s.dusk.covered=shut;s.fx=null;s.veilTime=0;next()
    })
  }
- function pullAcross(){
-   if(!s.veilTime)s.veilTime=.01;
-   audio.hunt(false);audio.score('hush');
-   changeVeil(true,()=>{audio.effect('knock');waitFor(1.68,breathe)})
+ // 青い布の裏に隠れる。先に閉じてあれば横から潜り込み、間に合うかの入力は不要。
+ function slipBehind(){
+   const closed=!!s.dusk.covered,p=hero();
+   s.veilTime=0;p.dir='up';
+   if(!closed)audio.effect('blind');else audio.rustle();
+   tween(.78,u=>{
+     const k=smooth(Math.min(1,u*1.6));
+     const opening=closed?1-.34*Math.sin(Math.PI*u):smooth(clamp((u-.18)/.79,0,1));
+     s.fx={kind:'hide',u,opening};
+     step(p,{x:112,y:131-40*k},false)
+   },()=>{
+      p.alpha=0;p.go=false;s.dusk.covered=true;audio.hunt(false);audio.score('hush');
+      let cue=0;
+      tween(6.1,u=>{
+        s.fx={kind:'search',u};
+        if(!cue&&u>.08){audio.effect('swing');cue++}
+        if(cue===1&&u>.24){audio.step('wood',.47);cue++}
+        if(cue===2&&u>.345){audio.step('wood',.40);cue++}
+        if(cue===3&&u>.78){audio.step('wood',.35);cue++}
+        if(cue===4&&u>.94){audio.door(false);cue++}
+      },()=>{
+        audio.rustle();p.alpha=1;
+        tween(.76,u=>{
+          const k=smooth(u);s.fx={kind:'hide',u,opening:1-.46*Math.sin(u*Math.PI)};
+          step(p,{x:112,y:91+40*k},false)
+        },()=>{
+          s.fx=null;p.alpha=1;p.go=false;resetTrail();breathe()
+        })
+      })
+   })
  }
  function breathe(){
-   s.dusk.safe=true;s.dusk.palm=false;hero().dir='down';s.notice=0;
-   waitFor(.72,()=>{
-      audio.effect('servant');
-      tween(1.85,u=>{
-         s.notice=u>.17&&u<.58?u-.16:0;
-         if(u>.48)hero().dir='right'
-      },()=>{s.notice=0;audio.score('normal');play()})
-   })
+    s.dusk.safe=true;s.dusk.palm=false;hero().dir='down';s.notice=0;
+    waitFor(.72,()=>{
+       audio.effect('servant');
+       tween(1.85,u=>{
+          s.notice=u>.17&&u<.58?u-.16:0;
+          if(u>.48)hero().dir='right'
+       },()=>{s.notice=0;audio.score('normal');play()})
+    })
  }
  function upstairs(){
    const p=hero();s.dusk.finalScene=true;
@@ -884,9 +910,6 @@ function prologue(store,audio,images={}){
      audio.effect('move');inspectText(id,Yoi.物[id])
    }else if(id==='plates'){
      audio.door(!(d.seen['pantry/plates']%2));inspectText(id,Yoi.物[id])
-   }else if(id==='basin'){
-     audio.effect('drip');
-     tween(1.25,u=>{s.fx={kind:'ripple',u}},()=>{s.fx=null;inspectText(id,Yoi.物[id])})
    }else{
      const a=Yoi.物[id]||Yoi.物[id.replace(/[0-9]+$/,'')]||Yoi.物[o.key];
      if(!a||(!map().shadow&&id!=='entrance'))return false;
@@ -956,7 +979,7 @@ function prologue(store,audio,images={}){
    if(s.room==='east'){
      if(!s.dusk.met&&p.x>=467&&!s.dusk.callDone)return glimpse();
      if(s.dusk.brass&&!s.dusk.callDone&&p.x<=619)return phone();
-     if(s.dusk.callDone&&!s.dusk.safe&&p.x<=439)return fracture()
+     if(s.dusk.callDone&&!s.dusk.safe&&p.x<=439)return traceToBedroom()
    }
    if(s.room==='service'&&!s.dusk.rung&&p.x<=215){
      const continuing=target?.id==='bells';
@@ -984,7 +1007,10 @@ function prologue(store,audio,images={}){
    if(s.menu&&!s.title)return;
    s.t+=dt;
    if(s.mode==='drawVeil'){
-     s.veilTime+=dt;audio.hunt(true,Math.min(1,.5+s.veilTime/10));if(s.veilTime>6.6)return caught(true)
+     const prev=s.veilTime;s.veilTime+=dt;audio.hunt(true,Math.min(1,.55+s.veilTime/11));
+     if(prev<3.55&&s.veilTime>=3.55)audio.effect('move');
+     if(prev<5.96&&s.veilTime>=5.96)audio.effect('swing');
+     if(s.veilTime>6.6)return caught(true)
    }
    if(s.mode==='ring'&&s.t-s.rang>=2.8){s.rang=s.t;audio.effect('phoneBuzz')}
    if(s.menu){if(s.menu.title)titleStep(dt);return}

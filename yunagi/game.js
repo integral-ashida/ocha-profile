@@ -51,7 +51,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=summer17';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=summer18';document.head.appendChild(node)
     });
     return backup
  }
@@ -60,7 +60,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer17',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer18',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -89,7 +89,7 @@
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
    if(s.menu?.title&&s.menuAlpha<.45)info='';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
-   else if(s.mode==='drawVeil')info=touch?'タップ　カーテンを引く':'Space　カーテンを引く';
+   else if(s.mode==='drawVeil')info=touch?'タップ　カーテンに隠れる':'Space　カーテンに隠れる';
    else if(s.chase)info=touch?'左側をタップ　逃げる':'←　逃げる'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー';
    else if(s.mode==='ring')info=touch?'タップ　電話に出る':'Space　電話に出る';
    else if(s.room==='supper'&&s.mode==='play'&&s.dusk.pick!=null)

@@ -80,7 +80,7 @@ const House=(()=>{
  const pew=(x,y)=>obj('pew',x,y,38,16,'長椅子','pew'+x);
  const up=(x,to)=>obj('stairs',x,121,23,25,'上り階段','stairs',{to,stair:true});
  const down=(x,h,to)=>obj('down',x,h,23,0,'下り階段','down',{exit:true,to,stair:true});
- for(const k of ('cap passWall nightWall flagstone parquet emptySeat table face0 face1 face2 littleKey shade').split(' '))assets[k]='house/'+k+'.png';
+ for(const k of ('cap passWall nightWall flagstone parquet emptySeat table face0 face1 face2 littleKey').split(' '))assets[k]='house/'+k+'.png';
  other('passage','石の通路',222,451,'#242238',[
     go(163,'atrium','奥の扉'),light(123),
     back(57,451,'foyer','玄関へ')
@@ -93,21 +93,15 @@ const House=(()=>{
     back(314,269,'passage','石の通路へ')
  ],[[0,96,642,188],[143,160,487,269]]);
  other('west','１階　西廊下',636,214,'#2d222e',[
-   go(57,'supper','食堂'),light(111),wall('art',183,65,17,'fruitFrame','静物画'),
+   go(57,'supper','食堂'),light(111),
    go(272,'parlor','応接室'),win(381),go(480,'pantry','配膳室','door'),
    obj('coat',603,118,11,10,'コート掛け'),back(573,214,'atrium','吹き抜けへ')
  ],[[0,96,636,178],[517,158,636,214]]);
  other('parlor','１階　応接室',246,244,'#4c2733',[
-    go(51,'green','冬庭'),wall('portrait',132,72,19,'portrait','肖像画'),
+    wall('portrait',132,72,19,'portrait','肖像画'),light(53),
     obj('shelf',201,110,30,13,'本棚','stories'),obj('gram',56,187,17,16,'蓄音機','parlorGram'),
     obj('sofa',163,145,44,17,'ソファ','parlorSofa'),obj('stool',184,193,16,10,'オットマン','ottoman'),
     back(109,244,'west','西廊下へ')
- ]);
- other('green','１階　冬庭',298,270,'#16343c',[
-    wall('orangery',149,95,105,'glasshouse','ガラス屋根'),
-    obj('angel',152,130,17,12,'天使の像'),obj('basin',152,194,57,44,'水盤'),
-    obj('palm',45,156,19,23,'やしの木'),obj('basket',256,214,19,19,'じょうろ'),
-    back(151,270,'parlor','応接室へ')
  ]);
  other('supper','１階　食堂',304,296,'#431c2b',[
     win(60),win(244),wall('plaque',152,73,23,'menuCard','食堂の献立'),

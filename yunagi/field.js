@@ -177,7 +177,18 @@ const Field=(()=>{
      c.globalAlpha=(.28+.25*Math.cos(i*7+t));paint(u,v,1,1,'#fff8b6')
     }
     c.globalAlpha=1;if(!state.room)paint(0,0,W,H,shade);
-    g.imageSmoothingEnabled=false;g.drawImage(buf,0,0,display.width,display.height);
+        g.imageSmoothingEnabled=false;
+    if(state.room==='foyer'&&state.mirrorFocus>0){
+      // 木枠と明莉を一緒に追う。文字はこの処理の外で原寸のまま描く。
+      const k=state.mirrorFocus,m=House.rooms.foyer.items.find(p=>p.id==='mirror');
+      const dw=display.width,dh=display.height,z=1+k;
+      const ax=(m.x-x)/W*dw,ay=(m.y-41-y)/H*dh;
+      const ox=Math.round((dw*.5-2*ax)*k),oy=Math.round((dh*.30-2*ay)*k);
+      g.drawImage(buf,ox,oy,Math.round(dw*z),Math.round(dh*z));
+      const shade=g.createRadialGradient(ox+ax*z,oy+ay*z,44*z,ox+ax*z,oy+ay*z,277*z);
+      shade.addColorStop(0,'#08091200');shade.addColorStop(.58,'#06071590');shade.addColorStop(1,'#03030beb');
+      g.save();g.globalAlpha=k;g.fillStyle=shade;g.fillRect(0,0,dw,dh);g.restore()
+    }else g.drawImage(buf,0,0,display.width,display.height);
     return {x,y}
    }
    return frame

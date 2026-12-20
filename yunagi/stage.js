@@ -178,11 +178,10 @@ function stageRenderer(canvas,images,create,layer=null){
    if(s.mode==='drawVeil'){
      const w=422,x=626-w/2,y=748;
      fill(x,y,w,82,'#0c0915f0');
-     word('カーテンを引く',626,y+52,36,'#f8e5bd','center',400);
+     word('カーテンに隠れる',626,y+52,36,'#f8e5bd','center',400);
      fill(x,y+79,w*(1-s.veilTime/6.6),3,'#efd3a6')
    }
    if(fx?.kind==='caught'){
-     LookingGlass.panic(ctx,images,s,s.t);
      const n=fx.u,x=Math.floor(Math.max(0,Math.min(1,(n-.26)*1.67))*625);
      fill(0,0,1248,936,'rgba(80,16,24,'+Math.max(0,.27-n*.4)+')');
      for(const a of [0,1]){
@@ -215,6 +214,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v18',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);ctx.restore()

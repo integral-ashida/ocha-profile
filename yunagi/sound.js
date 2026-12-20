@@ -1,5 +1,5 @@
 'use strict';
-// フィールドの音と効果音は Web Audio で合成する。楽曲は「朝」と「うつし」。
+// フィールドの音と効果音は Web Audio で合成する。楽曲は「朝」「うつし」「返事」。
 // ドアの取っ手、木枠と小さな反響。音程の上下する軋みは使わない。
 function timber(open,rate){
  const wave=new Float32Array(Math.ceil(rate*.84));
@@ -29,7 +29,7 @@ const Sound=(()=>{
  let ending=false,fadeTime=0;
  const mix={open:.23,close:.16,stairs:.84,bell:.59,gram:.80,keys:.32,room:.197,garden:.168};
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer17';
+ let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer18';
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
@@ -190,11 +190,11 @@ const Sound=(()=>{
      (name[1]==='#'?1:name[1]==='b'?-1:0);
 
  // フェルトの弦、細い金属の音板、弱い弓。発音のたびに多数の
- // OscillatorNode を作らず、３つの原音だけを一度録音して使い回す。
+ // OscillatorNode を作らず、楽器ごとの原音を一度録音して使い回す。
  let bank=null,recording=null;
  function warm(){
    if(!ctx||bank)return;
-   // 入力した瞬間に３音色を一度に計算せず、最初の場面で少しずつ作る。
+   // 入力した瞬間に全音色を一度に計算せず、最初の場面で少しずつ作る。
    if(!recording)recording=makeBank();
    const step=recording.next();
    if(step.done){bank=step.value;recording=null}
@@ -238,6 +238,22 @@ const Sound=(()=>{
       [1,.51,4.6],[1.0065,.19,4.1],[2.002,.15,3.8],[2.0097,.068,3.8],
       [2.992,.112,3],[4.01,.038,2.8],[4.98,.029,2.6],[7.012,.024,1.2]
     ],.71,0);
+    // 追跡曲の短い弓。主旋律は少しずれた二人の奏者、低弦は弓を跳ねさせる。
+    yield* voice('fiddle',70,1.13,[
+      [.9961,.25,.67],[1,.34,.58],[1.0052,.18,.71],[1.9943,.12,.6],
+      [2.001,.26,.5],[2.0104,.13,.6],[2.991,.062,.44],[3,.15,.47],
+      [3.018,.073,.45],[4,.055,.53],[4.017,.044,.43],[5.023,.045,.26],
+      [6.002,.038,.21],[7.005,.031,.18],[9,.011,.16]
+    ],.022,.38);
+    yield* voice('cello',50,.56,[
+      [1,.63,.17],[1.005,.17,.22],[2,.28,.185],[1.993,.17,.12],
+      [3,.24,.12],[3.016,.14,.093],[4.002,.106,.097],[5,.091,.073],
+      [6.012,.064,.059],[7.007,.049,.052],[9.021,.052,.054],[11.002,.044,.038]
+    ],.009,.86);
+    yield* voice('skin',40,.71,[
+      [1,.82,.095],[1.048,.22,.076],[1.56,.25,.108],[2.11,.19,.084],
+      [2.67,.143,.043],[3.63,.11,.033],[4.18,.11,.025],[6.33,.093,.019]
+    ],.0028,1.28);
     return table
  }
  // 音符は発音直前の短い範囲だけを予約する。一時停止時は
@@ -257,7 +273,8 @@ const Sound=(()=>{
  }
  function score(mode='normal'){
     if(mood===mode)return;
-    mood=mode;silenceScore(mode==='hush'?.095:.055,true)
+    mood=mode;
+    if(!hunting)silenceScore(mode==='hush'?.095:.055,true)
  }
  function startScore(){
     const out=stream(),now=ctx.currentTime;
@@ -278,15 +295,67 @@ const Sound=(()=>{
          const pos=ctx.createStereoPanner();pos.pan.value=pan;depth.connect(pos);pos.connect(out)
        }else depth.connect(out)
     }
-    ensemble={section,out,soon:[]}
+    const alert=ctx.createGain();alert.gain.value=0;alert.connect(section);
+    ensemble={section,out,alert,soon:[]}
  }
- function note({at,midi,timbre,volume,length}){
+ function note({at,midi,timbre,volume,length,near}){
+    const start=Math.max(at,ctx.currentTime+.004);
+    const bus=near?ensemble.alert:ensemble.section;
+    if(!bank){
+      // ミュートのまま進み、逃走中に初めて音を入れた場合の仮音。
+      const f=440*2**((midi-69)/12);
+      osc(f,f,length*3+.21,volume,start-ctx.currentTime,'triangle',.009,bus);
+      return
+    }
     const s=ctx.createBufferSource(),g=ctx.createGain(),sample=bank[timbre];
     s.buffer=sample.buffer;s.playbackRate.value=2**((midi-sample.base)/12);
-    const start=Math.max(at,ctx.currentTime+.004);
+    const release=hunting?(timbre==='cello'?.023:timbre==='fiddle'?.037:.064):
+        timbre==='bow'?.41:.15;
     g.gain.setValueAtTime(volume,start);
-    g.gain.setTargetAtTime(0,start+length,timbre==='bow'?.41:.15);
-    s.connect(g);g.connect(ensemble.section);s.start(start);s.stop(start+length+(timbre==='bow'?2:.9))
+    g.gain.setTargetAtTime(0,start+length,release);
+    s.connect(g);g.connect(bus);s.start(start);s.stop(start+length+release*6)
+ }
+ // 追跡曲「返事」。６／８拍子、２小節で１行。直ちにレ・ミ♭・レが
+ // 入り、３拍目に探索中のラ・ファ・レを圧縮して弾く。最後の嬰ハは冒頭のレへ。
+ // 低音、跳ねる低弦、旋律、距離が詰まると逆から重なるもう一本の弓。
+ const pursuitBars=[
+    ['D2','D3 A3 Eb3 D3 A3 C#3','0D5 1Eb5 2D5 3A4 5Bb4 6A4 7F4 8D4 9Eb4 11C#4','0A4 3Bb4 6D5 9A4'],
+    ['Bb1','D3 F3 C#3 D3 F3 A3','0D4 2F4 3C#5 5D5 6F5 8E5 9Eb5 10D5 11C5','0F4 3E4 6A4 9F4'],
+    ['G1','G3 D3 Ab3 G3 D3 B2','0Bb4 1C5 2Bb4 3F5 5Eb5 6D5 7Bb4 8G4 9Ab4 11F#4','0D5 3C5 6G5 9D5'],
+    ['A1','A2 E3 Bb3 A3 E3 C#3','0G4 2A4 3Bb4 4A4 5C#5 6E5 8D5 9C#5','0C#5 3E5 6Bb4 9G4'],
+    ['D2','D3 A3 Eb3 D3 F3 A3','0D5 1Eb5 2D5 3A4 5Bb4 6A4 7F4 8D4 9F5 11E5','0A4 3Bb4 6D5 9C#5'],
+    ['Eb2','Eb3 Bb3 D3 Eb3 G3 Bb3','0Eb5 2D5 3Bb4 5G4 6A4 7Bb4 8A4 9F#4 11A4','0G4 3F4 6Eb5 9D5'],
+    ['G1','G3 D3 Ab3 G3 F3 D3','0G4 2D5 3Bb4 5G4 6E5 7F5 8E5 9Bb4 11D5','0D5 3C5 6G4 9F4'],
+    ['A1','A2 E3 Bb3 A3 E3 C#3','0C#5 2E5 3G5 5F5 6E5 8Bb4 9A4 10Bb4 11C#5','0G4 3E4 6C#4 9E4']
+ ];
+ function pursue(){
+    const i=bar++%pursuitBars.length,[root,line,tune,response]=pursuitBars[i];
+    const t=.128,start=nextBar;
+    function add(b,midi,voice,v,len,near=false){
+      pending.push({at:start+t*b,midi,timbre:voice,volume:v,length:len*t,near})
+    }
+    function phrase(notes,v,near){
+      const seq=notes.split(' ').map(n=>[parseInt(n,10),pitch(n.replace(/^\d+/,''))]);
+      seq.forEach(([pos,key],j)=>{
+         const interval=(seq[j+1]?.[0]??12)-pos;
+         add(pos+(near?.045:0),key,'fiddle',v*(pos%3===0?1:.82),interval-.25,near)
+         if(!near&&pos%6===0)add(pos+.036,key,'bell',.023,2.12)
+      })
+    }
+    phrase(tune,.065,false);phrase(response,.036,true);
+    // ボトムの太鼓を３拍ごとに強弱を変えて刻み、裏拍に低弦が答える。
+    const bass=pitch(root),low=line.split(' ').map(pitch);
+    for(let j=0;j<12;j++){
+       if(j%3===0){
+          const strong=j%6===0;
+          add(j,strong?39:43,'skin',strong?.085:.063,1.9);
+          add(j,bass+(strong?12:19),'felt',strong?.042:.034,1.66)
+       }
+       const k=j%2?low[j>>1]:bass+12;
+       add(j+.018,k,'cello',j%3===0?.056:j%2?.049:.037,.64);
+       if(j%3===2)add(j+.51,k+12,'cello',.039,.34,true)
+    }
+    pending.sort((a,b)=>a.at-b.at);nextBar+=12*t
  }
  function arrange(){
    const index=bar++,i=index%bars.length,start=nextBar;
@@ -336,17 +405,17 @@ const Sound=(()=>{
    pending.sort((a,b)=>a.at-b.at);nextBar+=6*t
  }
  function musicTick(){
-   if(!ctx||hunting||mood==='hush')return;
+   if(!ctx||(!hunting&&mood==='hush'))return;
    if(!bank){
      // 鏡世界の記録から直に再開された場合も、音色が揃った時点で鳴らす。
      if(!recording)warm();
-     return
+     if(!hunting)return
    }
    if(!ensemble)startScore();
    const now=ctx.currentTime;
    // タブや描画の停止後に過去の音符をまとめて鳴らさない。
    if(nextBar<now-.35){pending=[];nextBar=now+.02}
-   if(nextBar<now+.16)arrange();
+   if(nextBar<now+.16){if(hunting)pursue();else arrange()}
    ensemble.soon=ensemble.soon.filter(n=>n.at>now);
    while(pending.length&&pending[0].at<now+.16){
       const n=pending.shift();
@@ -358,7 +427,7 @@ const Sound=(()=>{
  // 鏡の向こうの楽曲、空気、追跡音を別々に制御する。
  // 音はどれも有限長。一時停止、再挑戦、ロード時に予約分まで短く減衰させる。
  let inWing=false,hunting=false,ambience=null,pursuit=null;
- let draft=0,beat=0,foot=0,elapsed=0,danger=null,left=false,underside=0,barHunt=0;
+ let draft=0,beat=0,foot=0,elapsed=0,danger=null,left=false;
  function stream(){
    const g=ctx.createGain();g.connect(master);return g
  }
@@ -381,8 +450,8 @@ const Sound=(()=>{
  function hunt(on,proximity){
    if(on&&!inWing)wing(true);
    if(hunting!==!!on){
-     hunting=!!on;quietHunt();if(hunting)silenceScore(.027,true);
-     danger=null;elapsed=0;beat=.09;foot=.21;left=false;underside=barHunt=0
+     hunting=!!on;quietHunt();silenceScore(hunting?.027:.014,true);
+     danger=null;elapsed=0;beat=.09;foot=.21;left=false
    }
    if(Number.isFinite(proximity))danger=Math.min(1,Math.max(0,proximity))
  }
@@ -401,20 +470,10 @@ const Sound=(()=>{
    const chase=pursuit||(pursuit=stream());
    elapsed+=dt;
    const k=danger??Math.min(.97,elapsed/6.5);
-   // 拍を一つ飛ばして迫る低音と、ガラスのきしみのようにうなる二弦。
-   if((underside-=dt)<=0){
-     const i=barHunt++%4,f=[146.83,155.56,146.83,138.59][i],a=.029+k*.018;
-     osc(f*.5,f*.493,1.52,a,.014,'sine',.163,chase);
-     osc(f,f*.977,1.24,a*.79,0,'triangle',.074,chase);
-     osc(f*2.005,f*1.99,1.06,a*.39,.072,'sine',.211,chase);
-     if(i===1||i===3){
-       osc(588,568,1.44,.013+k*.012,.034,'sine',.43,chase);
-       osc(593,559,1.53,.012+k*.009,.024,'sine',.51,chase)
-     }
-     underside+=.79-.23*k
-   }
+   // 音楽の速さを崩さず、追い手が近づいたときだけ別声部が迫る。
+   ensemble?.alert.gain.setTargetAtTime(k*k,ctx.currentTime,.056);
    if((beat-=dt)<=0){
-     const a=.031+.024*k,b=.14-.046*k;
+     const a=.014+.020*k,b=.14-.046*k;
      for(let [delay,v,f] of [[0,a,1],[b,a*.63,1.32]]){
        osc(91*f,46,.34,v,delay,'sine',.022,chase);
        osc(179*f,104,.17,v*.36,delay,'sine',.016,chase);
@@ -492,14 +551,50 @@ const Sound=(()=>{
        }
        break;
      case 'bloom':{
-       // 像の輪郭がにじむ間、低い波から高いガラスの共鳴へ。
-       rub(0,390,2.58,.045,.99,1.3);
-       rub(.21,1330,2.24,.023,1.1,2.7);
-       for(const [f,t,amp,len] of [[146.83,0,.028,2.66],[220,.26,.021,2.35],[293.66,.48,.029,2.11],
-         [349.23,.75,.02,1.77],[440,1.08,.021,1.45],[659.25,1.42,.017,1.21],[880,1.68,.014,1.05]]){
-         hit(t,f*.994,len,amp,f,len*.39);
-         hit(t+.047,f*2.012,len*.98,amp*.36,f*2.001,len*.37)
+       // 水面の一滴、奥の光、まばらに光る段、最後にニ短調の響き。
+       // 各粒の音程を固定し、左右の壁と天井で短く反射させる。
+       const glass=ctx.createGain();glass.connect(bus);
+       for(const [d,v,p] of [[.071,.28,-.66],[.128,.21,.56],[.217,.13,-.27],[.344,.068,.35]]){
+         const delay=ctx.createDelay(.39),reflect=ctx.createGain();
+         delay.delayTime.value=d;reflect.gain.value=v;
+         glass.connect(delay);delay.connect(reflect);
+         if(ctx.createStereoPanner){
+           const pan=ctx.createStereoPanner();pan.pan.value=p;reflect.connect(pan);pan.connect(bus)
+         }else reflect.connect(bus)
        }
+       const drop=(t,f,v,len,a=.006)=>osc(f,f,len,v,t,'sine',a,glass);
+       rub(.027,1490,.073,.065,.001,1.35);
+       rub(.045,673,.23,.052,.006,1.65);
+       drop(.03,572,.062,.136,.003);drop(.034,1810,.024,.085,.002);
+       drop(.048,865,.048,.19,.009);drop(.071,1168,.027,.356,.012);
+       drop(.194,1310,.013,.19);drop(.43,877,.009,.47,.011);
+       // ガラスの打音と、少し遅れて残る不揃いな倍音。
+       function grain(t,f,v,d){
+          drop(t,f,v*1.45,d,.012);
+          drop(t+.017,f*1.0032,v*.41,d*.86,.019);
+          drop(t+.004,f*2.014,v*.30,d*.48);
+          drop(t+.002,f*3.71,v*.15,d*.22,.003)
+       }
+       grain(1.24,880,.021,1.47);
+       grain(1.689,1174.66,.017,.81);grain(1.98,698.46,.021,1.32);
+       grain(2.296,1318.51,.012,.91);grain(2.45,880,.014,1.02);
+       grain(2.87,587.33,.025,1.61);grain(3.264,1046.50,.017,.93);
+       grain(3.523,880,.02,1.04);
+       grain(3.882,293.665,.031,1.81);grain(3.917,440,.022,1.61);
+       grain(3.942,698.46,.017,1.48);grain(4.008,1318.51,.008,1.02);
+       break
+     }
+     case 'swing':{
+       // 寝室の戸。ラッチが外れ、扉が空気を押し、壁に当たって跳ね返る。
+       rub(0,1680,.071,.084,.002,1.1);hit(.003,635,.108,.044,583);
+       rub(.028,670,.095,.061,.004);hit(.029,326,.141,.041,277);
+       rub(.037,328,.394,.103,.132,.63);rub(.077,805,.208,.057,.061,1.52);
+       for(const [t,a] of [[.189,1],[.207,.38],[.264,.27],[.357,.19],[.446,.08]]){
+          rub(t,687,.148,.163*a,.002,.72);rub(t+.003,2160,.085,.085*a,.002);
+          hit(t,113,.648,.132*a,99,.004);hit(t+.004,195,.427,.079*a,183,.002);
+          hit(t+.002,316,.333,.046*a,308);hit(t+.009,461,.185,.021*a,452)
+       }
+       rub(.213,225,.71,.123,.071,.97);rub(.386,1137,.085,.048,.004);
        break
      }
      case 'chairs':
@@ -644,9 +739,6 @@ const Sound=(()=>{
      case 'snap':
        air(284,.66,.69,.127,0,.006);air(1888,.62,.19,.048,0,.01);
        osc(123,52,.79,.091,0,'sine',.006);osc(825,780,1.3,.023,.02);break;
-     case 'slide':
-       for(let i=0;i<6;i++){air(330+i*25,2,.55,.062,.125*i,.07);osc(93,74,.45,.034,.133*i)}
-       osc(118,81,.38,.06,.81);break;
      case 'china':
        for(const n of [0,1,2]){let o=n*.065;air(5100,2,.13,.056,o,.008);osc(1153+n*83,1117+n*96,1.2,.023,o);osc(295,275,.34,.026,o)}
        break;
