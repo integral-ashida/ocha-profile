@@ -175,8 +175,15 @@ function stageRenderer(canvas,images,create,layer=null){
      word(next.slice(0,Math.max(0,Math.floor((u-.60)*31))),89,849,45,'#fffaf0','left',400);
      if(s.mode==='goal'){ctx.fillStyle='#fffae6';ctx.beginPath();let y=880+3*Math.sin(s.t*5);ctx.moveTo(1147,y-7);ctx.lineTo(1162,y+6);ctx.lineTo(1177,y-7);ctx.fill()}
    }
+   if(s.mode==='drawVeil'){
+     const w=422,x=626-w/2,y=748;
+     fill(x,y,w,82,'#0c0915f0');
+     word('カーテンを引く',626,y+52,36,'#f8e5bd','center',400);
+     fill(x,y+79,w*(1-s.veilTime/6.6),3,'#efd3a6')
+   }
    if(fx?.kind==='caught'){
-     const n=fx.u,x=Math.floor(Math.min(1,n*1.6)*625);
+     LookingGlass.panic(ctx,images,s,s.t);
+     const n=fx.u,x=Math.floor(Math.max(0,Math.min(1,(n-.26)*1.67))*625);
      fill(0,0,1248,936,'rgba(80,16,24,'+Math.max(0,.27-n*.4)+')');
      for(const a of [0,1]){
        let px=a?1248-x:0;

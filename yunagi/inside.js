@@ -131,8 +131,8 @@ function interior(images,create,person){
    const {w,h,key}=m,zones=m.zones||[[0,96,w,h]],c=create(w,h+28),g=c.getContext('2d');
    g.imageSmoothingEnabled=false;
    const box=(...a)=>rect(g,...a);
-   const stone=['atrium','passage','vest','green','upper','pantry'].includes(key);
-   const tile=images[stone?'flagstone':'parquet'],brick=['pantry','passage','vest'].includes(key);
+   const stone=['atrium','passage','vest','green','upper','pantry','service'].includes(key);
+   const tile=images[stone?'flagstone':'parquet'],brick=['pantry','passage','vest','service'].includes(key);
    const top=zones[0],L=top[0],R=top[2];
    const inside=(x,y)=>zones.some(([l,t,r,b])=>x>=l&&x<r&&y>=t&&y<b);
    const path=()=>{g.beginPath();for(const [l,t,r,b] of zones)g.rect(l,t,r-l,b-t)};
@@ -149,6 +149,7 @@ function interior(images,create,person){
    wallShadow.addColorStop(0,'#050717ad');wallShadow.addColorStop(1,'#05071700');box(0,96,w,48,wallShadow);
    for(const o of m.items){
      if(!['lily','mist','orangery'].includes(o.key))continue;
+     if(o.id==='veil')continue;
      const isL=o.key==='lily',garden=o.key==='orangery';
      const tint=isL?'#76e1f3':garden?'#b7dfab':'#bfdffa';
      const panels=garden?8:3,pw=garden?25:15;
@@ -182,12 +183,7 @@ function interior(images,create,person){
          }
       }
    }
-   if(key==='passage'){
-     for(const [a,b,f] of [[51,343,0],[54,278,-1],[91,270,-1],[129,270,-1],[164,243,0],[164,150,0]]){
-       g.save();g.translate(a,b);g.rotate(f*Math.PI/2*-1);g.globalAlpha=.69;g.drawImage(images.steps,-12,-14);g.restore()
-     }
-     glow(g,122,270,95,'#6c819b21')
-   }
+   if(key==='passage')glow(g,122,270,95,'#6c819b21');
    for(let o of m.solid){
      if(o.key==='stairs')continue;
      let w=o.seat!=null?33:o.w;
@@ -244,6 +240,16 @@ function interior(images,create,person){
         for(let a of [-7,7]){rect(g,o.x+a,z-1,2,4,'#ffcb76');rect(g,o.x+a,z-2,1,4,'#fff2b5')}
       }
       if(o.key==='mist'||o.key==='lily'||o.key==='orangery'){
+        if(o.id==='veil'){
+          const k=LookingGlass.cover(s);if(k===1)continue;
+          g.save();g.globalAlpha=1-k;
+          glow(g,o.x,114,67,'#7ab0f530');
+          for(let j=0;j<93;j++){
+            if(j%27>24)continue;
+            for(let dx of [-14,0])rect(g,o.x+dx-j*.18,103+j,12,1,'rgba(181,220,252,'+(.17*(1-j/93))+')')
+          }
+          g.restore()
+        }
         const tint=o.key==='mist'?'#89c7ed':o.key==='lily'?'#66dfea':'#b1e19e';
         glow(g,o.x,74,89,tint+'20');
         for(let k=0;k<9;k++){
@@ -281,6 +287,7 @@ function interior(images,create,person){
    for(let j=0;j<7;j++)rect(g,x-103,56+j*6,206,1,'#131220');
    glow(g,x+59,48,84,'#bbe2ec47');rect(g,x-110,5,220,90,'#11102353');
    if(s.pane)person(g,s.pane);
+   LookingGlass.beyond(g,images,s,s.t);
    rect(g,x-105,1,210,94,'#40597838');
    for(let i=-80;i<90;i+=51){
       for(let j=0;j<50;j++)rect(g,x+i+Math.floor(j*.6),82-j,3,1,'#d0e3ff0b')
@@ -294,32 +301,9 @@ function interior(images,create,person){
  function nightItem(g,s,t,m,o,x,y){
    const d=s.dusk,fx=s.fx;
    switch(o.key){
-     case 'longGlass':innerWindow(g,s,o.x,o.y);break;
-     case 'bars':{
-       const shut=d.bolt?0:fx?.kind==='crossing'?fx.shut:1;
-       // 吹き抜けからは上りの段、踊り場からは足元の段だけが見える。
-       if(m.key==='atrium'){
-         g.save();g.beginPath();g.rect(o.x-25,o.y-64,50,63);g.clip();
-         g.drawImage(images.stairs,o.x-23,o.y-75);
-         const shade=g.createLinearGradient(0,34,0,93);
-         shade.addColorStop(0,'#090615db');shade.addColorStop(1,'#100d1814');
-         rect(g,o.x-25,o.y-64,50,64,shade);g.restore()
-       }else{
-         for(let k=0;k<4;k++)rect(g,o.x-25,79+5*k,50,1,['#47343a','#5b4141','#78564b','#886650'][k])
-       }
-       if(shut<=0)break;
-       g.save();g.beginPath();
-       g.moveTo(o.x-28,98);g.lineTo(o.x-28,40);g.lineTo(o.x,16);
-       g.lineTo(o.x+28,40);g.lineTo(o.x+28,98);g.closePath();g.clip();
-       g.drawImage(images.bars,o.x-38,7-Math.round((1-shut)*93));
-       if(m.key==='upper'){
-          rect(g,o.x-23,57,46,5,'#241b25');rect(g,o.x-23,57,46,1,'#aa8d69');
-          rect(g,o.x-14,55,3,9,'#705144');rect(g,o.x+11,55,3,9,'#705144');
-          rect(g,o.x+17,54,3,9,'#d0a460')
-       }
-       g.restore();
-       break
-     }
+     case 'longGlass':innerWindow(g,s,o.x,o.y);if(m.key==='east')LookingGlass.cracks(g,s);break;
+     case 'mist':LookingGlass.side(g,images,s,t,o);break;
+     case 'openGate':drawRuin(g,images,s,t,o);break;
      case 'twin':{
        if(fx?.kind!=='ajar')break;
        const u=clamp((fx.u-.15)/.81,0,1),k=Math.round((1-(1-u)**2)*5);
@@ -343,25 +327,12 @@ function interior(images,create,person){
         for(let i=0;i<7;i++)rect(g,o.x-9,92+i*2,18,1,'#483845');
         glow(g,o.x,105,14,'#a9bbf233')
      }break;
-     case 'cap':spark(g,o.x+6,o.y-12,t);break;
-     case 'oval':{
-        g.save();g.beginPath();g.ellipse(o.x,66,10,23,0,0,Math.PI*2);g.clip();
-        const p=s.kids[0];
-        if(Math.abs(o.x-p.x)<21&&p.y<163){
-          g.translate(o.x,0);g.scale(-1,1);g.translate(-o.x,0);
-          person(g,{...p,x:o.x+(o.x-p.x),y:89-(p.y-112)*.54,dir:{left:'right',right:'left',up:'down',down:'up'}[p.dir],alpha:.65})
-        }
-        g.restore()
-     }break;
      case 'seat2':{
-        g.drawImage(images.table,42,145);
-        for(let k=0;k<3;k++){
-          g.drawImage(images['plate'+[1,2,0][k]],72+k*66,149);
-        }
+        drawSupper(g,images,s,t);
         if((d.turned||fx?.kind==='turn'&&fx.u>.62)&&!d.key){
           const u=fx?.kind==='turn'?clamp((fx.u-.62)/.19,0,1):1;
           const v=fx?.kind==='turn'?clamp((fx.u-.81)/.19,0,1):1;
-          const py=Math.round(6+159*u*u-7*Math.sin(v*Math.PI));
+          const py=Math.round(6+163*u*u-7*Math.sin(v*Math.PI));
           g.drawImage(images.littleKey,143,py);
           if(u===1)spark(g,157,py+3,t)
         }
@@ -397,17 +368,13 @@ function interior(images,create,person){
      if(Math.abs(o.x-(x+W/2))>W/2+Math.max(90,o.w||0)+10)continue;
      if(!o.key){person(g,o);continue}
      let key=House.look(m,s,o);
-     if(o.seat!=null&&s.fx?.kind==='turn'&&s.fx.u>.27+o.seat*.15)key='face'+s.dusk.seats[o.seat];
+     if(o.seat!=null&&s.fx?.kind==='turn'&&s.fx.u>=.34)key='face'+s.dusk.seats[o.seat];
      const img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height-(o.lift||o.raise||0)+(o.flat?17:0);
      const seen=s.examined[m.key+'/'+o.id]||0;
      if(o.key==='stairs')rect(g,sx,0,img.width,sy,'#08070b');
-     const moving=o.key==='mirror'&&s.fx?.kind==='slide';
-     if(moving){
-        g.drawImage(images.hatch,o.x-23,o.y-82);
-        g.save();g.beginPath();g.rect(sx,sy,img.width,img.height);g.clip();
-        g.translate(0,-Math.round(s.fx.u*img.height))
-     }
      if(o.key==='longGlass')g.drawImage(img,o.x-103,o.y-83,206,83);
+     else if(o.id==='menuCard')drawSupperCard(g,o.x,50,!!s.dusk.gone);
+     else if(o.id==='bells')drawBells(g,images,s,t,o);
      else if(o.id==='closet'&&s.fx?.kind==='rattle'){
        const u=s.fx.u;
        g.drawImage(img,sx+Math.round(Math.sin(u*16)*(1-u)*3),sy)
@@ -433,12 +400,9 @@ function interior(images,create,person){
      }
      if(o.key==='mirror'&&key==='mirror'){
        reflect(g,s,sx,sy,o,floor);
-       if(moving){
-          g.restore();
-       }else if(s.dusk?.called){
-          for(let j=0;j<10;j++)rect(g,o.x+10+Math.sin(j*.76)*2,o.y+j,2,1,'#76cfea');
-          spark(g,o.x+10,o.y+5,t)
-       }
+       let u=s.dusk?.open?1:s.fx?.kind==='bloom'?s.fx.u:0;
+       if(u>0)drawMirrorDepth(g,images,s,t,o,sx,sy,u);
+       else if(s.dusk?.called)spark(g,o.x+5,o.y-21,t)
      }
      if(m.shadow)nightItem(g,s,t,m,o,sx,sy);
      if(o.key==="floorlamp"&&seen%2)glow(g,o.x,o.y-43,68,"#ffcf7099");
@@ -458,6 +422,7 @@ function interior(images,create,person){
    }
 
 
+   if(s.room==='east')LookingGlass.floor(g,images,s,t);
    g.drawImage(lightmap,0,0);
    if(m.shadow)nightLight(g,s,t,m,x,y);
    if(!m.shadow)for(let i=0;i<11;i++){

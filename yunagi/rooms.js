@@ -3,7 +3,7 @@
 // id は調べた回数を保存する名前。見た目は同じでも別の id を指定できる。
 const House=(()=>{
  const rooms={},assets={};
- for(const key of 'boards panel column runner hem tapestry red blue open empty closed book glass landing'.split(' '))assets[key]='house/'+key+'.png';
+ for(const key of 'boards panel column runner hem tapestry red blue open empty book glass landing'.split(' '))assets[key]='house/'+key+'.png';
  const add=(key,name,w,h,rug,tone,items)=>rooms[key]={key,name,w,h,rug,tone,items};
  function obj(key,x,y,w,d,name,id=key,extra={}){
     if(!['down','out','post'].includes(key))assets[key]='house/'+key+'.png';
@@ -17,7 +17,6 @@ const House=(()=>{
  const fern=(x,y)=>obj('fern',x,y,10,10,'鉢植え','fern'+x);
  const bench=(x,y)=>obj('bench',x,y,31,13,'長椅子','bench'+x);
  const frame=(x,key='art')=>obj(key,x,56,18,0,'額縁',key+x,{wall:true});
- const curtain=x=>obj('curtain',x,94,22,0,'カーテン','curtain'+x,{wall:true,hide:true});
  // 机と自由帳は１階と通路の先だけ。２階廊下に机は置かない。
  // 同じ階段なので、左壁からの位置と通れる幅は上下階で共有する。
  const stairX=46,passage=17;
@@ -55,7 +54,7 @@ const House=(()=>{
    back(141,215,'hall','廊下へ')
  ]);
  add('music','２階　音楽室',306,223,'red','#662e31',[
-   frame(65,'portrait'),windowAt(126),curtain(222),
+   frame(65,'portrait'),windowAt(126),
    obj('piano',65,132,34,27,'グランドピアノ','piano',{hide:true}),
    obj('stool',65,162,15,10,'演奏用の椅子'),
    obj('gram',178,119,17,13,'蓄音機'),obj('strings',268,130,20,13,'チェロとバイオリン'),
@@ -74,24 +73,22 @@ const House=(()=>{
  function other(id,name,w,h,tone,items,zones=null){
     add(id,name,w,h,null,tone,items);Object.assign(rooms[id],{shadow:true,zones})
  }
- const go=(x,to,name,k='oakDoor')=>obj(k,x,98,k==='bars'?31:20,3,name,to,{to});
+ const go=(x,to,name,k='oakDoor')=>obj(k,x,98,20,3,name,to,{to});
  const wall=(key,x,y,w,id,name)=>obj(key,x,y,w,0,name,id,{wall:true});
  const light=x=>wall('bracket',x,69,10,'sconce'+x,'壁の燭台');
  const win=x=>wall('mist',x,94,21,'mist'+x,'磨りガラス');
  const pew=(x,y)=>obj('pew',x,y,38,16,'長椅子','pew'+x);
  const up=(x,to)=>obj('stairs',x,121,23,25,'上り階段','stairs',{to,stair:true});
  const down=(x,h,to)=>obj('down',x,h,23,0,'下り階段','down',{exit:true,to,stair:true});
- for(const k of ('hatch passWall nightWall flagstone parquet emptySeat table face0 face1 face2 littleKey plate0 plate1 plate2 openGate forest').split(' '))assets[k]='house/'+k+'.png';
+ for(const k of ('cap passWall nightWall flagstone parquet emptySeat table face0 face1 face2 littleKey shade').split(' '))assets[k]='house/'+k+'.png';
  other('passage','石の通路',222,451,'#242238',[
     go(163,'atrium','奥の扉'),light(123),
-    obj('steps',61,373,13,14,'足跡','trace',{track:true}),
-    obj('steps',168,190,12,14,'足跡','trace2',{track:true}),
     back(57,451,'foyer','玄関へ')
  ],[[108,96,222,310],[0,235,222,310],[0,235,114,451]]);
  other('atrium','１階　吹き抜け',642,269,'#233642',[
     go(64,'west','西廊下'),light(109),win(212),
     wall('lily',314,94,25,'lily','百合の窓'),win(416),
-    wall('plaque',502,73,25,'plan','案内板'),go(580,'upper','表階段','bars'),
+    wall('plaque',502,73,25,'plan','案内板'),obj('openGate',580,98,31,3,'崩れた表階段','ruin'),
     pew(192,211),notebook(421,207),
     back(314,269,'passage','石の通路へ')
  ],[[0,96,642,188],[143,160,487,269]]);
@@ -113,7 +110,7 @@ const House=(()=>{
     back(151,270,'parlor','応接室へ')
  ]);
  other('supper','１階　食堂',304,296,'#431c2b',[
-    win(60),win(244),wall('fruit',152,62,17,'stillLife','果物の絵'),
+    win(60),win(244),wall('plaque',152,73,23,'menuCard','食堂の献立'),
     ...[0,1,2].map(seat=>obj('seat'+seat,86+66*seat,191,33,63,'人形','seat'+seat,{seat,raise:24})),
     obj('trolley',41,253,19,13,'給仕台','cart'),
     back(152,296,'west','西廊下へ')
@@ -126,7 +123,7 @@ const House=(()=>{
  ]);
  other('upper','２階　踊り場',382,217,'#222339',[
     down(51,217,'pantry'),obj('angel',44,118,16,13,'天使の像','angel2'),
-    win(112),go(193,'atrium','表階段','bars'),light(265),go(328,'east','渡り廊下'),
+    wall('mist',112,94,25,'veil','青いカーテン'),obj('openGate',193,98,31,3,'崩れた表階段','ruin'),light(265),go(328,'east','渡り廊下'),
     back(325,217,'vest','階段室へ')
  ]);
  other('vest','２階　階段室',156,208,'#372e37',[
@@ -145,14 +142,19 @@ const House=(()=>{
     obj('spool',135,114,19,13,'裁縫箱','sewing'),back(154,232,'east','廊下へ')
  ]);
  other('laundry','２階　衣装棚の裏',161,317,'#241e35',[
-    obj('oval',80,108,16,11,'姿見','rearGlass'),
+    go(81,'service','奥の扉'),
     obj('coat',131,200,10,11,'白い上着','raincoat'),
     obj('cases',35,177,16,12,'鞄','luggage'),
-    obj('cap',49,205,12,6,'緑の帽子','cap',{track:true}),
     back(82,317,'sick','寝室へ')
  ],[[0,96,161,242],[27,184,134,317]]);
- // 画像で動くもの。消失後はクリックと「調べる」の候補からも除く。
- function active(o,s){return !(o.id==='cap'&&s?.dusk?.cap)}
+ // 衣装棚から続く、渡り廊下の内窓の反対側。右から左へたどる。
+ other('service','２階　使用人通路',510,210,'#242636',[
+    wall('plaque',72,87,53,'bells','呼び鈴'),
+    wall('longGlass',238,93,97,'reverseGlass','内窓'),
+    wall('plaque',386,69,28,'roster','当番表'),
+    light(460), back(464,210,'laundry','衣装棚の裏へ')
+ ],[[0,96,510,177],[411,161,510,210]]);
+ function active(o,s){return true}
  for(const m of Object.values(rooms)){
     for(const o of m.items)o.room=m.key;
     m.solid=m.items.filter(o=>!o.track&&!o.flat&&!o.wall&&!o.exit&&!o.lift);
@@ -183,7 +185,8 @@ const House=(()=>{
        Math.abs(item.x-o.x)<15&&p.y>=item.y+(item.kind==='notebook'?21:11));
      const seatMatch=o.seat!=null&&Math.abs(tx)<=33&&p.y>=o.y-4;
      const portrait=o.id.startsWith('art')&&o.wall&&p.dir==='up'&&Math.abs(tx)<30&&p.y<=130;
-     const score=seatMatch?-15+Math.abs(tx)/100:portrait?-15:front?-3:o.lift&&Math.abs(tx)<=o.w+2&&dot>=0?-2:behind?-1:d+(dot<0?11:0)+(o.wall?10:0);
+     const board=o.wall&&Math.abs(tx)<o.w+2&&p.dir==='up'&&p.y<130;
+     const score=board&&['menuCard','bells','reverseGlass'].includes(o.id)?-16:seatMatch?-15+Math.abs(tx)/100:portrait?-15:front?-3:o.lift&&Math.abs(tx)<=o.w+2&&dot>=0?-2:behind?-1:d+(dot<0?11:0)+(o.wall?10:0);
      if(score<best){best=score;choice=o}
    }
    return choice
@@ -193,6 +196,9 @@ const House=(()=>{
      if(!active(o,s))return false;
      if(o.key==='down')return Math.abs(x-o.x)<images.landing.width/2+2&&y>=o.y-20&&y<=o.y+24;
      if(o.seat!=null)return Math.abs(o.x-x)<=33&&y>o.y-91&&y<=o.y+6;
+     if(o.id==='bells')return Math.abs(x-o.x)<=56&&y>=8&&y<92;
+     if(o.id==='menuCard')return Math.abs(x-o.x)<=24&&y>=24&&y<76;
+     if(o.id==='veil')return Math.abs(x-o.x)<=36&&y>=7&&y<98;
      if(o.key==='longGlass')return Math.abs(o.x-x)<105&&y>10&&y<95;
      const im=images[o.key],h=o.exit?32:im.height,w=o.exit?o.w:im.width/2;
      const bottom=o.y-(o.lift||0)+(o.flat?17:0);
@@ -203,14 +209,11 @@ const House=(()=>{
    let v=s.examined[m.key+'/'+o.id]||0;
    if(o.id==='closet')return s.dusk.closet?'open':'wardrobe';
    if(o.key==='wardrobe'&&(s.found||s.opened))return 'open';
-   if(o.key==='curtain'&&v%2)return 'closed';
    if(o.key==='chest'&&v%2)return 'empty';
    const d=s.dusk;
    if(!d)return o.key;
-   if(o.key==='mirror'&&d.open)return 'hatch';
-   if(o.key==='bars')return 'openGate';
    if(o.id==='plates'&&d.seen['pantry/plates']%2)return 'empty';
-   if(o.seat!=null&&d.pick===o.seat)return 'emptySeat';
+   if(o.seat!=null&&(d.gone||d.pick===o.seat))return 'emptySeat';
    if(o.seat!=null)return (d.turned?'face':'seat')+d.seats[o.seat];
    return o.key
  }

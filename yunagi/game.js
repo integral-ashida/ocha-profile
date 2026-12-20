@@ -51,7 +51,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=summer16';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=summer17';document.head.appendChild(node)
     });
     return backup
  }
@@ -60,7 +60,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer16',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer17',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -89,11 +89,12 @@
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
    if(s.menu?.title&&s.menuAlpha<.45)info='';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
-   else if(s.chase)info=touch?'左側をタップ　走る':'←　逃げる｜+Shift　'+(s.autoRun?'歩く':'走る')+'｜X　メニュー';
+   else if(s.mode==='drawVeil')info=touch?'タップ　カーテンを引く':'Space　カーテンを引く';
+   else if(s.chase)info=touch?'左側をタップ　逃げる':'←　逃げる'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー';
    else if(s.mode==='ring')info=touch?'タップ　電話に出る':'Space　電話に出る';
    else if(s.room==='supper'&&s.mode==='play'&&s.dusk.pick!=null)
       info=touch?'座らせる椅子をタップ':'↑↓←→　移動｜Space　座らせる｜X　元に戻す';
-   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる｜+Shift　'+(s.autoRun?'歩く':'走る')+'｜X　メニュー';
+   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー';
    else if(s.mode==='count'&&s.number<10)info=touch?'タップ　数える':'Space　数える';
    else if(s.mode==='count'&&!s.countDone)info='';
    else if(s.line||s.mode==='end'||s.mode==='threshold'||s.mode==='goal')info=touch?'タップ　進む':'Space　進む';
@@ -135,7 +136,7 @@
       const x=axis('ArrowRight','KeyD')-axis('ArrowLeft','KeyA'),y=axis('ArrowDown','KeyS')-axis('ArrowUp','KeyW');
       game.tick(dt,x,y,!!axis('ShiftLeft','ShiftRight'));
       const tv=s.room==='playroom'&&s.examined['playroom/tv']%2===1;
-      Sound.tick(dt,!!s.menu&&!s.title,tv);renderer.paint(s);update()
+      Sound.tick(dt,!!s.menu&&!s.title&&!s.menu.name.endsWith("の人形"),tv);renderer.paint(s);update()
     }
     requestAnimationFrame(run)
  }
