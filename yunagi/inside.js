@@ -311,7 +311,7 @@ function interior(images,create,person){
        if(held&&o.dir!=='up')SupperArt.hold(g,s,o);
        continue
      }
-     if(o.art){if(!LateArt.object(g,images,s,t,o))Atelier.prop(g,images,s,t,o);continue}
+     if(o.art){if(Fright.prop(g,images,s,t,o))continue;if(!LateArt.object(g,images,s,t,o))Atelier.prop(g,images,s,t,o);continue}
      if(m.key==='east'&&o.id==='portrait'&&s.dusk.callDone){Atelier.prop(g,images,s,t,{...o,id:'missingWoman'});continue}
      if(o.seat!=null){SupperArt.seat(g,images,s,t,o);continue}
      if(o.plate!=null)continue;
@@ -413,6 +413,7 @@ function interior(images,create,person){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
+   if(m.shadow)Fright.over(g,images,s,t,m,x,y);
    if(s.notice>0){
       // 床・人物と同じドット幅。最初だけ数ドット跳ねて、頭の上で静止。
       const a=s.kids[0],cx=Math.round(a.x),cy=Math.round(a.y)-50+

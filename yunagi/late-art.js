@@ -71,25 +71,10 @@ const LateArt=(()=>{
    if(m.key==='dark'&&f?.kind==='develop'){
      const k=ease(f.u*1.7);
      g.save();g.globalAlpha=k;box(g,62,117,25,14,'#efa280');box(g,63,118,23,12,'#6e3335');
-     for(let i=0;i<6;i++)box(g,65+i%3*7,120+5*(i>>1),4,4,[0,2,4].includes(i)?'#f6c898':'#331a26');g.restore()
+     for(let i=0;i<6;i++)box(g,65+i%3*7,120+5*Math.floor(i/3),4,4,[0,2,4].includes(i)?'#f6c898':'#331a26');g.restore()
    }
    if(m.key==='nursery'&&!d.letter)box(g,66,105,5,8,'#e6d4ad');
-   if(m.key==='glass'&&!d.broken){
-     g.save();g.beginPath();g.rect(132,23,46,63);g.clip();
-     if(!d.dismissed){
-       const u=f?.kind==='swap'?f.u:0;
-       const v=f?.kind==='child'?f.u:0;
-       if(!d.rescued){g.globalAlpha=.53;kid(g,img.akari,155+Math.min(18,Math.max(-18,(p.x-155)*.46)),78,0)}
-       else{
-         g.globalAlpha=(d.glassSeen?.95:.55)+.035*Math.sin(t*4);
-         const cy=76-R(3*Math.sin(u*3));
-         kid(g,img.sana,155,cy);
-         if(d.glassSeen){box(g,162,56,3,5,'#ffcf9b');box(g,161,58,2,5,'#ffe6bd');box(g,164,55,1,3,'#ffa171')}
-         if(v||u){g.fillStyle='rgba(241,196,138,'+clip((v+u)*1.37)+')';g.fillRect(132,23,46,63)}
-       }
-     }
-     box(g,135,24,2,60,'#f4e2f519');box(g,138,24,1,60,'#e9dafa14');g.restore()
-   }
+   if(m.key==='glass'&&!d.broken)Reflection.glass(g,img,s,t);
  }
  function over(g,img,s,t,m,x,y){
     const a=s.exposure,f=s.fx;
@@ -100,14 +85,13 @@ const LateArt=(()=>{
         for(let b of [-1,1])halo(g,x+208+b*217,y+153,115,'#de212669')
       }
       if(a.echo){
-         g.save();g.globalAlpha=.56+.21*Math.sin(t*8);kid(g,img.akari,a.echo.x,a.echo.y,0);
-         box(g,a.echo.x-6,a.echo.y-22,12,5,'#080a10');g.restore()
+         g.save();g.globalAlpha=.56+.21*Math.sin(t*8);Negative.draw(g,img,s,t,a.echo.x,a.echo.y,'down','still',0);g.restore()
       }
       if(a.flash>0)box(g,x,y,416,312,'rgba(255,235,207,'+(.6*a.flash)+')')
     }
     if(f?.kind==='negative'){
        g.save();g.globalAlpha=clip(2*f.u);box(g,x,y,416,312,'#180916be');
-       kid(g,img.akari,f.x+(s.kids[0].x-f.x)*ease(f.u*2),s.kids[0].y,0);g.restore()
+       Negative.draw(g,img,s,t,f.x+(s.kids[0].x-f.x)*ease(f.u*2),s.kids[0].y,'down','strike',f.u);g.restore()
     }
     if(f?.kind==='crack'){
       g.save();g.translate(155,61);

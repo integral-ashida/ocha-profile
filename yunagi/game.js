@@ -51,7 +51,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=summer20c';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=shashin21f';document.head.appendChild(node)
     });
     return backup
  }
@@ -60,7 +60,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer20c',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=shashin21f',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -89,22 +89,23 @@
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
    if(s.menu?.title&&s.menuAlpha<.45)info='';
    else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
-   else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｉ　閉じる';
+   else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｅ　閉じる';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
    else if(s.board)info=['photo','family','image'].includes(s.board.type)?(touch?'タップ　戻る':'Space　戻る'):(touch?'タップ　選択・決定':'↑↓←→　選択｜Space　決定｜X　戻る');
    else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
    else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
+   else if(s.rush&&s.mode==='play')info=touch?'地面をタップ　移動':('↑↓←→　移動'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー');
    else if(s.chase)info=touch?'左側をタップ　逃げる':'←　逃げる'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー';
    else if(s.mode==='ring')info=touch?'タップ　電話に出る':'Space　電話に出る';
    else if(s.room==='supper'&&s.mode==='play'&&s.dusk.pick!=null)
       info=touch?'座らせる椅子をタップ':'↑↓←→　移動｜Space　座らせる｜X　元に戻す';
-   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる'+(s.autoRun?'':'｜+Shift　走る')+(s.searching?'':'｜I　持ち物')+'｜X　メニュー';
+   else if(s.mode==='play')info=touch?'タップ　移動・調べる｜明莉をタップ　メニュー':'↑↓←→　移動｜Space　調べる'+(s.autoRun?'':'｜+Shift　走る')+(s.searching?'':'｜E　持ち物')+'｜X　メニュー';
    else if(s.mode==='count'&&s.number<10)info=touch?'タップ　数える':'Space　数える';
    else if(s.mode==='count'&&!s.countDone)info='';
    else if(s.line||s.mode==='end'||s.mode==='threshold'||s.mode==='goal')info=touch?'タップ　進む':'Space　進む';
    info=info.replace(/｜/g,'　｜　');
    const pack=el('pocket');
-   if(pack)pack.hidden=!touch||s.mode!=='play'||!!(s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
+   if(pack)pack.hidden=!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
    const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
@@ -113,6 +114,8 @@
    el('homepage').hidden=!s.title;
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
  }
+ // 出現の演出中に押された方向キーも、離されていなければ逃走の一歩目に使える。
+ const buffering=()=>['slam','filmOut','otherSide'].includes(s.fx?.kind);
  function clearMoves(){
    for(const code of held)if(!code.startsWith('Shift'))held.delete(code)
  }
@@ -137,7 +140,7 @@
  function frame(now){
     const dt=Math.min(.08,Math.max(0,(now-(last||now))/1000));last=now;
     if(!document.hidden){
-      if((s.mode!=='play'&&!s.changing&&s.fx?.kind!=='slam')||s.menu)clearMoves();
+      if((s.mode!=='play'&&!s.changing&&!buffering())||s.menu)clearMoves();
       const axis=(k,n)=>Number(held.has(k)||held.has(n));
       const x=axis('ArrowRight','KeyD')-axis('ArrowLeft','KeyA'),y=axis('ArrowDown','KeyS')-axis('ArrowUp','KeyW');
       game.tick(dt,x,y,!!axis('ShiftLeft','ShiftRight'));
@@ -179,14 +182,14 @@
  };
  window.onkeydown=e=>{
     if(e.target?.tagName==='A'&&e.code==='Enter')return;
-    if(e.ctrlKey||e.metaKey||e.altKey||!(/^(Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Key[WASDZMXFI]|Space|Enter|Escape|Backspace)$/.test(e.code)))return;
+    if(e.ctrlKey||e.metaKey||e.altKey||!(/^(Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Key[WASDZMXFE]|Space|Enter|Escape|Backspace)$/.test(e.code)))return;
     e.preventDefault();if(e.repeat)return;Sound.unlock();
     const k=e.code;
     if(s.board){
       const a={Space:'ok',Enter:'ok',KeyZ:'ok',KeyX:'back',Escape:'back',Backspace:'back',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyS:'down',KeyW:'up'}[k];
       if(a)game.boardKey(a);return
     }
-    if(k==='KeyI'){clearMoves();game.inventory();return}
+    if(k==='KeyE'){clearMoves();game.inventory();return}
     if(k.startsWith('Shift'))held.add(k);
     else if(k==='KeyM')Sound.toggle();
     else if(k==='KeyF')el('full').click();
@@ -194,7 +197,7 @@
     else if(['Space','Enter','KeyZ'].includes(k))game.interact();
 
     else if(s.menu){if(!k.startsWith('Shift'))game.moveMenu(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(k)?-1:1,['ArrowUp','ArrowDown','KeyW','KeyS'].includes(k))}
-    else if(s.mode==='play'||s.changing||s.fx?.kind==='slam')held.add(k)
+    else if(s.mode==='play'||s.changing||buffering())held.add(k)
  };
  window.onkeyup=e=>held.delete(e.code);
  window.onblur=()=>held.clear();

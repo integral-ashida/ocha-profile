@@ -518,6 +518,20 @@ const Plates=(()=>{
    ctx.drawImage(sheet(create,b.type,416,312,g=>wood(g,windows)),0,0);
    if(windows){
      title(ctx,'幻灯と同じ　灯りをともせ',98);
+     // 投影を見終えたときの記録。目標と、自分の操作で動く窓を示す。
+     for(const [cx,tag] of [[66,'幻灯'],[350,'連動']]){
+       box(cx-21,100,43,62,'#130e11');frame(cx-21,100,43,62,'#a78054','#735033');
+       text(ctx,tag,cx,112,10.3,'#ecc992');
+       for(let j=0;j<6;j++){
+         const xx=cx-16+j%3*12,yy=123+(j/3|0)*16;
+         const on=cx===66?target[j]:b.index<6&&Math.abs(j%3-b.index%3)+Math.abs((j/3|0)-(b.index/3|0))<=1;
+         if(on)glow(xx+4,yy+6,11,'#fcb85555');
+         box(xx,yy+2,9,11,on?'#ffd388':'#2b2731');
+         box(xx+2,yy,5,2,on?'#ffdf95':'#3d3540');
+         if(cx===350&&j===b.index)frame(xx-1,yy-1,11,15,'#fff6da','#fff6da');
+         box(xx+4,yy+1,1,12,'#60422a');box(xx,yy+5,9,1,'#60422a');
+       }
+     }
      for(let i=0;i<6;i++){
        const on=b.lights[i],x=winX[i%3],y=winY[i/3|0];
        ctx.drawImage(sheet(create,on?'lit':'dark',64,72,g=>pane(g,32,36,on,true)),x-32,y-36);
@@ -526,9 +540,9 @@ const Plates=(()=>{
          for(let d of [-1,1])diamond(ctx,x+d*30,y,gold,2)
        }
      }
-     text(ctx,'ひとつ押すと　隣の窓も変わる',208,233,11.5)
+     text(ctx,'押した窓と　上下左右の窓が反転する',208,233,11.5)
    }else{
-     title(ctx,'撮った順に　一枚ずつ',88);
+     title(ctx,'古い写真から　順に押す',88);
      for(let i=0;i<4;i++){
        const x=plateX[i],num=b.order.indexOf(i);
        ctx.drawImage(plate(i),x-42,82);
@@ -541,7 +555,8 @@ const Plates=(()=>{
        if(num>=0)text(ctx,'１２３４'[num],x,211,16,'#33211e');
        else box(x-4,210,8,1,brass)
      }
-     if(b.wrong)text(ctx,'留め金が　元の位置に戻った',208,241,11,'#ffb295');
+     if(b.wrong)text(ctx,'４枚とも　ろうそくは同じ一本だ',208,239,11,'#ffbf96');
+     else if(b.order.length)text(ctx,'選んだ写真は　もう一度押すと外れる',208,239,10.5,'#cfb494');
    }
    button(ctx,153,112,windows?'最初に戻す':'選び直す',b.index===(windows?6:4));
    button(ctx,275,96,'戻る',b.index===(windows?7:5));

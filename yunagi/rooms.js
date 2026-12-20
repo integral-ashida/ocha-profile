@@ -170,7 +170,7 @@ const House=(()=>{
     up(727,'four'),back(59,224,'studio','撮影室へ')
  ],[[0,96,784,177],[0,151,122,224]]);
  other('four','４階　西日の間',392,252,'#553437',[
-   go(57,'attic','物置'),art('sunset',196,94,110,86,0,'西の窓'),go(335,'glass','鏡の部屋'),
+   go(57,'attic','物置'),art('sunset',196,94,110,86,0,'西の窓'),go(335,'row','鏡の廊下'),
    notebook(81,175),obj('chest',312,169,20,12,'工具箱','tools'),
    down(59,252,'bridge'),back(272,252,'nursery','子ども部屋へ')
  ]);
@@ -187,10 +187,17 @@ const House=(()=>{
    obj('books',249,123,31,15,'絵本の棚','album'),
    back(153,238,'four','西日の間へ')
  ]);
+ other('row','４階　鏡の廊下',1008,226,'#362431',[
+   back(52,226,'four','西日の間へ'),light(35),
+   ...[112,260,408,556,704,852].flatMap((x,i)=>[art('pane'+i,x,97,102,86,0,'古い鏡'),light(x+74)]).slice(0,-1),
+   obj('chest',448,129,22,14,'倒れた箱','obstacle1'),
+   obj('chest',685,191,22,14,'倒れた箱','obstacle2'),
+   go(949,'glass','鏡の部屋')
+ ],[[0,96,1008,198],[0,155,112,226]]);
  other('glass','４階　鏡の部屋',310,238,'#372a35',[
    art('lastMirror',155,97,64,85,0,'姿見'),light(75),light(235),
    obj('stool',241,174,14,10,'丸椅子','smallChair'),
-   back(155,238,'four','西日の間へ')
+   back(155,238,'row','鏡の廊下へ')
  ]);
  for(const r of Object.values(rooms))r.floor={'２':2,'３':3,'４':4}[r.name[0]]||1;
  function active(o,s){

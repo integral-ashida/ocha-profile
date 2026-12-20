@@ -44,7 +44,7 @@ function prologue(store,audio,images={}){
       data.room='atrium';data.kids=[actor(0,310,193,'up')];data.trail=[{x:310,y:193}];
       data.dusk={...data.dusk,called:true,calledOut:true,open:true,pick:null}
    }
-   if(data?.room&&![16,17,18,19,20].includes(data.layout)&&(!House.rooms[data.room]||House.rooms[data.room].shadow)){
+   if(data?.room&&![16,17,18,19,20,21].includes(data.layout)&&(!House.rooms[data.room]||House.rooms[data.room].shadow)){
      data.room='foyer';data.kids=[actor(0,104,131,'up')];data.trail=[{x:104,y:131}];data.found=true;
      data.dusk={called:true,calledOut:true,open:false}
    }
@@ -55,7 +55,7 @@ function prologue(store,audio,images={}){
   if(![1,2,3].includes(n)||!(s.room?map().items.some(o=>o.kind==='notebook'&&House.distance(hero(),o)<=23):nearby()?.kind==='post'))return;
   try{
     const {kids,birds,joined,talks,clues}=s;
-    store.setItem(key(n),JSON.stringify({layout:20,dusk:s.dusk,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
+    store.setItem(key(n),JSON.stringify({layout:21,dusk:s.dusk,room:s.room,found:s.found,examined:s.examined,searched:s.searched,kids,trail,birds:birds.map(a=>a===null?null:-5),joined,talks,clues,date:Date.now()}));
     if(n){message('記録　'+n+'　に保存しました。');audio.write()}
   }catch{if(n)message('このブラウザには保存できません。')}
  }
@@ -106,7 +106,7 @@ function prologue(store,audio,images={}){
  // 一度見た結末だけ見返せる。進行セーブと分け、アルバムで遊んでもゲームは上書きしない。
  const viewed=new Set();
  for(const id of Object.keys(Story.endings)){
-   try{if(store.getItem('mado.end20.'+id)==='1')viewed.add(id)}catch{}
+   try{if((store.getItem('mado.end21.'+id)||store.getItem('mado.end20.'+id))==='1')viewed.add(id)}catch{}
  }
  function gallery(){
    const last=s.ending;
@@ -187,7 +187,7 @@ function prologue(store,audio,images={}){
  }
  function inventory(preferred){
    if(s.menu?.layout==='bag'){close();return}
-   if(s.mode!=='play'||s.menu||s.searching||s.chase||s.exposure||s.dusk.pick!=null)return;
+   if(s.mode!=='play'||s.menu||s.searching||s.chase||s.exposure||s.rush||s.dusk.pick!=null)return;
    const items=belongings(),dest=nearby();
    const rows=items.map(it=>[it.name,()=>{close();use(it.id,dest)}]);
    rows.push(['戻る',close]);items.push({id:'back',desc:''});
@@ -224,7 +224,7 @@ function prologue(store,audio,images={}){
    if(s.mode==='end'){home();return}
    if(s.mode!=='play')return;
    menu('ひとやすみ',[
-     ['ゲームに戻る',close],['持ち物',()=>{close();inventory()},!!(s.searching||s.chase||s.exposure)],['ロード',()=>slots(false,pauseMenu),!saved()],['設定',()=>settings(pauseMenu)],
+     ['ゲームに戻る',close],['持ち物',()=>{close();inventory()},!!(s.searching||s.chase||s.exposure||s.rush)],['ロード',()=>slots(false,pauseMenu),!saved()],['設定',()=>settings(pauseMenu)],
      ['タイトル画面へ',()=>menu('記録せずに戻りますか？',[['戻る',pauseMenu],['タイトル画面へ',home]],pauseMenu)]
    ],close,false,'rest')
  }
@@ -244,9 +244,10 @@ function prologue(store,audio,images={}){
    if(data){for(let k of ['kids','birds','joined','talks','clues'])s[k]=data[k];trail=data.trail;
       if(data.room){s.room=data.room;s.found=data.found;s.examined=data.examined||{};s.searched=data.searched||{};
         // 配置変更より前の記録を読み込むときも、解いた仕掛けや取得した鍵を維持する。
-        if([17,18,19,20].includes(data.layout)){
+        if([17,18,19,20,21].includes(data.layout)){
           Object.assign(s.dusk,data.dusk||{});
           if(data.layout<19)delete s.dusk.brass;
+          if(data.layout<=20&&s.dusk.lit)s.dusk.burnt=true;
         }
         else if(data.layout===16){
           const old=data.dusk||{},d=s.dusk;
@@ -550,7 +551,7 @@ function prologue(store,audio,images={}){
  // 館内のイベント。各部屋で調べた履歴と、紗名発見後の捜索状況は別に記録する。
  function resetInside(){
    anim=null;callback=null;target=null;
-   Object.assign(s,{cine:null,board:null,exposure:null,searching:null,ending:null,still:null,creditAt:0,mirrorFocus:0,chimeAt:0,veilTime:0,chase:null,onPhone:false,fromUp:false,dusk:{called:false,open:false,seats:[2,0,1],seen:{},pick:null},fx:null,ghost:null,projection:null,room:null,changing:false,entryShot:false,found:false,opened:false,examined:{},searched:{},playingUntil:0,
+   Object.assign(s,{rush:null,shiver:null,cine:null,board:null,exposure:null,searching:null,ending:null,still:null,creditAt:0,mirrorFocus:0,chimeAt:0,veilTime:0,chase:null,onPhone:false,fromUp:false,dusk:{called:false,open:false,seats:[2,0,1],seen:{},pick:null},fx:null,ghost:null,projection:null,room:null,changing:false,entryShot:false,found:false,opened:false,examined:{},searched:{},playingUntil:0,
      roomLabel:'',labelUntil:0,finish:false,notice:0,voice:false,sanaLeaving:false,blackout:0,exitLock:false,backLock:false})
  }
  function map(){return House.rooms[s.room]}
@@ -596,7 +597,7 @@ function prologue(store,audio,images={}){
    transition(1,.34,()=>{
 
      if(from==='supper'&&s.dusk.key)s.dusk.gone=true;
-     if(gate.exit)place(dest,gate.x,dest==='bridge'?148:m.h-47,'up');
+     if(gate.exit)place(dest,gate.x,dest==='bridge'||dest==='row'?148:m.h-47,'up');
      else place(dest,gate.x,gate.y+31,'down');
      transition(0,.38,()=>{s.changing=false;s.exitLock=false;arrived(from)})
    })
@@ -679,6 +680,10 @@ function prologue(store,audio,images={}){
      return tween(.52,u=>{if(u>.5)p.dir='right'},()=>lines('玄関'))
    }
    if(s.room==='atrium')d.crossed=true;
+   if(s.room==='sick'&&d.callDone&&!d.firstKnock){
+      d.firstKnock=true;
+      return arrivalScare('thump',1.83,[[.28,'palm'],[.46,'palm'],[.50,'palm'],[.73,'near',-1]])
+   }
    if(s.room==='vest'&&from==='studio')audio.score('hush');
    if(map().floor>=3)return lateArrival(from);
    play()
@@ -960,7 +965,7 @@ function prologue(store,audio,images={}){
       // 入室。近づく足音がカーテンの前で途切れる。服がかすかに擦れてから遠ざかる。
       let cue=0;
       const marks=[[.068,'swing'],[.158,'heavy',.65],[.215,'heavy',.73],[.27,'keyring',.54],
-         [.311,'heavy',.87],[.362,'heavy',.95],[.521,'cloth'],[.69,'keyring',.31],
+         [.311,'heavy',.87],[.362,'heavy',.95],[.47,'near',-1],[.521,'cloth'],[.69,'keyring',.31],
          [.736,'heavy',.79],[.801,'heavy',.68],[.855,'heavy',.54],[.915,'keyring',.38],[.948,'close']];
       tween(7.85,u=>{
         s.fx={kind:'search',u};
@@ -1017,11 +1022,15 @@ function prologue(store,audio,images={}){
    const type=b.type;
    const result=type==='family'?(['ok','back'].includes(action)?'close':null):
       (type==='music'?MusicBox:Plates).input(b,action);
-   if(result==='close'){s.board=null;play();return}
+   if(result==='close'){
+      s.board=null;
+      if(type==='image'&&!s.dusk.burnt&&s.room==='projection')return redLight();
+      play();return
+   }
    if(result==='wrong'){audio.effect('move');return}
    if(result==='click')audio.tickle();
    if(result!=='solved')return;
-   if(type==='music')audio.effect('chime',2);else audio.effect('latch');
+   if(type==='music')audio.effect('chime',0);else audio.effect('latch');
    s.board=null;const d=s.dusk;
    if(type==='order'){
      d.lens=true;return waitFor(.43,()=>tell('lens'))
@@ -1035,6 +1044,14 @@ function prologue(store,audio,images={}){
  function lateArrival(from){
    resumeScore();
    const d=s.dusk;
+   if(s.room==='glass'&&from==='row'&&d.rowClear&&!d.glassBreath){
+      d.glassBreath=true;audio.score('hush');audio.effect('breath');hero().dir='down';
+      return waitFor(1.24,()=>{hero().dir='up';play()})
+   }
+   if(s.room==='row'){
+     audio.score('hush');
+     if(!d.rescued&&!d.warned){d.warned=true;return tell('emptyHall')}
+   }
    if(s.room==='studio'&&!d.studio){
       d.studio=true;audio.effect('knock');
       return waitFor(.73,()=>{audio.effect('knock');tell('studio')})
@@ -1059,7 +1076,9 @@ function prologue(store,audio,images={}){
       if(!s.exposure)narrate('灯りは消えている');else message('赤い間は　動かない',1.5);
       return true
    }
-   if(id==='bridge'){
+   if(id.startsWith('pane'))narrate(d.rowClear?'枠の中には　もう何もない':'鏡の中でだけ　廊下が続いてる');
+   else if(id.startsWith('obstacle'))narrate('重くて動かせない');
+   else if(id==='bridge'){
      if(d.way)return false;
      if(!d.lit)narrate('６つの窓がついた扉だ\n「幻灯と同じ　灯りをともせ」');
      else board('windows')
@@ -1117,7 +1136,7 @@ function prologue(store,audio,images={}){
  }
  function develop(){
     let d=s.dusk;d.developed=true;audio.effect('slide');let stop=false;
-    tween(3.1,u=>{s.fx={kind:'develop',u};if(!stop&&u>.72){stop=true;audio.effect('knock')}},()=>{s.fx=null;tell('develop')})
+    tween(3.1,u=>{s.fx={kind:'develop',u};if(!stop&&u>.72){stop=true;audio.effect('knock')}},()=>{s.fx=null;tell('develop',()=>{if(d.readLamp)return play();d.readLamp=true;tell('redNotice')})})
  }
  function install(id){
    const d=s.dusk;
@@ -1139,8 +1158,8 @@ function prologue(store,audio,images={}){
     audio.effect('shutter');a.flash=1;a.warn=false;a.time=0;
     if(!moved)return false;
     if(!a.echo){
-       a.echo={x:p.x+(p.x>=a.mark?-36:36),y:p.y};
-       s.route=[];target=null;audio.effect('breath');message('……今　私がふたり……？',2.3);
+       a.echo={x:p.x+(p.x>=a.mark?-36:36),y:p.y};audio.effect('flinch');
+       s.route=[];target=null;audio.effect('breath');message('……今の　私？',2.3);
        return false
     }
     s.exposure=null;s.hint='';audio.effect('caught');
@@ -1196,6 +1215,155 @@ function prologue(store,audio,images={}){
     if(d.revealed)return seeFamily();
     d.revealed=true;audio.effect('turnpage');msgList(d.rescued?[...Story.reveal,...Story.recognize]:Story.reveal,seeFamily)
  }
+ // 映写幕から走り出す明莉の陰画。投影を済ませたところから、暗室の赤灯までが一続きの追跡。
+ function closeEncounter(done){
+    s.dusk.glassSeen=true;
+    let i=0;
+    const cues=[[.342,'palm'],[.494,'snap'],[.75,'near']];
+    tween(3.6,u=>{
+      s.fx={kind:'visage',u};
+      if(i<cues.length&&u>=cues[i][0])audio.effect(cues[i++][1])
+    },()=>{s.fx=null;tell('palm',done)})
+ }
+ function arrivalScare(kind,length,cues,done=play){
+    let i=0;
+    tween(length,u=>{
+      s.fx={kind,u};
+      while(i<cues.length&&u>=cues[i][0]){
+        const [,which,k]=cues[i++];audio.effect(which,k)
+      }
+    },()=>{s.fx=null;done()})
+ }
+ function callWard(){
+   let p=hero(),pt={x:p.x,y:p.y};
+   audio.score('hush');audio.effect('dry');
+   p.dir='up';s.hint='';
+   arrivalScare('string',3.5,[[.08,'keyring',.6],[.38,'rattle'],[.63,'near',-1],[.78,'flinch'],[.88,'recoil']],()=>{
+      s.fade=1;mode('caught');
+      menu('寝室',[
+        ['引き出しの前から',()=>{
+           close();place('sick',pt.x,pt.y,'up');s.dusk.seen['sick/drawer']=2;
+           audio.score(s.dusk.callDone?'dread':'normal');transition(0,.55,play)
+        }],['タイトル画面へ',home]
+      ],null)
+   })
+ }
+ function redLight(retry=false){
+    s.hint='';s.rush=null;audio.score('hush');
+    const run=()=>{
+      hero().dir='up';
+      if(retry)audio.effect('dry');
+      arrivalScare('filmOut',retry?.88:2.2,[[.08,'slip'],[.16,'emerge'],[.58,'snap']],()=>{
+         s.rush={type:'film',time:0,beat:0,dir:'down',x:159,y:102,trail:[],retry};
+         audio.score('sprint');play()
+      })
+    };
+    if(retry){
+       place('projection',109,158,'up');
+       transition(0,.34,run)
+    }else positions([{x:109,y:158}],68,.35,run,148)
+ }
+ function filmDoors(o){
+    const a=s.rush;
+    if(!o.to)return;
+    if(s.room==='studio'&&o.to!=='dark'){
+       if(a.denied!==o.id){audio.effect('rattle');message('開かない！',.85);a.denied=o.id}
+       return
+    }
+    const dest=o.to;s.changing=true;audio.door();
+    transition(1,.145,()=>{
+      if(dest==='studio'){
+        place('studio',159,134,'right');a.time=0;a.x=159;a.y=92;a.dir='down';a.trail=[];a.beat=0;
+        transition(0,.16,()=>{s.changing=false;play()})
+      }else{
+        place('dark',144,166,'up');s.dusk.burnt=true;s.rush=null;
+        s.changing=false;audio.score('hush');
+        transition(0,.19,()=>{
+          hero().dir='down';audio.effect('flood');
+          arrivalScare('burn',2.17,[[.09,'snap'],[.84,'slip']],()=>{
+             audio.door(false);
+             waitFor(.64,()=>tell('afterPrint'))
+          })
+        })
+      }
+    })
+ }
+ function filmTick(dt){
+    const a=s.rush,p=hero(),isRoom=s.room==='projection';
+    a.time+=dt;
+    // 追跡は最後に通った角を記憶。幻灯機を通り抜けて主人公を挟み込まない。
+    let tail=a.trail[a.trail.length-1];
+    if(!tail||len(tail,p)>3)a.trail.push({x:p.x,y:p.y});
+    if(a.time<(isRoom?.88:1.17)+(a.retry?.52:0))return false;
+    const b=a.trail;
+    while(b.length>1&&clear(a,b[1]))b.shift();
+    let point=b[0]||p;
+    if(!clear(a,point)){
+       const pts=route(a,p);point=pts[0]||p
+    }
+    let gap=len(a,p),speed=(gap>110?80:gap>55?61:48)*(a.retry?.86:1);
+    let q=Math.min(1,speed*dt/Math.max(.01,len(a,point)));
+    a.dir=face(a,point);a.x+=(point.x-a.x)*q;a.y+=(point.y-a.y)*q;
+    if(q>=1&&b.length)b.shift();
+    if(a.time>1.2+a.beat*.37){a.beat++;audio.effect(a.beat%4?'slip':'dry')}
+    if(len(a,p)<=18&&clear(a,p)){caughtShade();return true}
+    return false
+ }
+ // ４階。廊下の手前の鏡には二人、先の鏡には一人余分に映る。
+ function openRow(again){
+    const p=hero();
+    s.hint='';s.rush=null;p.dir='left';
+    audio.score('hush');
+    const begin=()=>{
+      hero().dir='right';
+      arrivalScare('otherSide',again?.94:2.86,[[.11,'near',-1],[.46,'palm'],[.67,'snap'],[.89,'emerge']],()=>{
+        s.rush={type:'row',time:0,x:118,y:154,beat:0,dir:'right',retry:again};
+        audio.score('sprint');play()
+      })
+    };
+    if(again){
+       place('row',245,148,'right');s.kids[1].x=211;s.kids[1].y=148;resetTrail();
+       transition(0,.34,begin)
+    }else{
+       const b=s.kids[1];b.dir='left';
+       audio.effect('dry');waitFor(.62,()=>tell('twoOfUs',begin))
+    }
+ }
+ function rowTick(dt){
+    const a=s.rush,p=hero(),b=s.kids[1];
+    a.time+=dt;
+    if(a.time>(a.retry?1.8:1)){
+       const gap=p.x-a.x;
+       const speed=gap>157?157:gap>123?86:gap>95?52:38;
+       a.x+=speed*dt*(a.retry?.76:1);
+       a.y+=(b.y-a.y)*(1-Math.exp(-dt*6));
+       if(a.x>125+148*a.beat){audio.effect(a.beat%2?'rattle':'snap');a.beat++}
+       if(p.x-a.x<34){
+          caughtShade();return true
+       }
+    }
+    return false
+ }
+ function rowDoors(o){
+    if(o.to==='glass'){
+       s.rush=null;s.dusk.rowClear=true;s.hint='';
+       audio.score('hush');audio.effect('rattle');return travel(o)
+    }
+ }
+ function caughtShade(){
+    const a=s.rush,row=a.type==='row',p=hero();
+    s.rush=null;s.hint='';audio.score('hush');audio.effect('recoil');
+    tween(1.28,u=>{
+       s.fx={kind:'grab',row,x:a.x,y:a.y,dir:row?'right':face(a,p),u};
+       s.fade=easeFrom(u,.39,.81)
+    },()=>{
+       s.fx=null;mode('caught');
+       menu(row?'鏡の廊下':'幻灯室',[
+          [row?'弟ともう一度走る':'赤いランプの部屋へ逃げる',()=>{close();row?openRow(true):redLight(true)}],
+          ['タイトル画面へ',home]
+       ],null)
+    })
+ }
  function atGlass(){
     const d=s.dusk;
     if(!d.rescued)return tell('mirrorAlone');
@@ -1203,8 +1371,8 @@ function prologue(store,audio,images={}){
       ['手を重ねる',()=>decide('hand')],['持ち物を使う',()=>offer('')],['離れる',play]
     ]);
     if(d.glassSeen)return chooseGlass();
-    d.glassSeen=true;audio.score('hush');audio.effect('glassHit',.51);
-    tell('mirrorHere',()=>waitFor(.65,()=>tell('palm',chooseGlass)))
+    audio.score('hush');audio.effect('glassHit',.51);
+    tell('mirrorHere',()=>waitFor(.42,()=>closeEncounter(chooseGlass)))
  }
  function decide(item){
     const d=s.dusk;
@@ -1316,7 +1484,7 @@ function prologue(store,audio,images={}){
    transition(1,1.38,()=>{
      s.cine={cut:'quiet',ending:s.ending,u:1};s.still=0;
      audio.score(['true','normal'].includes(s.ending)?'last':'wrong');
-     viewed.add(s.ending);try{store.setItem('mado.end20.'+s.ending,'1')}catch{}
+     viewed.add(s.ending);try{store.setItem('mado.end21.'+s.ending,'1')}catch{}
      transition(0,1.24,()=>{s.creditAt=s.t;mode('credits')})
    })
  }
@@ -1324,6 +1492,7 @@ function prologue(store,audio,images={}){
 
  function duskCheck(o){
    if(s.searching)return seekCheck(o);
+   if(s.rush){if(s.rush.type==='film')filmDoors(o);else rowDoors(o);return true}
    if(map().floor>=3)return lateCheck(o);
    const id=o.id,d=s.dusk;
    if(id==='mirror')mirrorEvent(o);
@@ -1361,9 +1530,12 @@ function prologue(store,audio,images={}){
    else if(o.to)return false;
    else if(o.seat!=null)dinner(o.seat);
    else if(id==='parlorGram'){
-     audio.effect('move');inspectText(id,Yoi.物[id])
+     if(!d.recordPlayed){d.recordPlayed=true;audio.effect('turnpage');tell('record')}else inspectText(id,Yoi.物[id])
    }else if(id==='drawer'){
-     audio.door(!(d.seen['sick/drawer']%2));inspectText(id,Yoi.物[id])
+     audio.door(!(d.seen['sick/drawer']%2));
+     let n=d.seen['sick/drawer']||0;d.seen['sick/drawer']=n+1;
+     if(n%2)narrate('引き出しを閉めた');
+     else tell('string',()=>ask('赤い紐',[['触らない',play],['引く',callWard]]))
    }else{
      const a=Yoi.物[id]||Yoi.物[id.replace(/[0-9]+$/,'')]||Yoi.物[o.key];
      if(!a||(!map().shadow&&id!=='entrance'))return false;
@@ -1437,6 +1609,12 @@ function prologue(store,audio,images={}){
    followCam(dt);
    if(s.dusk.rescued&&s.kids.length>1){s.kids[1].go=false;if(p.go)follow(p.distance-before)}
    if(s.exposure&&exposureTick(dt,p.distance>before))return;
+   if(s.rush&&(s.rush.type==='film'?filmTick(dt):rowTick(dt)))return;
+   if(!s.rush&&s.room==='row'&&s.dusk.rescued&&!s.dusk.rowClear&&p.x>=245)return openRow(false);
+   if(s.room==='supper'&&s.dusk.gone&&!s.dusk.underTable&&p.y<226){
+      s.dusk.underTable=true;
+      audio.score('hush');return arrivalScare('crawl',1.9,[[.14,'drag'],[.62,'flinch'],[.86,'slip']])
+   }
    if(s.room==='east'){
      if(!s.dusk.met&&p.x>=376&&!s.dusk.callDone)return glimpse();
      if(s.dusk.callDone&&!s.dusk.safe&&p.x<=439)return traceToBedroom()

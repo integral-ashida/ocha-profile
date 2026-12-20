@@ -167,6 +167,7 @@ function stageRenderer(canvas,images,create,layer=null){
    if(s.mode==='threshold'){ctx.save();ctx.globalAlpha=.85;word('　▷　',C,834,39);ctx.restore()}
    // 電話は決定を待つ。応答後も通話中の名前欄は通常と同じ大きさ・太さ。
    const fx=s.fx;
+   if(fx?.kind==='visage')Reflection.close(ctx,images,create,s,fx.u);
    if(fx?.kind==='phone'){
      const u=fx.u,k=Math.min(1,u*4,(1-u)*4);
      fill(0,0,1248,936,'rgba(3,4,11,'+(.83*k)+')');
@@ -185,7 +186,7 @@ function stageRenderer(canvas,images,create,layer=null){
      for(let i=0;i<4;i++)fill(-148+i*6,-228-i*3,4,5+i*3,'#aebac6');
      fill(115,-237,29,13,'#a6b5bf');fill(118,-234,23,7,'#233040');fill(118,-234,16,7,'#a6b5bf');fill(145,-234,3,7,'#a6b5bf');
      word('着 信 中',0,-174,26,'#bfdcda','center',400);
-     // 夏の海で撮った紗名のアイコン。通話の相手だけに出す。
+     // ソーダアイスを持った紗名のアイコン。通話の相手だけに出す。
      ctx.save();
      ctx.translate(0,-65);
      ctx.beginPath();ctx.arc(0,0,86,0,2*Math.PI);
@@ -282,7 +283,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v20',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v21',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);ctx.restore()

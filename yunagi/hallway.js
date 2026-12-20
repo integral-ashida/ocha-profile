@@ -134,7 +134,7 @@ const Hallway=(()=>{
       const xx=130-18*lean;
       g.save();g.globalAlpha=ease(u,.096,.15)*(1-ease(u,.898,.92));
       if(u<.382)Hunter.run(g,303-173*k,yy,173*k,t,-1);
-      else if(u<.653)Hunter.stand(g,xx,yy-6*lean,(u-.382)*7.85,-1);
+      else if(u<.653)Hunter.stand(g,xx,yy-6*lean,(u-.382)*7.85,-1,true);
       else if(u<.715)Hunter.turn(g,154,yy,(u-.653)/.062);
       else Hunter.run(g,178+172*v,yy,172*v,t,1);
       g.restore()

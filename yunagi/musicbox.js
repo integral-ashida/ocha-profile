@@ -1,82 +1,73 @@
 'use strict';
-// オルゴール。音を切った場合にも、ランプと指針の動きで同じ順序を読める。
+// ５声のうた。４羽の名前と順序を手がかりにし、音の聞き分けを求めない。
 const MusicBox=(()=>{
- const tune=[[1,3,0],[1,3,0,1,2]],cx=[79,165,251,337];
- const beat=.86;
- function start(){
-   return {type:'music',index:0,focus:0,stage:0,pos:0,cursor:0,phase:'listen',now:0,
-     next:null,note:-1,until:0,pending:[],roll:0,stamp:null}
+ const cx=[79,165,251,337],names=['メジロ','ルリビタキ','スズメ','ハト'];
+ const controls=[4,6,5],bx=[100,208,316];
+ // ふたの裏の条件をそのまま判定する。音ごとの正誤は知らせない。
+ function fits(a){
+   if(a.length!==5||new Set(a).size!==4)return false;
+   const sparrow=a.indexOf(2),dove=a.indexOf(3),eye=a.indexOf(0);
+   return sparrow>0&&sparrow<4&&a[sparrow-1]===a[sparrow+1]
+     &&dove===a.lastIndexOf(3)&&eye===a.lastIndexOf(0)
+     &&Math.abs(dove-eye)>1&&a[dove+1]===1
  }
- function playAgain(b,phase,delay){
-   Object.assign(b,{phase,next:b.now+delay,note:-1,pos:0,cursor:0});
-   b.pending.length=0
+ function start(){
+   return {type:'music',index:0,focus:0,phase:'play',now:0,notes:[],
+           note:-1,until:0,pending:[],last:0,misses:0,hint:false}
  }
  function tick(s,audio){
    const b=s.board;if(!b||b.type!=='music')return;
-   const t=s.t;
-   if(b.next===null)b.next=t+.78;
-   if(b.stamp!==null&&b.phase!=='play')b.roll+=Math.max(0,t-b.stamp)*9;
-   b.stamp=t;b.now=t;
+   const t=s.t;b.now=t;
    while(b.pending.length)audio.effect('chime',b.pending.shift());
-   if(b.phase==='play'||b.next>t)return;
-   const a=tune[b.stage];
-   if(b.cursor===a.length){
-     b.phase='play';b.note=-1;b.pos=0;
-     return
+   if(b.phase==='miss'&&t>=b.reset){
+     b.phase='play';b.notes.length=0;b.note=-1
    }
-   b.phase='listen';b.note=a[b.cursor++];
-   b.until=t+.6;b.next=t+beat;
-   audio.effect('chime',b.note)
  }
  function hit(b,x,y){
    if(x<0||x>=1248||y<0||y>=936)return;
    x/=3;y/=3;
-   if(y>=124&&y<=213&&x>=36&&x<380)return 'at'+Math.floor((x-36)/86);
-   if(y>=243&&y<=291){
-     if(x>=80&&x<=208)return 'at4';
-     if(x>=213&&x<=335)return 'at5'
-   }
+   if(y>=115&&y<218&&x>=36&&x<380)return 'at'+Math.floor((x-36)/86);
+   if(y>=248&&y<290&&x>=46&&x<370)return 'at'+controls[Math.floor((x-46)/108)];
+   if(b.hint&&x>=40&&x<=376&&y>=25&&y<=112)return 'at6'
  }
  function input(b,action){
    if(!b||!action)return;
-   if(action==='back')return 'close';
+   if(action==='back'){
+     if(b.hint){b.hint=false;return 'click'}
+     return 'close'
+   }
    let i=b.index,j=i;
-   if(/^at[0-5]$/.test(action)){
+   if(/^at[0-6]$/.test(action)){
      i=Number(action[2]);
      if(i<4&&b.phase!=='play')return;
      b.index=i;action='ok'
    }
    if(action==='ok'){
      if(i===5)return 'close';
-     if(i===4){playAgain(b,'listen',.4);b.index=0;return 'click'}
+     if(i===6){b.hint=!b.hint;return 'click'}
+     if(i===4){
+       if(b.phase==='play'&&b.notes.length){b.notes.pop();b.note=-1;return 'click'}
+       return
+     }
      if(b.phase!=='play')return;
-     b.note=i;b.until=b.now+.32;
-     const notes=tune[b.stage];
-     if(i!==notes[b.pos]){
-       playAgain(b,'miss',1.25);
-       b.note=i;b.until=b.now+.46;b.pending.push(i);
+     b.note=i;b.last=b.now;b.until=b.now+.36;b.hint=false;
+     b.notes.push(i);
+     if(b.notes.length===5){
+       if(fits(b.notes))return 'solved';
+       b.misses++;b.phase='miss';b.reset=b.now+1.5;
        return 'wrong'
      }
-     b.pos++;b.roll+=2.45;
-     if(b.pos===notes.length&&b.stage===1)return 'solved';
-     if(b.pos===notes.length){
-       b.stage=1;playAgain(b,'next',1.43);b.note=i;b.until=b.now+.4
-     }
-     b.pending.push(i);
-     return
+     b.pending.push(i);return
    }
    if(action==='left'||action==='right'){
-     j=i>=4?9-i:(i+(action==='left'?3:1))%4
+     const d=action==='left'?-1:1;
+     j=i<4?(i+d+4)%4:controls[(controls.indexOf(i)+d+3)%3]
    }else if(action==='up'||action==='down'){
-     if(i>=4)j=Number(b.focus>=2)===i-4?b.focus:i===4?0:3;
-     else{j=i<2?4:5;b.focus=i}
+     if(i>=4)j=i===4?0:i===5?3:b.focus===2?2:1;
+     else{j=i===0?4:i===3?5:6;b.focus=i}
    }
-   if(i!==j){
-     b.index=j;
-     if(b.phase==='play'||i>=4||j>=4)return 'click'
-   }
+   if(i!==j){b.index=j;return 'click'}
  }
-
  const font='"Hiragino Mincho ProN","Hiragino Mincho Pro","ヒラギノ明朝 ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif';
  const r=Math.round;
  const black='#1c1115',aged='#785038',mid='#b38148',brass='#dba459',shine='#fff0ae';
@@ -257,24 +248,7 @@ const MusicBox=(()=>{
      disk(x,y,3,'#38201b');disk(x,y,2,mid);dot(x-1,y-1,shine);dot(x,y,aged)
    }
    tone(38,27,340,56,'#211215','#140f13','#241419');frame(38,26,340,58,black,mid);frame(40,28,336,54,'#4f2e22',black);
-   // 留め金、軸と巻き手。
-   for(let x of [70,330]){
-     disk(x,54,14,'#442821');disk(x,54,13,mid);disk(x,54,12,'#674028');disk(x,54,9,black);
-     for(let j=0;j<8;j++)diamond(x+r(Math.cos(j*Math.PI/4)*11),54+r(Math.sin(j*Math.PI/4)*11),1,brass)
-   }
-   tone(55,51,296,7,aged,shine,mid,aged);
-   box(348,52,5,19,mid);box(348,51,1,19,shine);
-   tone(347,66,19,7,mid,shine,mid,'#563021');frame(346,65,21,9,aged,black);
-   for(let x of [92,324]){
-     tone(x-9,32,18,42,aged,mid,brass,mid,aged);frame(x-9,32,18,42,'#e9b773',black);
-     for(let y of [38,68]){disk(x,y,3,'#4b2d20');disk(x,y,2,brass);box(x-1,y,3,1,aged)}
-   }
-   tone(101,32,215,42,'#5a3828','#c99553','#f0cc79','#b48143','#593121','#25181b');
-   frame(100,32,216,42,'#7a4e35',black);
-   for(let x of [102,104,310,312]){
-     box(x,33,1,38,'#3a1c1e9c');box(x+1,33,1,38,'#fff9c78f')
-   }
-   for(let k=0;k<33;k++)box(109+k*6,33,1,39,k%4===0?'#2c1d221a':'#58322c16');
+   g.save();g.translate(0,-8);
    // 水平な止まり木が四つの七宝を結ぶ。
    box(40,166,336,6,black);box(40,167,336,3,mid);box(40,167,336,1,shine);
    for(let x of [122,208,294]){
@@ -298,74 +272,110 @@ const MusicBox=(()=>{
      diamond(x,188,2,mid);diamond(x,188,1,shine);
      sing(g,i,x,162)
    }
-   box(97,104,30,1,mid);box(289,104,30,1,mid);
-   diamond(131,104,2,brass);diamond(285,104,2,brass);
+   g.restore()
  }
- function roller(g,b,active){
-   const {box,dot,frame,tone}=tools(g);
-   for(let k=0;k<33;k++){
-     const x=111+6*k;
-     for(let a=0;a<2;a++){
-       if((k+a)%3===1)continue;
-       const dy=r((k*7+23*a+b.roll)%44);
-       if(dy>25)continue;
-       box(x-1,35+dy,3,2,'#513324');dot(x,35+dy,'#fff6bf')
-     }
-     const dy=active&&[2,11,21,30][b.note]===k?2:0;
-     tone(x-2,58+dy,5,16,'#fff6cb','#8e7865','#493733');
-     box(x-2,59+dy,1,13,'#f9dab5')
+ // 巻き軸の上に留められた紙。失敗後もヒントは自分で開いた時だけ表示する。
+ const words=[
+   ['４羽とも鳴いたよ。鳴いた順に５回押してね。','スズメのすぐ前も　すぐ後も　同じ鳥。','ハトとメジロは１回ずつ。間に別の声がした。','ハトのすぐ後に　ルリビタキが鳴いた。'],
+   ['（２回鳴いた鳥は……）','４羽とも１回ずつ鳴くと　合わせて４回。','５回のうち　１羽だけが２回鳴いている。','スズメの前後にいるのは　どの鳥だろう。'],
+   ['（スズメの前と後）','ハトとメジロは　１回しか鳴いていない。','スズメの前後に　スズメは来ない。','同じ鳥で挟むなら　あの鳥しかいない。'],
+   ['ルリビタキ　→　スズメ　→　ルリビタキ','この３つの音で　ひとかたまり。','ハトとメジロは　隣に並べられないから','このかたまりが入る場所は　ひとつだけ。']
+ ];
+ function stationary(g){
+   const {box,dot,frame,disk,tone,diamond}=tools(g);
+   // 下の五つの窓には押した順に刻印がせり出す。
+   const brown='#4a2817';
+   box(41,27,335,84,'#170b0abd');box(44,29,331,84,'#130907aa');
+   tone(41,24,334,84,'#ca9d68','#f8e4b7','#f2d9ab','#e9c699','#c39a68');
+   frame(41,24,334,84,'#f6d6aa','#b68151');
+   let n=7321;
+   for(let i=0;i<450;i++){
+     n=(Math.imul(48271,n)+103)>>>0;dot(43+n%329,26+((n>>>12)%80),i%2?'#6a3d2317':'#f9e8c531')
    }
-   tone(107,72,202,6,'#f4c681','#b38752','#603628');frame(106,71,204,8,aged,black);
-   for(let x of [111,304]){box(x-1,73,3,3,black);dot(x,73,shine);dot(x,74,mid)}
+   box(55,46,306,1,'#9b623844');box(55,47,306,1,'#fff3cb70');
+   for(const x of [47,368]){
+     for(const y of [30,101]){
+       disk(x+1,y+1,3,'#5b2d1b66');disk(x,y,3,brown);disk(x,y,2,brass);
+       box(x-1,y,3,1,aged);dot(x-1,y-1,shine)
+     }
+   }
+   // 刻印の名札
+   for(const x of cx){
+     box(x-34,195,69,18,'#180d0f');frame(x-33,195,67,17,mid,aged);
+     diamond(x,215,1,mid)
+   }
+   tone(41,226,335,6,aged,shine,mid,aged);
+   for(let x of [45,371]){
+     disk(x,229,8,brown);disk(x,229,7,mid);disk(x,229,5,aged);disk(x,229,4,black);
+     disk(x,229,2,brass);dot(x-1,228,shine)
+   }
+   tone(55,216,307,26,aged,mid,brass,aged);
+   frame(55,216,307,27,'#9f6d3e',black);
+   for(let i=0;i<5;i++){
+     const x=208+(i-2)*60;box(x-29,218,58,22,'#180b0e');
+     frame(x-29,218,58,22,'#5c3926','#e5b872');diamond(x,229,2,'#69402e')
+   }
  }
  const cache=new WeakMap();
  function paint(ctx,images,create,s){
    const b=s.board;if(!b)return;
    if(!cache.has(create)){
-     const c=create(416,312);cabinet(c.getContext('2d'));cache.set(create,c)
+     const c=create(416,312);const g=c.getContext('2d');cabinet(g);stationary(g);cache.set(create,c)
    }
    ctx.save();ctx.scale(3,3);ctx.imageSmoothingEnabled=false;
    const {box,disk,diamond,frame,tone,glow}=tools(ctx);
    box(0,0,416,312,'#040309c7');ctx.drawImage(cache.get(create),0,0);
-   const count=tune[b.stage].length,active=b.note>=0&&b.now<b.until;
-   const player=b.phase==='play';
-   const n=player?b.pos:b.cursor;
-   roller(ctx,b,active);
-   text(ctx,({listen:'光る順番は……',next:'続きがある',miss:'もう一度……',play:'同じ順に押す'})[b.phase],208,104,13,b.phase==='miss'?'#ffb09a':'#ffe3ac');
+   const active=b.note>=0&&b.now<b.until,miss=b.phase==='miss';
+   const clue=b.hint?Math.min(3,1+b.misses):0;
+   const card=words[clue];
+   text(ctx,miss&&!clue?'（……留め金は　まだ動かない）':card[0],208,36,13.7,miss&&!clue?'#8e161d':'#682b1c');
+   for(let i=1;i<4;i++){
+     const y=39+19*i;
+     text(ctx,card[i],208,y,13.75,'#271510')
+   }
    for(let i=0;i<4;i++){
      const x=cx[i];
      if(active&&b.note===i){
-       const c=b.phase==='miss'?'#f88968':shine;
-       glow(x,169,61,b.phase==='miss'?'#e7423561':'#ffb244a0');
-       disk(x,168,38,c);disk(x,168,36,'#bb6e36');disk(x,168,34,c);
-       disk(x,168,31,'#6e3b24');disk(x,168,30,'#ffc36f');disk(x,168,27,'#fde6a0');
-       box(x-14,178,29,2,'#80512b');
-       sing(ctx,i,x,162);
-       for(let d of [-1,1]){
-         diamond(x+23*d,139,3,'#fffbe6');diamond(x+28*d,142,2,c);
-         diamond(x+29*d,192,2,c)
+       const c=miss?'#f88968':shine;
+       glow(x,160,57,miss?'#e7423561':'#ffb244a0');
+       disk(x,160,36,c);disk(x,160,34,'#bb6e36');disk(x,160,32,c);
+       disk(x,160,30,'#6e3b24');disk(x,160,29,'#ffc36f');disk(x,160,27,'#fde6a0');
+       box(x-14,170,29,2,'#80512b');sing(ctx,i,x,153)
+     }
+     if(b.index===i){
+       const y=113+r(Math.sin(s.t*5)*1.25);
+       for(let k=0;k<7;k++)box(x-6+k,y+k,13-2*k,1,k<1?'#fff5cd':'#ffcf74');
+       frame(x-33,195,67,17,shine,brass)
+     }
+     text(ctx,names[i],x,203.5,12.3,b.index===i?shine:'#e5cca6')
+   }
+   const shake=miss?r(1.9*Math.sin((b.reset-b.now)*41)*Math.max(0,(b.reset-b.now)-1)*2):0;
+   for(let k=0;k<5;k++){
+     const x=208+60*(k-2)+shake;
+     if(k<b.notes.length){
+       const n=b.notes[k],cur=k===b.notes.length-1&&active;
+       ctx.save();
+       if(cur&&!miss){
+         const k=Math.max(0,1-(b.now-b.last)/.16);
+         ctx.beginPath();ctx.rect(x-28,219,56,20);ctx.clip();
+         ctx.translate(0,r(k*k*20))
        }
-     }
-     if((player&&b.index===i)||(!player&&active&&b.note===i)){
-       const y=119+r(Math.sin(s.t*5)*1.25);
-       for(let k=0;k<7;k++)box(x-6+k,y+k,13-2*k,1,k<1?'#fff5cd':'#ffd684')
-     }
-   }
-   for(let k=0;k<count;k++){
-     const x=208+23*(k-(count-1)/2);
-     disk(x,225,6,'#190f10');disk(x,225,5,mid);disk(x,225,4,'#281a1c');
-     if(k<n){
-       const cur=k===n-1&&active;
-       if(cur)glow(x,225,13,'#f1b050a3');
-       disk(x,225,cur?5:4,cur?'#fffcd5':'#f1b75b')
+       tone(x-28,219,56,20,miss?'#6b181b':'#9d6737',miss?'#b33d32':'#edc683',miss?'#772423':'#ad7c48');
+       text(ctx,names[n],x,229.4,10.8,miss?'#fff3e6':'#281008');
+       ctx.restore();
+       if(cur)frame(x-28,219,56,20,shine,brass)
+     }else if(k===b.notes.length){
+       const a=.52+.3*Math.sin(s.t*4);
+       ctx.save();ctx.globalAlpha=a;diamond(x,229,4,brass);diamond(x,229,1,shine);ctx.restore()
      }
    }
-   for(let i=0;i<2;i++){
-     const x=146+126*i,sel=b.index===4+i;
-     tone(x-53,250,106,30,sel?'#764a2d':'#472923',sel?'#4c2a1d':'#25161a');
-     frame(x-53,250,106,30,sel?shine:mid,sel?brass:aged);
-     if(sel)for(let d of [-1,1])diamond(x+d*44,265,2,shine);
-     text(ctx,i?'戻る':'聴き直す',x,265,12,sel?shine:'#f7e5c6')
+   for(let i=0;i<3;i++){
+     const x=bx[i],sel=b.index===controls[i];
+     tone(x-48,251,96,30,sel?'#764a2d':'#472923',sel?'#4c2a1d':'#25161a');
+     frame(x-48,251,96,30,sel?shine:mid,sel?brass:aged);
+     if(sel)for(let d of [-1,1])diamond(x+d*40,266,2,shine);
+     const label=['一音戻す',clue?'紙に戻る':'考える','離れる'][i];
+     text(ctx,label,x,266,13,sel?shine:(!i&&!b.notes.length)?'#ae9077':'#f7e5c6')
    }
    ctx.restore()
  }
