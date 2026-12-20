@@ -90,7 +90,7 @@
       form.append(label, input);
       const submit = el('button', '回答する', 'quiz-primary'); submit.type = 'submit'; controls.append(submit);
     }
-    controls.append(button('わからない', 'quiz-secondary', () => finish('', true)));
+    controls.prepend(button('わからない', 'quiz-secondary', () => finish('', true)));
     form.append(controls);
     form.addEventListener('submit', e => { e.preventDefault(); if (!composing && input) finish(input.value); });
     root.append(form, feedback, next);

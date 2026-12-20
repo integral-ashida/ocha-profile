@@ -13,3 +13,4 @@
 @keyframes quiz-pop { from { transform:translateY(4px);opacity:.4; } to { transform:none;opacity:1; } }
 @keyframes quiz-burst { 0% { opacity:1;transform:rotate(var(--angle)) translateY(0); } 100% { opacity:0;transform:rotate(var(--angle)) translateY(-38px); } }
 @media(prefers-reduced-motion:reduce) { .quiz-success h3,.quiz-burst i { animation:none; } .quiz-burst { display:none; } }
+#quiz-room [hidden] { display:none; }

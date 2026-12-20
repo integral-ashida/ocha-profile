@@ -1,0 +1,69 @@
+body[data-section="zatsu"] {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.zatsu-page {
+  flex: 1;
+  width: min(100%, 880px);
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 84px) clamp(20px, 4vw, 36px) 80px;
+}
+.zatsu-page h1 {
+  margin: 0 0 16px;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1.35;
+}
+.zatsu-page p { margin: 0; color: var(--muted); line-height: 1.95; }
+.zatsu-list {
+  list-style: none;
+  padding: 0;
+  margin: clamp(32px, 5vw, 52px) 0 0;
+  border-top: 1px solid var(--ink);
+}
+.zatsu-list li { border-bottom: 1px solid var(--line); }
+.zatsu-list a {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 28px);
+  padding: 26px 12px 26px 0;
+  text-decoration: none;
+}
+.zatsu-list a::after {
+  content: "";
+  margin-left: auto;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: solid var(--accent);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.work-info { display: grid; gap: 4px; }
+.work-info strong { font-size: clamp(1.1rem, 3vw, 1.38rem); line-height: 1.55; }
+.work-info > span { color: var(--muted); font-size: .85rem; }
+.zatsu-list a:is(:hover, :focus-visible) { color: var(--accent); }
+.zatsu-list a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .2em; }
+/* 歩行用の画像の上段中央が、正面を向いた静止ポーズ。 */
+.game-cast { display: flex; flex: none; align-items: end; }
+.game-cast > span {
+  width: 64px;
+  height: 64px;
+  margin-inline: -5px;
+  background: center top / 300% 400% no-repeat;
+  image-rendering: pixelated;
+}
+.game-cast .akari { background-image: url("../yunagi/actors/akari.png"); }
+.game-cast .teru { background-image: url("../yunagi/actors/teru.png"); }
+.game-cast .sana { background-image: url("../yunagi/actors/sana.png"); }
+@media (max-width: 540px) {
+  .zatsu-page p { font-size: .9375rem; }
+  .game-cast > span { width: 32px; height: 32px; margin-inline: -2px; }
+  .work-info > span { font-size: .75rem; }
+  .zatsu-list a { padding: 20px 6px 20px 0; }
+}
+@media (max-width: 359px) {
+  .work-info strong { font-size: 1rem; }
+  .work-info > span { font-size: .6875rem; }
+}
