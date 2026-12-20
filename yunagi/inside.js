@@ -299,8 +299,9 @@ function interior(images,create,person){
    const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,m.shadow?'#040409':'#08080c');g.drawImage(floor,0,0);
    if(m.key==='spine')Beyond.under(g,images,s,t,m);
+   Freight.under(g,images,s,t,m);
    Thresholds.under(g,images,s,t,m);
-   let personStack=s.fx?.kind==='poison'?[]:[...s.kids];
+   let personStack=s.fx?.kind==='poison'||s.fx?.kind==='fifthMeal'?[]:[...s.kids];
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
    const floorY=o=>o.stair||o.flat?0:o.y;
    const sorted=m.items.filter(o=>!o.exit&&House.active(o,s)).concat(personStack).sort((a,b)=>floorY(a)-floorY(b));
@@ -314,7 +315,8 @@ function interior(images,create,person){
        continue
      }
      if(o.side||o.id==="wetPane"||o.id==="filmRack")continue;
-     if(o.art){if(Fright.prop(g,images,s,t,o))continue;if(!LateArt.object(g,images,s,t,o))Atelier.prop(g,images,s,t,o);continue}
+     if(o.id==='smallChair'){Emulsion.stool(g,o.x,o.y);continue}
+     if(o.art){if(Freight.prop(g,images,s,t,o))continue;if(Fright.prop(g,images,s,t,o))continue;if(!LateArt.object(g,images,s,t,o))Atelier.prop(g,images,s,t,o);continue}
      if(m.key==='east'&&o.id==='portrait'&&s.dusk.callDone){Atelier.prop(g,images,s,t,{...o,id:'missingWoman'});continue}
      if(o.seat!=null){SupperArt.seat(g,images,s,t,o);continue}
      if(o.plate!=null)continue;
@@ -324,6 +326,7 @@ function interior(images,create,person){
        continue
      }
      if(o.id==='floorKey'){SupperArt.key(g,images,s,t,o,spark);continue}
+     if(o.id==='veil'){Hallway.side(g,images,s,t,o);continue}
      let key=House.look(m,s,o);
      const img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height-(o.lift||o.raise||0)+(o.flat?17:0);
      const seen=s.examined[m.key+'/'+o.id]||0;
@@ -339,7 +342,7 @@ function interior(images,create,person){
        g.drawImage(img,o.x-(w>>1),o.y-h,w,h);
      }else g.drawImage(img,sx,sy);
      if(o.id==='sick'&&s.fx?.kind==='follow')Hallway.door(g,images,s,t);
-     if(o.id==='veil')Hallway.side(g,images,s,t,o);
+     
      if(m.shadow&&o.key==='oakDoor'){
         const state=s.fx?.kind;
         // 扉に小さな七宝のプレート。食堂はフォークとナイフ、応接間は肘掛け椅子。
@@ -407,8 +410,10 @@ function interior(images,create,person){
      else if(House.active(o,s)&&p.y>=o.y-8&&p.y<=o.y+22&&Math.abs(p.x-o.x)<=10)
        spark(g,o.x+(p.x>=o.x?-10:10),o.y-7,t)
    }
-   if(s.room==='east'||s.room==='upper'||s.room==='vest')Hallway.floor(g,images,s,t);
+   if(s.room==='east'||s.room==='upper'||s.room==='vest'||s.room==='pantry')Hallway.floor(g,images,s,t);
    LateArt.details(g,images,s,t,m);
+   if(m.key==='parlor'&&!s.dusk.photo)spark(g,138,122,t);
+   Emulsion.world(g,images,s,t,m,spark);
    g.drawImage(lightmap,0,0);
    if(m.shadow)nightLight(g,s,t,m,x,y);
    if(m.floor>=3){g.save();Atelier.light(g,images,s,t,m);g.restore();LateArt.over(g,images,s,t,m,x,y)}
@@ -418,7 +423,7 @@ function interior(images,create,person){
    }
    if(m.shadow)Fright.over(g,images,s,t,m,x,y);
    if(m.key==='spine')Beyond.over(g,images,s,t,m);
-   if(m.key==='supper')SupperArt.loose(g,s,t);
+   if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
    if(s.notice>0){
       // 床・人物と同じドット幅。最初だけ数ドット跳ねて、頭の上で静止。
@@ -430,6 +435,7 @@ function interior(images,create,person){
       rect(g,cx-2,cy+1,5,5,ivory);rect(g,cx-1,cy+6,3,3,ivory);
       rect(g,cx-1,cy+12,3,3,ivory)
    }
+   Freight.over(g,images,s,t,m);
    g.restore();return {x,y}
  }
  return render

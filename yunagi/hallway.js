@@ -1,143 +1,136 @@
 'use strict';
-// 廊下と踊り場。紗名が入った扉を、帰り道にも覚えておけるよう位置を変えない。
+// 紗名は姿のほかに声を借りる。踊り場の留め金は外から開けられない。
 const Hallway=(()=>{
  const sat=x=>Math.min(1,Math.max(0,x)),ease=(u,a=0,b=1)=>{let k=sat((u-a)/(b-a));return k*k*(3-2*k)};
  const rect=(g,x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
- function cover(s){
-   const f=s.fx;
-   if(f?.kind==='search')return 1-.085*Math.sin(Math.PI*sat((f.u-.513)/.096));
-   return f?.kind==='hide'?f.opening:f?.kind==='veil'?f.u:s.dusk.covered?1:0
- }
- function side(g,img,s,t,o){
-   if(o.id==='veil')drawVeil(g,img,s,t,o,cover(s))
- }
+ const closet={x:112,y:96};
+ function side(g,img,s,t,o){drawCloset(g,img,s,t,o)}
  function door(g,img,s,t){
-    const f=s.fx,landing=s.room==='upper',x=landing?328:s.room==='vest'?87:790;
-    let open=0,vibrate=0;
-    const pulse=(u,a,b)=>ease(u,a,a+.01)*(1-ease(u,b-.012,b));
-    if(!landing){
-       if(f?.kind==='follow')open=f.door;
-       else if(f?.kind==='ajar')open=ease(f.u,.08,.93);
-       else if(f?.kind==='press'){
-         vibrate=ease(f.u,.26,.31)*(1-ease(f.u,.35,.4));
-         open=ease(f.u,.345,.48)
-       }else if(f?.kind==='slam'||s.chase||f?.kind==='caught')open=1
-    }else if(s.searching){
-       const k=s.searching.time/s.searching.limit;
-       vibrate=pulse(k,.61,.655)+pulse(k,.82,.858)+pulse(k,.93,.96);
-       open=ease(k,.978,1)
-    }else if(f?.kind==='search'){
-       open=ease(f.u,.069,.119)*(1-ease(f.u,.906,.949))
-    }else if(f?.kind==='caught')open=1;
-    if(!open&&!vibrate)return;
-    const left=x-18,top=29,w=36,h=68;
-    const dest=left+Math.round(vibrate*Math.sin(t*57)*1.6);
-    g.save();
-    rect(g,left,top,w,h,'#060411');
-    for(let i=0;i<8;i++)rect(g,left+2,96-i,32,1,'rgba(69,47,64,'+(.48-.06*i)+')');
-    const wd=Math.round(w*(1-open*.96));
-    g.drawImage(img.oakDoor,5,13,36,68,dest,top,wd,h);
-    if(open>0)rect(g,dest+wd-1,top,1,h,'#311e21');
+    // 寝室に入る人影は暗い敷居に一度重なって消える。他の扉を閉じ込め演出に使わない。
+    if(s.room!=='east'||s.fx?.kind!=='follow')return;
+    const k=s.fx.door;
+    if(k<=0)return;
+    g.save();g.globalAlpha=k;
+    rect(g,772,29,36,68,'#060411');rect(g,771,29,1,68,'#3d2822');
     g.restore()
  }
- // 降りてきた側は鉄格子。右の戸は明莉から見て手前のため上端だけが見える。
- function gates(g,k){
-   const d=Math.round(ease(k)*26);
-   if(!d)return;
-   g.save();
-   g.beginPath();g.rect(26,209,50,27);g.clip();
-   const y=209+d-26;
-   rect(g,29,y,44,26,'#09081299');
-   for(let x=31;x<=71;x+=5){
-     rect(g,x-1,y,3,24,'#110e18');rect(g,x,y,1,22,'#776565');
-     rect(g,x-1,y,1,18,'#443544')
-   }
-   for(let h of [0,18,24]){
-     rect(g,28,y+h,46,4,'#130e1a');
-     rect(g,29,y+h,44,1,'#917566');
-     rect(g,29,y+h+1,44,1,'#56444b');
-     for(let x=31;x<=71;x+=10)rect(g,x,y+h+1,1,1,'#b19274')
-   }
-   g.restore();
-   g.save();
-   g.beginPath();g.rect(295,214,60,24);g.clip();
-   for(let r of [-1,1]){
-      const x=r===-1?263+Math.round(31*k):356-Math.round(31*k);
-      rect(g,x,214,31,25,'#21161f');rect(g,x+1,215,29,20,'#38212a');
-      rect(g,x+1,216,29,1,'#7f5740');rect(g,x+2,218,28,2,'#4f3035');
-      rect(g,x+4,221,23,15,'#1b1018');rect(g,x+6,223,19,12,'#432632');
-      rect(g,x+6,223,19,1,'#6c4039');
-      const h=x+(r===-1?27:2);
-      rect(g,h-2,226,5,6,'#1c1117');rect(g,h-1,226,3,4,'#a87944');
-      rect(g,h-1,226,2,1,'#d8a566')
-   }
-   g.restore()
+ function shade(g,t,k,x=112){
+    const mask=g.createRadialGradient(x,109,37,x,109,269);
+    mask.addColorStop(0,'#0a041300');mask.addColorStop(.7,'#0b03175e');mask.addColorStop(1,'#08040cd9');
+    g.save();g.globalAlpha=sat(k*(.94+.04*Math.sin(t*6.4)));rect(g,0,0,382,242,mask);g.restore()
  }
- function shade(g,t,k){
-   const mask=g.createRadialGradient(189,137,49,189,137,228);
-   mask.addColorStop(0,'#0a041300');mask.addColorStop(.76,'#09031352');mask.addColorStop(1,'#08040ccc');
-   g.save();g.globalAlpha=k*(.91+.08*Math.sin(t*6.4));
-   rect(g,0,0,382,242,mask);g.restore()
+ function stairwell(g,img,s,t){
+    const f=s.fx,p=s.kids[0];
+    if(f?.kind!=='snare')return;
+    const u=f.u,jump=ease(u,.22,.405),drag=ease(u,.546,.84);
+    // 逃げ降りた明莉を背後から捉えて、段の上の暗がりへ引きずり戻す。
+    if(u>.145){
+       const x=51+4*jump,y=45+96*jump-94*drag;
+       let feet=Math.max(0,y-50);
+       if(feet>1){
+          g.save();g.beginPath();g.rect(29,50,46,138);g.clip();
+          if(u<.45)Hunter.girl(g,img,x,y,t,0,jump*96);
+          else Hunter.girl(g,img,x,y,t,3,drag*94);
+          g.restore()
+       }
+    }
+    if(u>.4){
+       Hunter.trail(g,51,147,ease(u,.4,.58));
+       for(let i=0;i<10;i++){
+          const q=sat(.6+drag*10-i);if(!q)continue;
+          const x=50+2*Math.cos(i*3);
+          rect(g,x-6,144-9*i,Math.floor((10+i%3)*q),i%2?2:3,'#670b20');
+          rect(g,x+6,143-9*i,2,1,'#9f1731')
+       }
+    }
+ }
+ function search(g,img,s,t){
+    const u=s.fx.u;
+    const k=ease(u,.028,.39),r=ease(u,.31,.49);
+    const x=328-216*k,y=99+29*ease(u,.028,.116)-18*r;
+    if(u>.03){
+       g.save();g.globalAlpha=ease(u,.03,.087);
+       if(k<1)Hunter.run(g,img,x,y,216*k,t,-1);
+       else Hunter.girl(g,img,112+(u>.52&&u<.872?Math.round(Math.sin(113*u)):0),y,t,3,0);
+       g.restore()
+    }
+    shade(g,t,ease(u,0,.28))
+ }
+ function depart(g,img,s,t){
+   const u=s.fx.u;
+   // こちらを振り返る。鍵はそのあと右手の出口で使う。
+   const k=ease(u,.245,.711),q=ease(u,.698,.965);
+   const x=112+213*k,y=110+31*ease(u,.18,.31)+88*q;
+   g.save();g.globalAlpha=1-ease(u,.9,.974);
+   if(u<.15)Hunter.girl(g,img,112,110,t,3);
+   else if(u<.245)Hunter.girl(g,img,112,y,t,0);
+   else if(k<1)Hunter.run(g,img,x,y,k*213,t,1);
+   else Hunter.girl(g,img,325,y,t,0,q*88);
+   g.restore();
+   shade(g,t,(1-ease(u,.67,.98)),x)
  }
  function floor(g,img,s,t){
    const f=s.fx,p=s.kids[0],upper=s.room==='upper';
-   if(f?.kind!=='follow')door(g,img,s,t);
+   if(s.room==='pantry')return stairwell(g,img,s,t);
    if(s.room==='vest')return;
-   if(upper){
-     let k=0;
-     if(s.searching)k=ease(s.searching.time,0,.38);
-     else if(f?.kind==='search')k=1-ease(f.u,.95,1);
-     else if(f?.kind==='hide'&&f.entering)k=1;
-     else if(f?.kind==='caught')k=1;
-     gates(g,k);
-     if(s.searching){
-       const r=s.searching.time/s.searching.limit;
-       // 足音が近づくほど、扉の下の一条の明かりが遮られていく。
-       for(let j=0;j<23;j++){
-          const px=312-Math.round(j*.39);
-          const space=Math.round(j*.74);
-          rect(g,px,97+j,32+space,1,'rgba(247,195,131,'+((1-j/23)*.24)+')');
-          const footprint=ease(r,.38,.72);
-          for(let a of [0,1]){
-            const width=Math.round(footprint*(8+j*.43));
-            rect(g,px+4+a*16,97+j,width,1,'rgba(6,5,15,'+((1-j/23)*.67)+')')
-          }
-       }
-       shade(g,t,.24+.76*ease(r,.44,.995))
-     }
-   }
-   if(f?.kind==='caught'){
-      const dir=f.x>p.x?-1:1;
-      const a=f.jump??ease(f.u,.015,.36);
-      const x=f.x+(p.x+dir*9-f.x)*a,y=f.y+(p.y-f.y)*Math.min(1,a*2);
-      Hunter.run(g,x,y,a*Math.hypot(p.x-f.x,p.y-f.y),t,dir);return
+   if(f?.kind==='seized'){
+      const u=f.u,a=f.jump,dir=f.x>p.x?-1:1;
+      const x=f.x+(p.x-dir*5-f.x)*a,y=f.y+(p.y-f.y)*a;
+      if(u>.08){
+        // 衝撃を受けた足元を軸にその場で倒れる。立ち姿はこの間だけ非表示。
+        const side=p.x<40?1:p.x>340&&upper?-1:dir;
+        const k=ease(u,.08,.34),dx=p.x+side*Math.round(k*8);
+        const dy=p.y+Math.round(k*4);
+        if(u>.24){
+           const spread=ease(u,.24,.79);
+           Hunter.trail(g,dx+side*20,dy-1,spread,side);
+           for(let i=-7;i<=7;i++){
+              const h=Math.max(0,Math.round(spread*(9-Math.abs(i)*.74+Math.cos(i+1))));
+              rect(g,dx+side*(23+i),dy-4,1,h,'#640a1c')
+           }
+        }
+        g.save();
+        g.translate(Math.round(dx),Math.round(dy));
+        g.rotate(k*side*1.5707963);
+        g.drawImage(img.akari,32,side>0?32:64,32,32,-16,-31,32,32);
+        g.restore();
+        if(k>.77){
+           const b=ease(u,.27,.48);
+           rect(g,dx+side*(27+6*b),dy-6+Math.cos(b*3)*5,3,2,'#a82e25');
+           rect(g,dx+side*(27+6*b),dy-6+Math.cos(b*3)*5,3,1,'#f97c55')
+        }
+        Hunter.girl(g,img,x,y,t)
+      }else Hunter.run(g,img,x,y,Math.min(1,a)*Math.hypot(p.x-f.x,p.y-f.y),t,dir);
+      return
    }
    if(s.room==='east'){
-      if(f?.kind==='press'||f?.kind==='slam'){
-        Hunter.rise(g,img,s,t)
-      }else if(s.chase){
-        const h=s.chase;
-        if(h.stride===194)Hunter.stand(g,h.x,h.y,t,-1);
-        else Hunter.run(g,h.x,h.y,h.stride,t,-1)
+      if(['press','borrow','slam'].includes(f?.kind))Hunter.trace(g,img,s,t);
+      if(s.chase){
+         const h=s.chase;
+         if(!h.stride)Hunter.girl(g,img,h.x,h.y,t);
+         else Hunter.run(g,img,h.x,h.y,h.stride,t,-1)
       }
       return
    }
-   if(f?.kind==='hide'){
-     drawVeil(g,img,s,t,{key:'mist',x:112,y:94},cover(s));
+   if(!upper)return;
+   if(f?.kind==='hide')drawCloset(g,img,s,t,closet,true);
+   if(f?.kind==='search')return search(g,img,s,t);
+   if(f?.kind==='gone')return depart(g,img,s,t);
+   if(f?.kind==='letIn'){
+      const u=f.u;
+      if(u<.438)Hunter.girl(g,img,112,110-27*ease(u,.22,.43),t,3,30*ease(u,.22,.43));
+      if(u>.35)drawCloset(g,img,s,t,closet,true);
+      shade(g,t,.9);return
    }
-   if(f?.kind==='search'&&f.u>=.096&&f.u<.924){
-      const u=f.u,k=ease(u,.11,.382),v=ease(u,.715,.916);
-      const yy=99+22*ease(u,.11,.189)-22*ease(u,.858,.92);
-      const lean=ease(u,.419,.539)*(1-ease(u,.57,.636));
-      const xx=130-18*lean;
-      g.save();g.globalAlpha=ease(u,.096,.15)*(1-ease(u,.898,.92));
-      if(u<.382)Hunter.run(g,303-173*k,yy,173*k,t,-1);
-      else if(u<.653)Hunter.stand(g,xx,yy-6*lean,(u-.382)*7.85,-1,true);
-      else if(u<.715)Hunter.turn(g,154,yy,(u-.653)/.062);
-      else Hunter.run(g,178+172*v,yy,172*v,t,1);
-      g.restore()
+   if(s.searching){
+      const q=sat(s.searching.time/s.searching.limit);
+      if(q>.77){
+         const k=ease(q,.77,1);g.save();g.globalAlpha=ease(k,0,.23);
+         Hunter.girl(g,img,328,95+26*k,t,0,k*26);
+         g.restore()
+      }
+      shade(g,t,.45+.45*q)
    }
-   if(f?.kind==='search')shade(g,t,ease(f.u,0,.21)*(1-ease(f.u,.8,1)))
  }
- return {side,cover,floor,door}
+ return {side,floor,door,cover:()=>1}
 })();

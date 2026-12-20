@@ -387,7 +387,7 @@ const SupperArt=(()=>{
  }
  function seat(g,images,s,t,o){
    const d=s.dusk,idx=o.seat,gone=!!d.gone;
-   const id=gone||d.pick===idx?null:d.seats[idx];
+   const id=gone||d.pick===idx||(s.fx?.kind==='fifthMeal'&&d.seats[idx]===1)?null:d.seats[idx];
    const back=!!d.turned||(s.fx?.kind==='turn'&&s.fx.u>=turn.chairs);
    // 作り直すのは座らせる人形や料理が変わったときだけ。
    const source=images.littleKey;
@@ -462,6 +462,23 @@ const SupperArt=(()=>{
      rect(a-1,h-1,3,3,'#6d402b');dot(a,h,'#f8ca82');dot(a-i,h-j,'#c4975e')
    }
    span(x,y+10,-2,2,'#a36747');
+   // 献立の折り目の下にもう一行増える。四度目だけ縁の紙に一対の歯形。
+   if(s.dusk.mealTrips===4||gone&&s.dusk.mealTrips===3){
+     const bite=s.dusk.mealTrips===4;
+     for(let i=0;i<17;i++){
+       const c=bite?'#9e2831':'#7b5542';
+       if(i===3||i===7||i===13)continue;
+       dot(x-10+i,y+8+(i%3===0?1:0),c);
+       if(i%2===1)dot(x-10+i,y+9,c)
+     }
+     if(bite){
+       for(const h of [-6,-3]){
+         rect(x+h-1,y+13,3,4,'#bd9365');
+         rect(x+h,y+13,2,4,'#4a2626');
+         dot(x+h+1,y+12,'#a35241')
+       }
+     }
+   }
    // 鍵は献立の額縁の下に仕込まれている。留め金が左右に離れる。
    const u=s.fx?.kind==='turn'?s.fx.u:0;
    const gap=s.dusk.turned?10:Math.max(0,Math.min(10,Math.round((u-turn.chairs)*80)));
@@ -509,56 +526,189 @@ const SupperArt=(()=>{
    else spark(g,x-6,y-3,t);
    g.restore()
  }
- // 食べ終わった椅子に、赤い糸だけが引っ掛かっている。
- // 明莉が振り向くと椅子に座っていたときの顔へ戻る。
- function loose(g,s,t){
-    if(!s.dusk.gone||s.dusk.escapedHare)return;
-    const {rect:r,dot,sprite}=tools(g),a=s.rush?.type==='hare'?s.rush:s.fx?.kind==='cotton'?s.fx:null;
-    const round=Math.round,ink='#170f1c';
-    if(!a){
-       for(let i=0;i<22;i++){
-          let x=75+round(2*Math.sin(i*.32))+Math.min(0,i-11);
-          dot(x,149-i,'#962831');if(i<4)dot(x+1,149-i,'#d34644')
+ // 五度目だけ、うさぎの椅子が空いている。飛び乗るまでいつものぬいぐるみ。
+ const snout=[
+   '...KK.............KK...',
+   '..KmlK...........KmlK..',
+   '..KlqlK.........KlqlK..',
+   '..KlrqK.........KqrlK..',
+   '...KqqK.........KqqK...',
+   '...KlqK.........KqlK...',
+   '...KlelK.......KlelK...',
+   '...KmerK.......KremK...',
+   '...KmerlK.....KlremK...',
+   '....KmmllKKKKKllmmK....',
+   '....KlwwwwwwwwwlllK....',
+   '...KllwwlllllllllllK...',
+   '..KmlmDDmmlllmmDDmlmK..',
+   '..KmDkkkDDmmmDDkkkDmK..',
+   '.KmdkkwkkDmamDkkwkkdmK.',
+   '.KmdkkkkkDmmmDkkkkkdmK.',
+   '.KmDqkkkqllnllqkkkqDmK.',
+   '.KmdmmmmllnbnllmmmmdmK.',
+   '..KaDaalmmlllmmlladaK..',
+   '...KKdddDDaaaDDdddKK...',
+   '.....KKKKKKKKKKKKK.....'
+ ];
+ const wound='#8f1931',drop='#bd3545',velvet='#510e21',night='#190a18';
+ const fall=[
+   '..............KKKKKK.............',
+   '.......KKKKKKKmbmrmK...KKKKKK....',
+   '......KmmmmmiKbbarrKKKKbiimrK....',
+   '.....KmmiiillDbrrmbbbiimmmrK.....',
+   '....KbmiKaammDrmbabKKKKKKKK......',
+   '..KrbbKmmmiilDrmaarbKilllrrKK....',
+   '.KbbabmbmllllKbbmabK.dillmrrK....',
+   '..KKKbKmmammiDrbabbbK.KKKKKK.....',
+   '....KaamillllDmrbbbaK............',
+   '....KimmKKKKKKKKKKKK.............',
+   '...KmmdK.........................',
+   '..KmmKK..........................',
+   '...KK............................'
+ ];
+ const blouse={K:'#241220',b:'#692331',r:'#aa4441',a:'#823637',m:'#d99e74',d:'#804537',i:'#f1cb98',l:'#fff0d1',D:'#482334'};
+ const round=Math.round, pi=Math.PI;
+ function fifth(g,img,s){
+    const {rect:r,dot,sprite,span}=tools(g),u=s.fx.u;
+    const t=(a,b)=>Math.min(1,Math.max(0,(u-a)/(b-a)));
+    const ease=(a,b)=>{const q=t(a,b);return q*q*(3-q*2)};
+    const jump=t(.27,.38),hit=ease(.396,.438),kick=ease(.447,.464)*(1-ease(.47,.56));
+    const chew1=ease(.518,.552)*(1-ease(.555,.586));
+    const stagger=ease(.478,.68),slump=ease(.602,.673);
+    const landing=t(.58,.745),spit=t(.806,.884);
+    const x=round(s.kids[0].x),y=round(s.kids[0].y);
+    const dark=ease(.235,.41)*.48;
+    const shadowW=round(7-4*Math.sin(pi*jump)+3*chew1-3*Math.sin(pi*landing));
+    const shadowX=round(17*landing),shadowY=round(-34+33*jump+3*landing);
+    r(shadowX-shadowW,shadowY,2*shadowW+1,2,'#0b041383');
+    r(shadowX-shadowW+2,shadowY-1,2*shadowW-3,4,'#0b041355');
+    g.save();g.translate(x,y);g.imageSmoothingEnabled=false;
+    // 明莉の足元の陰と血溜まり。肉体の着地より半拍遅れて床の溝を伝う。
+    if(dark){
+       const v=g.createRadialGradient(0,-17,31,0,-17,185);
+       v.addColorStop(0,'#0b081400');v.addColorStop(.66,'rgba(34,7,29,'+dark*.66+')');
+       v.addColorStop(1,'rgba(5,2,11,'+dark+')');
+       r(-x,-y,308,297,v)
+    }
+    const stain=ease(.562,.835);
+    const ripple=ease(.68,.97);
+    if(stain>0){
+       for(let j=-5;j<=5;j++){
+          const w=round((1-(j/6)**2)*stain*15);
+          if(w<1)continue;
+          span(-11,j,-w-1,w,'#290d1b');
+          span(-11,j,-w,w-1,j<-1?velvet:'#65132a');
+          if(j%4===1)span(-11,j,-w-1-round(ripple*7),-2,'#76162d')
        }
-       r(62,127,5,2,'#ec8873');if(Math.sin(t*4)>.55){r(63,125,1,5,'#ffdac9');r(61,127,5,1,'#fff9d4')}
-       return
+       for(let i=0;i<24;i++){
+          const a=i*2.4,dy=round(stain*Math.sin(a)*7),dx=round(stain*Math.cos(a)*15);
+          dot(-12+dx,dy+1,i%3?velvet:wound)
+       }
     }
-    let hop=Math.max(0,Math.sin(Math.PI*a.cycle)),k=a.size;
-    const x=round(a.x),y=round(a.y),f=round(4*hop);
-    const contact=a.hit||0;
-    g.save();g.translate(x,y);
-    g.fillStyle='#08020ac4';g.beginPath();g.ellipse(0,0,10+k*4,4,0,0,Math.PI*2);g.fill();
-    g.translate(0,-f);
-    if(k<.05){sprite(0,-10,rabbit,dolls[1].front);g.restore();return}
-    // 断ち切れた縫い糸と縫い目。前足が落ちてから顎が開く。
-    const sine=Math.sin(t*18),dir=a.sign||1;
-    let jaw=round(k*(7+hop*4+contact*3));
-    g.translate(0,-8-jaw);g.scale(dir,1);
-    for(let d of [-1,1]){
-      let reach=round(6+k*(9+5*hop+contact*10));
-      for(let j=0;j<=reach;j++){
-        let u=j/reach,yy=round((jaw+6+f)*(1-(1-u)**2)-4*Math.sin(u*Math.PI));
-        r(d*j-2,yy-2,5,6,ink);r(d*j-1,yy-1,3,4,'#79525a');r(d*j-1,yy-1,2,2,j%5===1?'#4e3138':'#c79474');
-        if(j===reach){r(d*j-3,yy,7,3,ink);for(let i=0;i<3;i++)r(d*(j+i)-1,yy+i,3,1,'#d7a47c')}
-      }
+    r(-8,-2,16,3,'#140d1ca6');r(-6,-3,12,5,'#14071875');
+    // 髪を飲み込む前はいつもの後ろ姿。首元まで噛んだあと膝が折れる。
+    const twitch=(u>.369&&u<.424?Math.sign(Math.sin(u*310)):0)+round(2*kick);
+    if(hit<.55){
+       g.drawImage(img.akari,32,96,32,32,-16+twitch,-31,32,32)
+    }else if(slump<.61){
+       g.save();g.translate(twitch-round(4*stagger),round(stagger*2));
+       g.rotate(-stagger*.82);
+       g.drawImage(img.akari,32,114,32,14,-16,-13,32,14);
+       r(-5,-12,10,2,'#eed6b8');r(-3,-14,6,4,velvet);
+       r(-2,-13,4,3,wound);r(-1,-13,2,1,'#e39e79');
+       for(let j=0;j<4;j++)r(-3+2*j,-12,1,round((2+3*(j%2))*stagger),wound);
+       g.restore()
+    }else{
+       r(-17,0,30,3,'#1c081bb5');
+       sprite(-3,-1-round(2*Math.sin(pi*t(.676,.716))),blouse,fall)
     }
-    g.save();g.scale(1+k*.67,1+k*.62);
-    sprite(0,-5,rabbit,dolls[1].front.slice(0,11));g.restore();
-    let w=round(4+k*5);
-    for(let j=0;j<jaw+3;j++){
-       const z=w-round(j*.32);r(-z-1,j-2,z*2+3,1,'#531827');r(-z,j-2,2*z+1,1,'#170915')
+    // 縫い目が開いて、下あごが帽子のように頭全体を覆う。胴は軌道の後ろを追う。
+    const arms=round(ease(.292,.365)*3);
+    const a=round(17*landing+twitch*(1-landing));
+    const b=round(-43+12*jump-8*Math.sin(pi*jump)+23*landing-7*Math.sin(pi*landing)+2*hit+2*chew1);
+    const bite=t(.318,.37)*(1-hit);
+    const chew=t(.409,.428)*(1-ease(.55,.63));
+    const rest=round(ease(.77,.795)*2*(1-ease(.8,.827)));
+    const w=round(8+3*bite);
+    const mouth=round(bite*14+5*chew+2*chew1);
+    g.save();g.translate(a,b);
+    if(u<.317||u>=.692){
+       const shot=u<.317, crouch=shot?round(2*t(.24,.27)*(1-jump)):rest;
+       if(!shot&&u>=.883){
+          // 残ったリボンと髪留めだけが赤い。
+          r(-6,7,13,2,velvet);
+          for(let i=0;i<9;i++)dot((i*7%17)-7,7+(i*3%5),wound)
+       }
+       const face=dolls[1].front.slice();
+       if(u>.174){
+          face[7]='.KlllkkllkkllK.';face[8]='.KlllklllkllmK.';
+          if(u>.66){
+             face[9]='.KmqqmbrbmqqmK.';face[10]='..KmmbrbbmmmK..';
+             face[11]='...KarbrbbaK...';face[12]='..KlKbrwprKlK..';
+             face[13]='..KwmKblrKmwK..'
+          }
+       }
+       sprite(0,crouch,rabbit,face);
+       if(!shot){
+          r(-3,crouch+1,6,1,night);r(-3,crouch+2,3,1,wound);
+          if(!spit){r(-4,crouch+2,4,1,'#d44e3f');dot(-1,crouch+3,'#ffb28d')}
+       }
+    }else{
+       const jaw=round(3+mouth);
+       // 縫い目と歯は左右対称にしない。開いたときには頭の両側にだけ歯がかかる。
+       // 広がる唇に沿って、髪のうち実際に覆われた位置だけを内側に戻す。
+       for(let j=0;j<=jaw;j++){
+          const v=j/jaw;
+          const edge=Math.max(2,w-round((v-.42)**2*18));
+          span(0,j,-edge-2,edge+2,night);
+          span(0,j,-edge,edge,'#410f1d');
+          span(0,j,-edge+1,edge-1,night);
+          const width=edge-1-round(t(.408,.421)*edge),sy=31+b+j;
+          if(width>0&&sy>=0&&sy<18){
+            g.drawImage(img.akari,48-width+a-twitch,96+sy,2*width,1,-width,j,2*width,1)
+          }
+          for(const dir of [-1,1]){
+             const f=dir*edge;
+             span(0,j,f-1,f+1,dir<0?'#dca295':'#9e776e');
+             dot(f-dir,j,j%3===1?'#ecc9a1':'#744041');
+             dot(f-2*dir,j,j%5===2?drop:velvet);
+             if(j>2&&j<jaw-3&&(j+(dir===1?1:0))%4===0){
+                dot(f-2*dir,j,'#e6cdaf');dot(f-3*dir,j,'#aa866e')
+             }
+          }
+       }
+       sprite(0,-9,rabbit,snout);
+       span(0,jaw,-w+5,w-5,'#dab49f');span(0,jaw+1,-w+6,w-6,'#754552');
+       for(let j=-6;j<7;j+=3){
+          const k=round((6-Math.abs(j))/3);
+          r(j,1,2,1,'#c26f64');r(j,2,1,2+(j%2===0?1:0),'#f7e3bd');
+          if(mouth>5)r(j,jaw-4+k,1,2,'#e7ba97')
+       }
+       for(let dir of [-1,1]){
+          const dx=(2+arms)*dir;
+          r(dx-2,jaw-1,4,5,night);r(dx-1,jaw-1,3,4,'#d6aca2');
+          r(dx-1,jaw+2,2,1,'#fff2cd')
+       }
+       if(u>.414){
+          span(0,jaw,-6,6,velvet);r(-5,jaw,7,1,drop);
+          for(let i=0;i<4;i++)r(-5+i*3,jaw+1,1,1+round((1+Math.sin(i*9))*3*chew),wound)
+       }
     }
-    for(let i=-w+1;i<w;i+=3){r(i,-2,2,1,'#b48667');r(i,-1,1,2+(i%2===0?1:0),'#f3dcbe')}
-    r(-w+1,jaw+1,2*w-2,2,'#cca28d');
-    for(let i=-w+3;i<w-2;i+=3)r(i,jaw-1,1,2,'#d4b78b');
-    for(const d of [-1,1]){
-      r(4*d-2,-7,5,4,ink);r(d*4-1,-7,3,5,ink);dot(4*d,-6,'#ff7460');
-      r(4*d,-8,1,2,'#613331');r(4*d,-4,1,3,'#621223');
-      let h=round(7+(sine+d)*2);
-      for(let j=0;j<h;j++)dot(w*d+round(Math.sin(j*.47+t*8)),j,'#b8343e')
+    g.restore();
+    // 飛沫は全部同時に止めず、少しずつ床に落とす。
+    if(u>.417)for(let i=0;i<30;i++){
+       const v=t(.417+(i%5)*.002,.49+(i%7)*.022);
+       if(v===0)continue;
+       const xx=round((i&1?1:-1)*v*(10+25*Math.abs(Math.cos(i*7))));
+       const yy=round(-16+(15+(i*13%17)-7)*v-(8+(i*19%13))*Math.sin(v*pi));
+       const col=i%2?velvet:v<.77?drop:wound;
+       r(xx,yy,v<.58||i%4===0?2:1,i%3===0?2:1,col)
     }
-    if(k>.1){r(-4,jaw+3,8,3,'#8b2430');r(-3,jaw+3,3,1,'#e14939')}
+    if(spit){
+       const ax=round(14-9*spit),ay=round(-3+13*spit-5*Math.sin(pi*spit)-1.8*Math.sin(pi*t(.89,.948)));
+       r(ax-1,ay,6,2,night);r(ax,ay,4,1,'#ff6852');dot(ax+1,ay,'#ffd5a9')
+    }
     g.restore()
  }
- return {seat,hold,card,key,turn,loose}
+ return {seat,hold,card,key,turn,fifth}
 })();

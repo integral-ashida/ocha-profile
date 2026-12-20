@@ -69,6 +69,7 @@ const Thresholds=(()=>{
     glow(g,164,180,59,'#ffc77331')
  }
  function under(g,img,s,t,m){
+    if(['dispatch','sorting','printway'].includes(m.key)){for(const o of m.items)if(o.side)gate(g,o,s,t);return}
     if(!['arc','studio','four','archive','attic','dark','nursery','row'].includes(m.key))return;
     if(m.key==='arc'){
       wall(g,img.passWall,128,207,177,93,'#2420384d');
@@ -87,16 +88,11 @@ const Thresholds=(()=>{
     }else if(m.key==='four'){
       wall(g,img.nightWall,250,145,350,89,'#5a222739');
       wall(g,img.nightWall,146,302,186,66,'#2c173947');
-      // 子ども部屋へ続く廊下の低い位置に、色鉛筆で描いた小鳥。
-      for(const [x,c] of [[202,'#998853'],[225,'#426795'],[253,'#996445']]){
-         b(g,x,281,6,4,c);b(g,x+4,279,4,4,c);b(g,x+6,280,1,1,'#19151c');b(g,x+8,281,2,1,'#cd9459');
-         b(g,x-3,280,4,3,c);b(g,x+2,285,1,2,'#b88b55');b(g,x+4,285,1,2,'#b88b55')
-      }
       for(let i=0;i<3;i++){
          const x=290+i*114;
          g.drawImage(img.mist,x-20,69,40,67);
          g.save();g.beginPath();g.rect(x-19,71,37,65);g.clip();
-         g.globalCompositeOperation='color';b(g,x-19,71,37,65,'#ef835c');g.restore();
+         g.globalCompositeOperation='color';b(g,x-19,71,37,65,s.dusk.dawn?'#78b8c5':'#ef835c');g.restore();
          if(s.thirdStart){
            const u=(s.t-s.thirdStart);
            // 低い位置を走る影。窓を跨ぐ一瞬は壁の陰に入り、３枚目だけでこちらを振り向く。
@@ -113,10 +109,10 @@ const Thresholds=(()=>{
              g.restore()
            }
          }
-         glow(g,x,109,54,'#ff7c425b');
+         glow(g,x,109,54,s.dusk.dawn?'#b7f4ff54':'#ff7c425b');
          for(let j=0;j<86;j++){
             if(j%23>20)continue;
-            for(let dx of [-16,2])b(g,x+dx-j*.35,145+j,15,1,'rgba(255,143,76,'+(.224*(1-j/86))+')')
+            for(let dx of [-16,2])b(g,x+dx-j*.35,145+j,15,1,(s.dusk.dawn?'rgba(187,244,255,':'rgba(255,143,76,')+(.224*(1-j/86))+')')
          }
       }
       glow(g,196,339,53,'#df925922')

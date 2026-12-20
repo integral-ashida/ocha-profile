@@ -1,70 +1,73 @@
 'use strict';
-// 踊り場の引き幕。幅と裾の遅れが同じコマは再利用し、窓の向こうの描画には触れない。
-const veilFrames=new WeakMap();
-function drawVeil(g,images,s,t,o,k){
- if(s.room!=='upper'||o.key!=='mist')return;
- const n=Math.round(Math.max(0,Math.min(1,k))*32);
- let frames=veilFrames.get(images);
- if(!frames){frames=[];veilFrames.set(images,frames)}
- if(!frames[n]){
-   const c=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(69,96);
-   c.width=69;c.height=96;
-   const h=c.getContext('2d'),u=n/32;
-   h.translate(34,0);
-   const ink='#0a0c1c',chain='#918c8c',silver='#d6d3bc',bronze='#58464a';
-   const box=(x,y,w,d,col)=>{h.fillStyle=col;h.fillRect(x,y,w,d)};
-   // 古い銀のレールと、左右の端に揃いの飾り金具。
-   box(-31,9,63,4,'#0c0b17');box(-31,10,63,1,'#a09279');box(-31,11,63,1,'#594341');
-   for(const side of [-1,1]){
-     h.save();h.scale(side,1);
-     box(29,8,4,6,ink);box(28,9,6,4,ink);box(29,9,4,4,'#77655c');
-     box(32,10,2,2,'#8e8176');box(30,8,2,2,silver);box(29,10,1,2,chain);
-     // 紐は布の外に残す。握ると房が少し下がり、裾が遅れて揃う。
-     const tail=52+Math.round(10*u);
-     box(30,13,2,tail-12,ink);box(30,13,1,tail-12,chain);
-     for(let y=17;y<tail;y+=6)box(30,y,1,1,silver);
-     box(29,tail,3,7,'#3f3134');box(28,tail+5,5,6,'#261a28');
-     box(29,tail+1,3,3,'#997851');box(30,tail,1,2,'#ead890');
-     box(29,tail+4,3,1,'#f0d399');box(29,tail+6,3,4,'#af8a57');
-     box(30,tail+6,1,5,'#efd898');
-     const ring=18-Math.round(18*u);
-     for(let j=0;j<5;j++){
-       const x=ring+Math.round(j*(26-ring)/4);
-       box(x,9,2,7,ink);box(x,10,1,5,'#b7a483');box(x+1,9,1,3,bronze)
-     }
-     // つまみの位置から下で折り目が扇形に広がる。開き切った時は中央のガラスを出す。
-     const dye=['#10132d','#171e42','#1d2950','#263960','#304771','#415b85','#516995'];
-     for(let y=14;y<=94;y++){
-       const depth=(y-14)/80;
-       const x=1-u;
-       const arch=Math.sin(Math.PI*depth);
-       const widthChange=depth*4*Math.sin(Math.PI*u);
-       const a=Math.round((17+4*arch-1.5*depth)*x+widthChange);
-       const b=27+Math.round((depth*depth*2-arch)*x);
-       const w=b-a+1;
-       // ガラスに落ちる影。
-       if(y>=17&&y<=89)box(a-1,y,w+2,1,'#03071473');
-       for(let i=a;i<=b;i++){
-         const q=(i-a)/w;
-         const p=q*(2.35+1.24*u)+.18+Math.sin(depth*5+q*8)*.065*x;
-         const fold=p-Math.floor(p);
-         const end=93+Math.round(Math.sin(p*Math.PI*2-.7)*1.25)-Math.round(q*2*x);
-         if(y>end)continue;
-         let tone=fold<.15?0:fold<.30?1:fold<.47?2:fold<.59?3:fold<.71?5:fold<.82?4:fold<.94?3:1;
-         if(y<18||y>85||i>b-2)tone=Math.max(0,tone-1);
-         if(y>20&&y<59&&fold>=.59&&fold<.68)tone=6;
-         let c=dye[tone];
-         if(i===a||i===b||y===end||y===14)c=ink;
-         else if(y===end-3||y===17)c=tone>2?'#adafa9':'#555870';
-         else if(y===end-5)c=tone>2?'#636c87':'#303957';
-         else if(i===a+1)c=depth<.6?'#a8b2b8':'#787f98';
-         else if(i===a+2)c='#253253';
-         box(i,y,1,1,c)
+// 踊り場のクローゼット。客室に隠れていた紗名と同じ家具を使う。
+// 壁際に固定し、物色中・隠れた時・留め金を外した時の見え方を分ける。
+function drawCloset(g,img,s,t,o,front=false){
+  const f=s.fx,x=o.x,y=o.y,r=Math.round;
+  const clamp=k=>Math.min(1,Math.max(0,k));
+  const ease=(v,a,b)=>{let k=clamp((v-a)/(b-a));return k*k*(3-2*k)};
+  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(r(x),r(y),w,h)};
+  let u=f?.u||0,open=0,shake=0;
+  if(f?.kind==='hide')open=f.opening;
+  if(f?.kind==='closet')open=f.opening;
+  if(f?.kind==='search'&&u>.51&&u<.88)shake=Math.sin((u-.51)*139)*Math.sin((u-.51)*8.49);
+  if(f?.kind==='letIn')open=ease(u,.02,.28)*(1-ease(u,.37,.47));
+  g.save();
+  const xx=x+r(shake),top=y-71;
+  if(!front){
+    box(x-22,y-3,45,5,'#120e1659');box(x-18,y-2,36,6,'#100c0e44');
+    if(open>.015){
+       // 片側の框を折り畳む。閉じかけの瞬間に全開の扉が左右へ飛ばないようにする。
+       const side=r(10*open);
+       g.drawImage(img.open,12,0,50,71,x-25,top,50,71);
+       if(side>0){
+         g.drawImage(img.open,0,0,12,71,x-24-side,top,side+2,71);
+         g.drawImage(img.open,62,0,12,71,x+22,top,side+2,71);
+       }
+       if(f?.kind==='closet'&&open>.88){
+         box(x+21,top+32,4,3,'#3d2719');box(x+21,top+33,5,1,'#e7b67e');
+         box(x+23,top+32,1,1,'#fff2a2')
+       }
+    }
+  }
+  if(open<.015){
+    if(!front||f?.kind==='hide'||f?.kind==='letIn'){
+       if(!front)g.drawImage(img.wardrobe,x-26,top);
+       else g.drawImage(img.wardrobe,0,4,52,67,x-26,top+4,52,67)
+    }
+  }else if(open<1){
+    // 開扉状態の絵の外縁は、開いたときに左右へ向く扉の厚み。
+    const w=r(20*(1-open));
+    if(w>0){
+       g.drawImage(img.wardrobe,6,7,20,54,x-20,top+7,w,54);
+       g.drawImage(img.wardrobe,26,7,20,54,x+20-w,top+7,w,54)
+    }
+  }
+  if(shake){
+     box(xx-2,top+35,4,2,'#4d281e');box(xx-2,top+34,2,2,'#e5b263');
+     box(xx+1,top+35,1,1,'#ffda84')
+  }
+  if(s.searching&&!front){
+    const k=g.createRadialGradient(x,y-36,1,x,y-36,50);
+    k.addColorStop(0,'#ffc6701c');k.addColorStop(1,'#ffc67000');box(x-51,y-79,102,97,k)
+  }
+  if(f?.kind==='letIn'&&u>=.46){
+     const q=ease(u,.46,.91);
+     const tint=['#4f091e','#6a0d23','#781129','#540d22','#430a1d'];
+     for(let j=0;j<27;j++) {
+       const i=j-13;
+       const drop=Math.sqrt(1-i*i/196)*(10+Math.cos(i*.44)*2+1.5*Math.sin(i*.86+2));
+       const q1=clamp(1.88*q-Math.abs(i+3)*.057);
+       const h=r(drop*q1);
+       if(h>0){
+         box(x+i,y-2,1,h+1,tint[(j+2)%5]);
+         box(x+i,y+1,1,Math.max(0,h-3),'#540922');
+         if(h>3)box(x+i,y+h,1,1,'#3c091c');
        }
      }
-     h.restore()
-   }
-   frames[n]=c
- }
- g.drawImage(frames[n],o.x-34,o.y-94)
+     if(q>.63){
+        box(x-4,y+7,3,1,'#aa3343');box(x-11,y+9,2,1,'#570d1f');
+        box(x+1,y+12,1,1,'#831129');box(x+12,y+7,1,1,'#800d22')
+     }
+  }
+  g.restore()
 }

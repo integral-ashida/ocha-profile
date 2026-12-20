@@ -486,7 +486,7 @@ const Plates=(()=>{
    text(g,str,x,y,12,sel?'#ffe0a1':'#eedbc0')
  }
  function paint(ctx,images,create,s){
-   const b=s.board;if(!b)return;
+   const b=s.solvedPanes||s.board;if(!b)return;
    const t=s.t||0;
    ctx.save();ctx.scale(3,3);ctx.imageSmoothingEnabled=false;
    const {box,frame,glow}=art(ctx);
@@ -503,6 +503,7 @@ const Plates=(()=>{
        box(39,20,338,225,'#0e0a0b');frame(39,20,338,225,'#ad8c62','#665036');
        frame(42,23,332,219,'#695037','#ae9161');
        ctx.drawImage(sheet(create,'lantern',328,215,house),44,25);
+       double(ctx,images,s,t);
        ctx.save();ctx.globalAlpha=.038+.014*Math.sin(t*7)+.011*Math.sin(t*12);
        box(44,25,328,215,'#ffe6bd');ctx.restore();
        for(let j=1;j<=19;j++){
@@ -518,29 +519,15 @@ const Plates=(()=>{
    ctx.drawImage(sheet(create,b.type,416,312,g=>wood(g,windows)),0,0);
    if(windows){
      title(ctx,'幻灯と同じ　灯りをともせ',98);
-     // 投影を見終えたときの記録。目標と、自分の操作で動く窓を示す。
-     for(const [cx,tag] of [[66,'幻灯'],[350,'連動']]){
-       box(cx-21,100,43,62,'#130e11');frame(cx-21,100,43,62,'#a78054','#735033');
-       text(ctx,tag,cx,112,10.3,'#ecc992');
-       for(let j=0;j<6;j++){
-         const xx=cx-16+j%3*12,yy=123+(j/3|0)*16;
-         const on=cx===66?target[j]:b.index<6&&Math.abs(j%3-b.index%3)+Math.abs((j/3|0)-(b.index/3|0))<=1;
-         if(on)glow(xx+4,yy+6,11,'#fcb85555');
-         box(xx,yy+2,9,11,on?'#ffd388':'#2b2731');
-         box(xx+2,yy,5,2,on?'#ffdf95':'#3d3540');
-         if(cx===350&&j===b.index)frame(xx-1,yy-1,11,15,'#fff6da','#fff6da');
-         box(xx+4,yy+1,1,12,'#60422a');box(xx,yy+5,9,1,'#60422a');
-       }
-     }
      for(let i=0;i<6;i++){
        const on=b.lights[i],x=winX[i%3],y=winY[i/3|0];
        ctx.drawImage(sheet(create,on?'lit':'dark',64,72,g=>pane(g,32,36,on,true)),x-32,y-36);
-       if(i===b.index){
+       if(!s.solvedPanes&&i===b.index){
          highlight(ctx,x-30,y-37,61,71);
          for(let d of [-1,1])diamond(ctx,x+d*30,y,gold,2)
        }
      }
-     text(ctx,'押した窓と　上下左右の窓が反転する',208,233,11.5)
+     if(s.solvedPanes){ctx.restore();return}
    }else{
      title(ctx,'古い写真から　順に押す',88);
      for(let i=0;i<4;i++){
@@ -555,12 +542,82 @@ const Plates=(()=>{
        if(num>=0)text(ctx,'１２３４'[num],x,211,16,'#33211e');
        else box(x-4,210,8,1,brass)
      }
-     if(b.wrong)text(ctx,'４枚とも　ろうそくは同じ一本だ',208,239,11,'#ffbf96');
+     if(b.wrong)text(ctx,'留め金は　動かない',208,239,11,'#ffbf96');
      else if(b.order.length)text(ctx,'選んだ写真は　もう一度押すと外れる',208,239,10.5,'#cfb494');
    }
    button(ctx,153,112,windows?'最初に戻す':'選び直す',b.index===(windows?6:4));
    button(ctx,275,96,'戻る',b.index===(windows?7:5));
    ctx.restore()
  }
- return {start,input,hit,paint}
+ // 赤いランプの下でガラスに浮き上がる像。
+ function bath(g,img,s,t,x,y){
+   const {box,frame,line,fade,glow,rnd}=art(g,143);
+   const u=s.fx.u,fix=s.fx.kind==='fixPlate';
+   const q=(a,b)=>clip((u-a)/(b-a),0,1),visible=q(0,.12)*(1-q(.89,1));
+   const ink=fix?1:q(.22,.70),tint=fix?'#9d483f':'#732c39';
+   const make=(w,h)=>{
+     const c=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(w,h);
+     c.width=w;c.height=h;return c
+   };
+   g.save();g.translate(x,y);g.globalAlpha=visible;
+   box(0,0,416,312,'#080108db');
+   glow(180,45,251,'#bd353b62');
+   box(86,69,245,185,'#130911');frame(85,66,246,187,'#2b1014','#541d22');
+   fade(86,68,244,178,'#a97466','#613233');frame(87,69,242,176,'#e6a985','#965850');
+   box(92,75,232,163,'#301017');box(95,78,226,158,tint);
+   frame(95,78,226,158,'#501524','#d47d5e');frame(97,80,222,154,'#582228','#de8e77');
+   fade(99,82,218,150,'#4e1b20',fix?'#6a3132':'#3e1623');
+   glow(220,114,81,'#fa4e342f');
+   g.save();
+   const bob=r(8*q(.82,.94)-12*(1-q(.03,.24)));
+   g.translate(0,bob);
+   const plate=sheet(make,'development',328,215,house);
+   box(117,98,183,121,'#230a1599');
+   box(115,94,183,122,'#f1b497');box(116,95,181,120,'#3e1e27');
+   g.save();g.globalAlpha=visible*ink;
+   g.drawImage(plate,119,97,175,114);
+   box(119,97,175,114,'#ab262a50');
+   // 下の中央のガラスだけに、ありえない被写体。
+   g.save();g.globalAlpha*=fix?1:q(.60,.72);g.beginPath();g.rect(198,174,18,20);g.clip();
+   g.drawImage(img.akari,32,fix?0:96,32,32,197,173,22,22);
+   g.restore();g.restore();
+   line(116,94,237,94,'#ffd1b6');
+   // ピンセットの二つの先が、乾板の縁にかかる。
+   for(let i=0;i<3;i++){
+     line(104+i,49,131+i,105,['#471e28','#ce9279','#833c35'][i]);
+     line(118+i,70,135+i,107,['#35171e','#efb79e','#8d4e49'][i])
+   }
+   g.restore();
+   for(let n=0;n<80;n++){
+     const px=104+rnd(196),py=86+rnd(141),cy=r(1.5*Math.sin(t*4+n));
+     box(px,py+cy,1+rnd(6),1,n%3?'#ffc3ad27':'#3d091b5d')
+   }
+   for(let n=0;n<6;n++){
+     const k=(u*1.7+n*.28)%1;
+     const w=68*k,h=w*.45;
+     for(let i=0;i<43;i++){
+       const a=i*.15;
+       box(192+Math.cos(a)*w,143+Math.sin(a)*h,3,1,'rgba(255,198,157,'+(1-k)*.25+')')
+     }
+   }
+   box(191,237,34,8,'#582725');frame(191,237,34,8,'#623030','#bf8a60');
+   for(const xx of fix?[205,210]:[207])box(xx,239,2,4,'#c48d67');
+   g.restore()
+ }
+ // 中央の窓。現像皿で見た明莉が、こちらへ向き直る。
+ function double(ctx,images,s,t){
+   if(s.dusk.burnt)return;
+   const age=t-(s.board.startAt??t);
+   const turn=age<.76?3:age<.94?2:0;
+   const {box}=art(ctx);
+   ctx.save();ctx.beginPath();ctx.rect(194,178,29,34);ctx.clip();
+   ctx.drawImage(images.akari,32,turn*32,32,32,191,181,34,34);
+   if(turn===0&&age>1.4){
+     box(204,192,2,3,'#23121c');box(210,192,2,3,'#23121c');
+     for(const xx of [204,211])box(xx,195,1,Math.min(5,r((age-1.4)*5)),'#7c0915')
+   }
+   for(let xx of [202,213])box(xx,178,1,34,'#432220');
+   box(194,191,29,1,'#54291f');ctx.restore()
+ }
+ return {start,input,hit,paint,bath}
 })();

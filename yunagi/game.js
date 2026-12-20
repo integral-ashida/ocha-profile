@@ -56,7 +56,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=yugure22r';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=yugure23r';document.head.appendChild(node)
     });
     return backup
  }
@@ -65,7 +65,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=yugure22r',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=yugure23r',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -95,6 +95,7 @@
    if(s.menu?.title&&s.menuAlpha<.45)info='';
    else if(prologueOnly&&s.mode==='threshold')info=s.t-s.thresholdAt>=1.35?'タップ　タイトルに戻る':'';
    else if(prologueOnly&&s.mode==='play'&&!s.menu)info='タップ　移動・調べる｜明莉をタップ　メニュー';
+   else if(s.mode==='over')info='';
    else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
    else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｅ　閉じる';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
@@ -113,7 +114,7 @@
    info=info.replace(/｜/g,'　｜　');
    const pack=el('pocket');
    if(pack)pack.hidden=prologueOnly||!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
-   const cue=prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
+   const cue=s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
    if(id===old)return;
@@ -122,7 +123,7 @@
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
  }
  // 出現の演出中に押された方向キーも、離されていなければ逃走の一歩目に使える。
- const buffering=()=>['slam','filmOut','otherSide','atPane','cotton'].includes(s.fx?.kind);
+ const buffering=()=>['slam','filmOut','otherSide','atPane'].includes(s.fx?.kind);
  function clearMoves(){
    for(const code of held)if(!code.startsWith('Shift'))held.delete(code)
  }
@@ -175,7 +176,7 @@
    else if(s.board){
      let b=s.board;
      if(b.type==='family')game.boardKey('ok');
-     else game.boardKey((b.type==='music'?MusicBox:Plates).hit(b,...pt))
+     else game.boardKey(Plates.hit(b,...pt))
    }
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
    else{

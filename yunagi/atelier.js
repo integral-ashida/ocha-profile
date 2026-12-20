@@ -677,13 +677,13 @@ const Atelier=(()=>{
      glow(g,91,116,59,'#ff41412b')
    }else if(k==='four'||k==='attic'){
      const w=m.items.find(o=>o.id==='sunset');
-     box(g,0,0,m.w,m.h,'#64233616');
-     if(w)beam(g,w.x,w.y,t,m.h-w.y,false)
+     box(g,0,0,m.w,m.h,d.dawn?'#6fddff0c':'#64233616');
+     if(w)beam(g,w.x,w.y,t,m.h-w.y,!!d.dawn)
    }else if(k==='glass'){
      const w=m.items.find(o=>o.id==='lastMirror');
      if(w&&d.broken)beam(g,w.x,w.y,t,m.h-w.y,true);
      else if(w){glow(g,w.x,w.y+1,126,'#ab6c5431');glow(g,w.x,w.y-26,56,'#e8ad8321')}
-   }else if(k==='nursery'){
+   }else if(k==='nursery'&&!d.dawn){
      // 磨りガラスなので枝と窓枠の暗さを保ちながら、空の色だけを映す。
      const w=m.items.find(o=>o.key==='mist');
      if(w){

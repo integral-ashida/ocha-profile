@@ -74,7 +74,7 @@ function stageRenderer(canvas,images,create,layer=null){
    m.rows.forEach(([label,fn,off],i)=>{
       const y=272+127*i,sel=i===m.index,col=off?'#928c83':sel?'#ffe2a3':cream;
       boxes.push([167,y,914,i===3?120:123]);
-      if(i===3){if(sel){diamond(C-94,y+66,7,gold);diamond(C+94,y+66,7,gold)}word(label,C,y+80,40,col);return}
+      if(i===3){const pad=Math.max(94,Array.from(label).length*20+28);if(sel){diamond(C-pad,y+66,7,gold);diamond(C+pad,y+66,7,gold)}word(label,C,y+80,40,col);return}
       if(sel){fill(171,y,906,120,'#f6d68e12');diamond(209,y+60,8,gold)}
       word('記録　'+['一','二','三'][i],248,y+73,34,col,'left',400);
       fill(403,y+24,1,72,'#dac7985a');
@@ -115,34 +115,6 @@ function stageRenderer(canvas,images,create,layer=null){
  }
  const names=['あかり','てる','さな'];
  // 鉛筆の線は印画紙の余白に残る。文字は書き順に一画ずつ。
- const pencil=[
-  [[0,12],[6,12],[17,9]],[[11,3],[10,10],[5,27],[3,33]],
-  [[17,17],[22,15],[29,15],[26,18]],[[15,24],[15,27],[18,30],[28,30],[30,29]],
-  [[24,5],[27,9]],[[30,3],[33,6]]
- ];
- const inkLines=[...pencil,...pencil.map(l=>l.map(([x,y])=>[x+42,y+2])),
-  [[85,8],[86,19],[88,25],[92,29],[97,21]],[[105,10],[110,15],[114,24]],
-  [[123,10],[131,10],[149,7]],[[126,17],[132,18],[148,15]],
-  [[138,1],[138,7],[140,24],[139,31],[135,34],[129,33],[126,30],[128,26],[133,25],[143,27],[152,33]]
- ];
- function pencilNote(u){
-   ctx.save();ctx.translate(548,807);ctx.rotate(-.018);
-   ctx.lineJoin='round';ctx.lineCap='round';
-   inkLines.forEach((l,i)=>{
-     let k=Math.min(1,Math.max(0,u*inkLines.length-i));
-     if(!k)return;
-     let f=k*(l.length-1);
-     for(let a=0;a<2;a++){
-       ctx.beginPath();ctx.moveTo(l[0][0],l[0][1]+a);
-       for(let j=1;j<l.length&&j<=f+1;j++){
-          let [x,y]=l[j-1],r=Math.min(1,f+1-j);
-          ctx.lineTo(x+(l[j][0]-x)*r,y+(l[j][1]-y)*r+a)
-       }
-       ctx.strokeStyle=a?'#56302c59':'#3f2426bd';ctx.lineWidth=a?1.26:2.72;ctx.stroke()
-     }
-   });
-   ctx.restore()
- }
  function paint(s){
    boxes=[];
    if(s.cine){
@@ -150,16 +122,19 @@ function stageRenderer(canvas,images,create,layer=null){
      camera={x:0,y:0};
      if(s.cine.cut==='home'&&s.ending==='special')LateArt.phone(ctx,images,create,s)
    }else camera=scene(s,s.t);
+   if(s.solvedPanes)Plates.paint(ctx,images,create,s);
    if(s.board){
      ctx.save();
      if(s.board.type==='family')LateArt.family(ctx,images,create,s);
-     else (s.board.type==='music'?MusicBox:Plates).paint(ctx,images,create,s);
+     else Plates.paint(ctx,images,create,s);
      ctx.restore()
    }
    title(s);
-   if(s.fx?.kind==='returnPrint'){Emulsion.paint(ctx,images,create,s);if(s.fx.note)pencilNote(s.fx.note)}
+   if(s.fx?.kind==='returnPrint'){Emulsion.paint(ctx,images,create,s);}
    if(s.blackout)fill(0,0,1248,936,'rgba(8,9,8,'+s.blackout+')');
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
+   if(s.mode==='over'){Emulsion.over(ctx,s);return}
+   if(s.fx?.kind==='inspectPrint')Emulsion.paint(ctx,images,create,s);
    if(s.room&&s.mode!=='film'&&!s.line&&!s.menu&&s.labelUntil>s.t&&s.fade<.8&&!s.finish){
       ctx.save();ctx.globalAlpha=(1-s.fade)*Math.min(1,(s.labelUntil-s.t)*2);
       fill(36,32,126,58,'#0b1015d9');fill(36,32,2,58,gold);word(s.roomLabel,99,73,31);ctx.restore()
@@ -280,7 +255,7 @@ function stageRenderer(canvas,images,create,layer=null){
    if(s.line){
      let [i,str]=s.line,a=s.visible.split('\n'),y=685;
      const twoLines=str.includes('\n');
-     if(!s.cine&&s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
+     if(!s.solvedPanes&&!s.cine&&s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
      if(i!=null)word(s.voice?'さな　（１階から）':s.fromUp?'てる　（上の階から）':s.onPhone&&i===2?'さな　（電話）':names[i],94,y+65,45,(s.voice||s.onPhone&&i===2||s.fromUp)?'#c2dafa':'#ffda8d','left',400);
      a.forEach((l,j)=>word(i===null||str.startsWith('（')?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left',400));
@@ -290,7 +265,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v22',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v23',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);

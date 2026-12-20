@@ -217,36 +217,23 @@ const Venom=(()=>{
     const f=s.fx;
     if(f?.kind!=='poison')return;
     const u=sat(f.u),p=s.kids[0],ix=f.plate||0,table=77+ix*77;
-    const x=R(p.x),y=R(p.y);
-    const q=tools(g);
+    const x=R(p.x),y=R(p.y),q=tools(g);
+    // 机の位置、床板、画角は最後まで動かさない。口に運んだ物の色を一瞬残す。
     g.save();g.imageSmoothingEnabled=false;
-    const tr=g.getTransform();
-    // 元の歩行座標と食卓が一緒に画角に残るよう、カメラの中心を寄せる。
-    const contact=ease(u,.031,.289),swallow=ease(u,.317,.446);
-    const fade=ease(u,.684,.791),close=(contact*.62+swallow*.38);
-    const zoom=1+close*2.74-.88*fade;
-    const focusX=x+(table-x)*(.23+.20*fade);
-    const focusY=y-18+5*swallow-fade*(23+Math.max(0,y-216)*.58);
-    const px=R(208+(x+tr.e-208)*(1-contact)+(x-focusX)*zoom);
-    const py=R(156+(y+tr.f-156)*(1-contact)+(y-focusY)*zoom*contact);
-    const shock=sin(u*53)*3*(u>.43&&u<.477?1:0)+sin((u-.677)*78)*7*(u>.677&&u<.728?1-ease(u,.681,.728):0);
-    const ox=px-R(x*zoom),oy=py-R(y*zoom)+R(shock);
-    // 拡大する前に髪や頬を描いておく。１ドットの間に地の色が漏れないように。
-    const dark=.1*contact+.19*swallow+.085*fade;
-    q.b(-tr.e,-tr.f,416,312,'rgba(19,8,20,'+dark+')');
-    watcher(g,s,q,u,ix,table);
-    g.save();g.translate(x,y);
+    const blackout=ease(u,.27,.63)*.49;
+    if(blackout){
+      const v=g.createRadialGradient(x,y-23,27,x,y-23,214);
+      v.addColorStop(0,'#05031200');
+      v.addColorStop(.5,'rgba(27,3,17,'+blackout*.58+')');
+      v.addColorStop(1,'rgba(10,2,14,'+blackout+')');
+      q.b(0,0,308,297,v)
+    }
+    for(let i=0;i<3;i++){
+      const delay=.033*abs(i-ix);
+      watcher(g,s,q,u-delay,i,77+77*i)
+    }
+    g.translate(x,y);
     girl(g,img,f,q,x-table>17);
-    g.restore();
-    g.setTransform(1,0,0,1,0,0);
-    // 卓と人物の両方を同じ画角で寄る。
-    g.drawImage(g.canvas,R(ox-tr.e*zoom),R(oy-tr.f*zoom),R(416*zoom),R(312*zoom));
-    const v=g.createRadialGradient(208,144,29,208,144,240);
-    const v1=contact*.6+swallow*.28;
-    v.addColorStop(0,'#07040b00');v.addColorStop(.54,'rgba(19,3,17,'+(v1*.29)+')');
-    v.addColorStop(1,'rgba(4,2,9,'+v1+')');
-    q.b(0,0,416,312,v);
-    if(u>.429&&u<.478)q.b(0,0,416,312,'rgba(111,0,6,'+(.26*(1-ease(u,.43,.478)))+')');
     g.restore()
   }
   return {paint}
