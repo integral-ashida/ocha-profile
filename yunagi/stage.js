@@ -119,7 +119,7 @@ function stageRenderer(canvas,images,create,layer=null){
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
    if(s.room&&s.mode!=='film'&&!s.line&&!s.menu&&s.labelUntil>s.t&&s.fade<.8&&!s.finish){
       ctx.save();ctx.globalAlpha=(1-s.fade)*Math.min(1,(s.labelUntil-s.t)*2);
-      fill(36,32,335,62,'#0b1015d9');fill(36,32,3,62,gold);word(s.roomLabel,203,76,31);ctx.restore()
+      fill(36,32,126,58,'#0b1015d9');fill(36,32,2,58,gold);word(s.roomLabel,99,73,31);ctx.restore()
    }
    if(s.mode==='threshold'){ctx.save();ctx.globalAlpha=.85;word('　▷　',C,834,39);ctx.restore()}
    // 電話は決定を待つ。応答後も通話中の名前欄は通常と同じ大きさ・太さ。
@@ -141,9 +141,17 @@ function stageRenderer(canvas,images,create,layer=null){
      bg.addColorStop(0,'#1a2938');bg.addColorStop(.49,'#163041');bg.addColorStop(1,'#0e121f');layer(330,506,bg);
      for(let i=0;i<4;i++)fill(-148+i*6,-228-i*3,4,5+i*3,'#aebac6');
      fill(115,-237,29,13,'#a6b5bf');fill(118,-234,23,7,'#233040');fill(118,-234,16,7,'#a6b5bf');fill(145,-234,3,7,'#a6b5bf');
-     word('着 信 中',0,-133,29,'#bbd6da','center',400);
-     word('瀬底　紗名',0,-36,52,'#fcfaf6','center',400);
-     ctx.translate(0,151);
+     word('着 信 中',0,-174,26,'#bfdcda','center',400);
+     // 紗名が自由帳に描いた自分の顔。通話の相手だけに出す。
+     ctx.save();
+     ctx.translate(0,-65);
+     ctx.beginPath();ctx.arc(0,0,86,0,2*Math.PI);
+     ctx.fillStyle='#f6e4be';ctx.fill();ctx.clip();
+     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+     ctx.drawImage(images.sanaNote,-84,-83,168,168);
+     ctx.restore();
+     word('瀬底　紗名',0,83,45,'#fcfaf6','center',400);
+     ctx.translate(0,170);
      for(let i=0;i<2;i++){
        let u=(s.t*.66+i*.5)%1;
        ctx.strokeStyle='rgba(160,214,197,'+(1-u)*.46+')';ctx.lineWidth=2;
@@ -159,20 +167,20 @@ function stageRenderer(canvas,images,create,layer=null){
      fill(0,0,1248,936,'rgba(2,4,9,'+Math.min(.66,u*4.6)+')');
      panel(42,685,1164,229);
      const old=Kan.玄関[0][1],next=Yoi.目的;
-     word(old.slice(0,Math.ceil(u*60)),89,780,45,'#fffaf0','left',400);
-     const end=ctx.measureText('ふたり').width;
+     word(old.slice(0,Math.ceil(u*52)),89,780,45,'#fffaf0','left',400);
+     const end=ctx.measureText(old).width;
      for(let pass=0;pass<2;pass++){
-       let p=Math.max(0,Math.min(1,(u-.27-pass*.102)*10));
+       const p=Math.max(0,Math.min(1,(u-.29-pass*.082)/.052));
        if(p<=0)continue;
        ctx.save();ctx.beginPath();
-       for(let j=0;j<58*p;j++){
-         const k=pass?57-j:j;
-         const x=77+(end+30)*k/57,y=767-k*.24+Math.sin(j*.31)*1.5+pass*6+Math.sin(j*13)*.7;
+       for(let j=0;j<=Math.ceil(96*p);j++){
+         const f=Math.min(j/96,p),k=pass?1-f:f;
+         const x=78+(end+24)*k,y=759-6*k+pass*12+Math.sin(k*8+pass)*.65+Math.sin(j*4.13)*.34;
          if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
        }
-       ctx.strokeStyle=pass?'#d33338':'#be2427';ctx.lineWidth=pass?4:6;ctx.lineCap='round';ctx.stroke();ctx.restore()
+       ctx.strokeStyle=pass?'#e62d31':'#d42329';ctx.lineWidth=pass?5:6;ctx.lineCap='round';ctx.stroke();ctx.restore()
      }
-     word(next.slice(0,Math.max(0,Math.floor((u-.60)*31))),89,849,45,'#fffaf0','left',400);
+     word(next.slice(0,Math.max(0,Math.floor((u-.55)*43))),89,851,45,'#fffaf0','left',400);
      if(s.mode==='goal'){ctx.fillStyle='#fffae6';ctx.beginPath();let y=880+3*Math.sin(s.t*5);ctx.moveTo(1147,y-7);ctx.lineTo(1162,y+6);ctx.lineTo(1177,y-7);ctx.fill()}
    }
    if(s.mode==='drawVeil'){
@@ -214,7 +222,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v18',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v19',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);ctx.restore()

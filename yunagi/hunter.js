@@ -1,175 +1,349 @@
 'use strict';
-// 進行方向のいちばん先に伸びた指が当たり位置。画面の拡大率にかかわらず館と同じ１ドットで描く。
+// 呼び鈴の女。１コマ４８×６０。左右とも伸ばした指の先が x、床が y。
 const Hunter=(()=>{
-  const W=66,H=45,Y=41,TAU=Math.PI*2;
-  const cache=new WeakMap();
-  const ink='#0b0a15', shadow='#0905119e';
-  const skins=[
-    [ink,'#3c3043','#695569','#8d8096','#ac9eaf'],
-    [ink,'#4b394f','#89748a','#bfa8b0','#dfcbd0']
-  ];
-  // 前髪と跳ねた毛先。青白い反射光は髪の上の面だけ。
-  const hair=[
-    '.......#####.......',
-    '.....##23332##.....',
-    '....#334445333#....',
-    '...#23444544433#...',
-    '..#2344343344332#..',
-    '..#3434332234322#..',
-    '.#343342221233232#.',
-    '.#323322221232322#.',
-    '#23223222112222221#',
-    '#21232121111221221#',
-    '#2#21211#111121221#',
-    '#1#2#a1#1111211221#',
-    '#1##cdba#121111121#',
-    '##.#dccb#111121211#',
-    '#..#cbbb#211211121#',
-    '...#bac#121#111211#',
-    '....#ba#11#.#111#1#',
-    '.....###1#..#11#.#.',
-    '.......##...#1#....',
-    '.......#....##.....'
-  ];
-  const hairInk={'#':ink,'1':'#171421','2':'#272434','3':'#383447','4':'#49465c','5':'#635e70',
-                 a:'#665162',b:'#b6979c',c:'#dbbfba',d:'#ffe3ce'};
-  // 袖のない水色の服。脇のボタンとプリーツ、二色で縁取った裾。
-  const dress=[
-    '...#####....................',
-    '..#87667###.................',
-    '.#887566567###..............',
-    '#6656545567667####......##..',
-    '#35543#4577657776666####7#..',
-    '#234356#4565678777777887#...',
-    '.#234455#444556677666657#...',
-    '..#12334#345556654433458#...',
-    '...##122#4556777766556688#..',
-    '.....##1#3345566667777778#..',
-    '.......#22334444555667768#..',
-    '.......#24455667776665568#..',
-    '........#344556667776657#...',
-    '........#223344455566768#...',
-    '.........#33444555564568#...',
-    '.........#22333444556678#...',
-    '..........##22334566678#....',
-    '............####244688#.....',
-    '................#######.....'
-  ];
-  const cloth={'#':ink,'1':'#181629','2':'#232442','3':'#33365a','4':'#475276','5':'#5c709a','6':'#8098be','7':'#aac3da','8':'#d1e0e4'};
-  const clamp=a=>Math.min(1,Math.max(0,a));
-  const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
-  function make(ctx,i,still){
-    const c=ctx.canvas.ownerDocument?.createElement('canvas')||new ctx.canvas.constructor(W,H);
-    c.width=W;c.height=H;
-    const g=c.getContext('2d');
-    g.translate(0,Y);g.imageSmoothingEnabled=false;
-    function box(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
-    function dot(x,y,col){box(x,y,1,1,col)}
-    // 境界は半透明にせず、骨の軸からの距離で１画素単位の陰影をつける。
-    function bone(a,b,r0,r1,p){
-      const dx=b[0]-a[0],dy=b[1]-a[1],d2=dx*dx+dy*dy||1;
-      for(let y=Math.floor(Math.min(a[1],b[1]))-4;y<=Math.max(a[1],b[1])+4;y++){
-        for(let x=Math.floor(Math.min(a[0],b[0]))-4;x<=Math.max(a[0],b[0])+4;x++){
-          const u=clamp(((x-a[0])*dx+(y-a[1])*dy)/d2);
-          const ex=x-a[0]-dx*u,ey=y-a[1]-dy*u;
-          const r=r0+(r1-r0)*u,d=Math.hypot(ex,ey);
-          if(d>r)continue;
-          const lum=-(.75*ex+ey);
-          dot(x,y,p[d>r-.81?0:lum>.68?4:lum>-.14?3:lum>-.63?2:1])
-        }
-      }
-    }
-    function art(map,p,x,y,flutter){
-      for(let row=0;row<map.length;row++)for(let col=0;col<map[row].length;col++){
-        const key=map[row][col];
-        if(key!=='.')dot(x+col,y+row+(flutter?flutter(col,row):0),p[key])
-      }
-    }
-    const f=i/(still?20:24),w=TAU*f;
-    // 遠い手と近い手を交互につき、指を畳んで持ち上げ、体ごと床を引き寄せる。
-    const bob=still?0:Math.cos(2*w-.55);
-    const lift=still?smooth((Math.sin(w-1.2)+.12)*1.2):0;
-    const lean=still?1-lift:Math.sin(2*w-.6);
-    const sx=29+Math.round(lean*1.7),sy=-16-Math.round(1.5*bob+lift*3);
-    const headX=sx-18,headY=sy-11-Math.round(still?5*lift:1.4*Math.sin(w*2-.92));
-    const swing=p=>{
-      const u=(f+p)%1;
-      if(u<.59)return {x:u/.59*30,h:0};
-      const a=(u-.59)/.41;return {x:30*(1-smooth(a)),h:Math.sin(a*Math.PI)*8}
-    };
-    const a=still?{x:0,h:0}:swing(0),b=still?{x:32,h:0}:swing(.5);
-    const lead=Math.min(a.x,b.x);
-    const ax=Math.round(a.x-lead),bx=Math.round(b.x-lead);
-    function hand(x,y,k,h){
-      const p=skins[k],bend=Math.round(h*.43);
-      const line=(x0,y0,x1,y1,col)=>{
-        const d=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);
-        for(let j=0;j<=d;j++)dot(x+x0+(x1-x0)*j/d,y+y0+(y1-y0)*j/d,col)
-      };
-      for(let pass=0;pass<2;pass++)for(let j=0;j<4;j++){
-        const lo=[0,3,7,11][j],mi=[1,4,7,10][j];
-        const l=[1,2,2,1][j]-bend;
-        const color=pass?p[j<2?4:3]:ink;
-        line(6,-5-pass,mi,-4-pass,color);line(mi,-4-pass,lo,l-1-pass,color);
-        dot(x+lo,y+l-1,pass?p[3]:ink);
-        if(!pass)dot(x+lo,y+l,ink);
-      }
-      box(x+3,y-7,7,3,p[1]);box(x+4,y-7,5,2,p[3]);box(x+5,y-8,3,2,p[4]);
-      dot(x+7,y-4,p[2]);dot(x+4,y-4,p[4]);
-    }
-    function arm(x,h,k){
-      const p=skins[k],y=(k?0:-5)-Math.round(h);
-      const shoulder=[sx+(k?2:-3),sy+1];
-      const elbow=k?[36+Math.round(-.05*x+1.4*lean),-30-Math.round(.06*x+lift*3+h*.55)]:
-        [10+Math.round(-.095*x+lean),-31-Math.round(.06*x+h*.46+lift*3)];
-      const palm=[x+6,y-7];
-      if(h<3)box(x+1,k?1:-4,11,1,shadow);
-      bone(shoulder,elbow,3.44,2.17,p);
-      bone(elbow,palm,2.36,1.92,p);
-      box(elbow[0]-1,elbow[1]-1,2,1,p[4]);
-      hand(x,y,k,h)
-    }
-    // 小さなサンダルは着地させず、遅れて左右に揺れる。
-    function leg(k){
-      const p=skins[k],wave=still?0:Math.sin(w+(k?0:Math.PI));
-      const x=(k?53:56)+Math.round(1.5*wave),y=(k?0:-5)-Math.round(1.3*wave);
-      const gold=k?'#af9381':'#6d5a68';
-      const knee=k?[52,y-5]:[48,y-12];
-      bone([39,-10],knee,3.36,2.65,p);
-      bone(knee,[x+3,y-3],2.67,2.15,p);
-      box(x+2,y-6,4,5,ink);box(x+4,y-4,4,5,ink);
-      box(x+3,y-5,2,3,p[3]);box(x+2,y-4,4,1,gold);
-      box(x+4,y-3,2,2,p[2]);box(x+5,y-1,2,1,p[3]);
-      box(x+6,y-4,1,3,gold);box(x+7,y-2,1,2,gold)
-    }
-    box(7,-1,49,2,'#0b07144e');box(13,-3,47,3,'#09071452');
-    box(23,-5,32,4,'#09071485');box(30,-4,28,5,'#0b0615b7');
-    box(35,1,19,1,'#07051373');
-    leg(0);leg(1);arm(ax,a.h,0);
-    bone([sx-8,headY+13],[sx+3,sy+2],4.15,4,skins[0]);
-    bone([sx-6,headY+12],[sx+3,sy],2.6,3.2,skins[1]);
-    art(dress,cloth,sx-2,sy-2,(j,row)=>Math.round(((-16-sy)*.81+Math.sin(w*2-j*.3)*(still?.25:1.15))*(j/22)));
-    box(sx+1,sy+1,1,1,'#f3e3c8');dot(sx+4,sy+3,'#ded5c7');
-    art(hair,hairInk,headX,headY);
-    dot(headX+5,headY+12,ink);dot(headX+5,headY+13,'#211326');dot(headX+5,headY+14,ink);
-    dot(headX+4,headY+16,'#463043');dot(headX+5,headY+16,ink);
-    if(still&&lift>.76)dot(headX+5,headY+13,'#f4e6d9');
-    arm(bx,b.h,1);
-    return c
-  }
-  function draw(g,x,y,frame,still,face){
-    const key=g.canvas.ownerDocument||g.canvas.constructor;
-    let sheet=cache.get(key);
-    if(!sheet){sheet=[];cache.set(key,sheet)}
-    const id=frame+(still?24:0);
-    const c=sheet[id]||(sheet[id]=make(g,frame,still));
-    x=Math.round(x);y=Math.round(y);
-    if(face>0){
-      g.save();g.translate(x+1,y);g.scale(-1,1);g.drawImage(c,0,-Y);g.restore()
-    }else g.drawImage(c,x,y-Y)
-  }
-  return {
-    run(g,x,y,distance,time,face=-1){draw(g,x,y,Math.floor((distance%64+64)%64*24/64),false,face)},
-    stand(g,x,y,time,face=-1){draw(g,x,y,Math.floor((time%2.8+2.8)%2.8*20/2.8),true,face)}
-  }
+ const W=48,H=60,N=24,cell=H+2;
+ const sheets=new WeakMap();
+ // 黒い絹、生成りの前掛け、錆びた鍵。顔は髪の間に顎が少し覗くだけ。
+ const colors={
+   '#':'#080611', a:'#100d1b', b:'#1c1929', c:'#2c283d', d:'#423b53', e:'#605974', f:'#817b8f',
+   A:'#4b384b', B:'#786076', C:'#a08a96', D:'#c5afb0', E:'#e0cdc3', F:'#f7efdc',
+   1:'#563138',2:'#905034',3:'#bc7b44',4:'#ecc080',
+   s:'#0b08183c',S:'#0b081897'
+ };
+ const palette={};
+ for(const [k,hex] of Object.entries(colors)){
+   const rgb=hex.slice(1).match(/../g).map(s=>parseInt(s,16));
+   if(rgb.length===3)rgb.push(255);
+   palette[k]=rgb
+ }
+ const hair=[
+  '.....##.###.##......',
+  '...##FE#EED#FE#.....',
+  '..#FDDFFECAEFFD#....',
+  '..#EFCFDAaaADFED#...',
+  '.#EEDAbcddcaBCAD#...',
+  '.#FDBcdeeddccaaB#...',
+  '#EBCdedcdcbddcba#...',
+  '.#cdedcbdccbcccb#...',
+  '.#cdccdcbccbcabc#...',
+  '.#ccbdcaaacbaaabb#..',
+  '#cdbcbaaaba#aaac#...',
+  '#cbbba#aa#a###baa#..',
+  '#cbba#a###a###baa#..',
+  '#babaa#####a#a#aba#.',
+  '#baa##a####A#ababa#.',
+  '#aba##a###AE#bacaa#.',
+  '#aa#a#a##FECA#ababc#',
+  '#aa#a#a#DECAB#ababb#',
+  '#a#aa##ABCDE#ba#ab#.',
+  '#a.aa#..#BBB#b##ab#.',
+  '.#.#a#...###ab#.aa#.',
+  '...#a#.....#aa#.#a#.',
+  '....a......#a#...a#.',
+  '....#.......##...#..'
+ ];
+ const back=[
+  '......######.......',
+  '....##eeffee##.....',
+  '...#EFdcccddee#....',
+  '..#BCFEcabbcddc#...',
+  '..#AaDEEDabbbcdd#..',
+  '.#bcb#CFDbabacbd#..',
+  '#aaba#aCEAaaabcc#..',
+  '#cbba#bAEBDbaabc#..',
+  '#EDBaaabACEDbaac#..',
+  '#EEEBaaabaADEBbc#..',
+  '.#CEFCAAbaacBECD#..',
+  '.#DEEEBBCabbaDBEC#.',
+  '..#DEEDAFDCbaaADC#.',
+  '...#DDEADCbbbaabD#.',
+  '....#DDEABCBaaaac#.',
+  '....#CDEBCCbaabac#.',
+  '.....#BEDBABbaacb#.',
+  '.....#CEFBAcaacb#..',
+  '......#EDBAcccbb#..',
+  '......#CEDBAaabb#..',
+  '.......#DDBAcbb#...',
+  '.......#BDEEEEEED#.',
+  '.......#DEEECCCDC#.',
+  '.......#CBBAAAABB#.'
+ ];
+ const sleeve=[
+  '....####....',
+  '..##feee##..',
+  '.#edeccdde#.',
+  '#edcdbbacdd#',
+  '#dccbaaabbc#',
+  '#cbcaaaabac#',
+  '#bbaaaababc#',
+  '.#abbababc#.',
+  '.#aabababc#.',
+  '..#aaaaab#..',
+  '..#BCCAAB#..',
+  '..#FEEDCB#..',
+  '...#DCEE#...'
+ ];
+ const bow=[
+  '.....###...',
+  '..###DFF#..',
+  '##CFFFDD#..',
+  'FEDCBAED#..',
+  'BEFFDCED#..',
+  '.#CBDC#C#..',
+  '..#DCED#...',
+  '..#CBEED#..',
+  '...#DBED#..',
+  '...#CBCD#..',
+  '....#CCE#..',
+  '.....#CE#..',
+  '......#D#..'
+ ];
+ const apron=[
+  '...........###aaaaa#####..........',
+  '..........#EDDCBDADbbccc#.........',
+  '..........#FEDEBDABbaacdc#........',
+  '.........#EEDDFBDEAbaabcbc#.......',
+  '.........#EEBCEBCDAbaabbbc#.......',
+  '.........#DEBCEBCDDCaaaccbd#......',
+  '........#EEDBCEDBDDCbaabccbc#.....',
+  '........#DECCDDEBBEDcbabccbd#.....',
+  '.......#DDECCDDEBBEDcbabbcbbc#....',
+  '.......#DEDCBDEDCCDEcbaabbcbd#....',
+  '......#CEEBCBDEEBCDEBbaabbcbbc#...',
+  '......#DEDCCBDEEBBCEDcbaabbcbd#...',
+  '.....#CEEDBCBDEEDBCEEDbaaabcabc#..',
+  '.....#DEDDACADFEDBCDEDcbaaabcbd#..',
+  '....#CEDEBADADEEDBCCDDcbaaabcacd#.',
+  '....#CEDDBBCADEEDCBCEDBcbabbccbd#.',
+  '...#DEDEBCCBACDFEDBCEDCcbabcaccbc#',
+  '...#CEDCBCCBADEFECCCFDCcbabcbccdd#',
+  '..#DDCDBCCBADEEEECACFDDcbbabcbccd#',
+  '..#CECCBCDAADEEEDBAAEEBAdbbabcbd#.',
+  '.#CEEDEBBDABDEEDCBADEDBbbcaaabdc#.',
+  '.#CBACEDCCBBCDEDCCDEEBccbcbaabc#..',
+  '#DEDCBCEEECCBABBBCEFBDDbabcbbcc#..',
+  '#DEBCFDACDEEFEEEEDBACDBaabcdabcc#.',
+  '.##bBEDCbaADCABDEFFEDBbcbbabbacd#.',
+  '.#ca#DD#bacc#BC#CCEE#bacbbbabbd#..',
+  '..#ba##ccbabcbcbb##accbabdbaeca#..',
+  '.#cbbabcbabbdbaaccbddccdebbcd##...',
+  '..#abcddbbcdeaccbcccddeaab###.....',
+  '...####abccbbbadeddbaac###........',
+  '.......###abbcccbbaa###...........',
+  '..........##########..............'
+ ];
+ const round=Math.round,cos=Math.cos,sin=Math.sin;
+ const front=[
+  '......##.##.##......',
+  '....##EF#EF#EE##....',
+  '...#FCDFEFDFFECD#...',
+  '..#EEDFAAAABFECDD#..',
+  '.#EDDBcdedddcBDCE#..',
+  '.#EDDcdedddcdbBDE#..',
+  '#EFBcdeedcdcddcBDD#.',
+  '.#BccedccbcbbddcBA#.',
+  '.#ccdcbcbabcbacccb#.',
+  '.#cccbcbcabaaabcbb#.',
+  '#bcbbbabbabaabaabcb#',
+  '#bcbaababb#aaaabacb#',
+  '#bbaababa##ab#ababb#',
+  '#baadbaba##aa#aaabb#',
+  '#bac#aa##a#a#aaaabb#',
+  '#ba###a#####a#a#aba#',
+  '#aaba##a##a#a##baba#',
+  '#aa#a##a##a##a#a#aa#',
+  '#aa#a###A###A##a#aa#',
+  '#a##a#a##BAC#a#a#aa#',
+  '#a#.#aa##CAA#aa#.aa#',
+  '.a#.#a#..###.a#..aa#',
+  '.#..#a#......a#..#a.',
+  '....#a.......#....#.',
+  '.....#..............'
+ ];
+ const collar=[
+   '......########......',
+   '....##dddeeeed##....',
+   '...#edccbbbcddfe#...',
+   '..#dcbbbaabbbccdE#..',
+   '.#ccbbbaabbbbcbdEE#.',
+   '#cbbaabbaaabbabcDEc#',
+   '#bbcaabbabbcbaaaccd#',
+   '#cdcbbaababcbaabcdc#',
+   '#ccadaabbaabbabccbc#',
+   '.#abDAbbaaaabCADEb#.',
+   '.#bcCDDCABCCDEFDba#.',
+   '..#bCEEEDEEDEEDCb#..',
+   '..#bcEDCEDEDEEDab#..',
+   '..#acEBCEDDDCECab#..',
+   '..#acDBCDDCDCECbb#..',
+   '..#bcDCDEBCCBEEab#..',
+   '..#abCCDCCEDCEDab#..',
+   '...#aBECCDCECEAa#...',
+   '...#badBCCEBCBAa#...',
+   '...#DDDEEEEDCDBB#...',
+   '...#EEEEEDDEEDCC#...',
+   '...##############...'
+ ];
+ const glove=[
+  '....#BC#','...#EEC#','..#EEEB#','.#FDEEC#','.#CCEDB#','.#BDECC#','#D#DC#C#','#B#C#C#B#','#B#C#C#B#','##B#C#B#B','.#B#A.###','.#.##....'
+ ];
+ function make(g,i,still,turn){
+   const img=g.createImageData(W,cell);
+   function dot(x,y,k){
+     const p=(round(y)*W+round(x))*4;
+     const col=palette[k];
+     img.data[p]=col[0];img.data[p+1]=col[1];img.data[p+2]=col[2];img.data[p+3]=col[3]
+   }
+   function stamp(a,x,y,warp=null,flip=false){
+     for(let j=0;j<a.length;j++){
+       const [dx,dy]=warp?warp(j):[0,0];
+       for(let k=0;k<a[j].length;k++)if(a[j][k]!=='.')dot(x+(flip?11-k:k)+dx,y+j+dy,a[j][k])
+     }
+   }
+   function thread(x,y,X,Y,col){
+     const n=Math.max(1,Math.abs(X-x),Math.abs(Y-y));
+     for(let j=0;j<=n;j++)dot(x+(X-x)*j/n,y+(Y-y)*j/n,col)
+   }
+   const w=i*Math.PI*2/N;
+   const breathe=still?round(1-cos(w)):0;
+   const bowDown=still?breathe:6-round(1.25*cos(w*2));
+   const rise=still?0:round(-1-1.25*cos(w*2));
+   const neck=still?1:0;
+   const waist=25+rise;
+   const side=turn?2-i:0;
+   for(let j=0;j<6;j++){
+      const start=[18,13,10,10,14,20][j];
+      thread(start,56+j,48-Math.floor(start*.52),56+j,j<2||j>3?'s':'S');
+   }
+   function boot(q){
+     const t=still?(.12+.16*q):(i/N+q*.5)%1;
+     let x=16+48*t,y=q?60:59;
+     if(t>.375){
+       const p=(t-.375)/.625;
+       x=25+9*cos(Math.PI*p)+5*sin(2*Math.PI*p);
+       y-=8*sin(Math.PI*p)
+     }
+     stamp(['.....#cb#','.....#ab#','....#aac#','....#bba#','...#322a#','.##eaaab#','#edbaaca#','#aaa##ba#','#####.##.'],round(x)-6,round(y)-8)
+   }
+   if(!turn){
+     boot(0);boot(1);
+     // 横に翻る巻きスカートは、足の着地の少しあとで下りる。
+     const lift=still?0:round(1.15+1.15*sin(w*2-2.2));
+     stamp(apron,12,waist,j=>{
+       const f=j/31;
+       return [-f*(still?2:2+2*sin(w-1.1*f)),-round(lift*f)]
+     });
+     stamp(back,13,waist-22,j=>[neck*(1-j/22),bowDown*(1-j/22)]);
+     stamp(bow,32,waist-2,j=>[j*(still?.01:.29+.2*cos(w-j*.16)),0]);
+   }else{
+     // 正面を向く一瞬だけ見えるエプロンの左右と前髪。
+     const shoes=['..#bc#..','..#ac#..','..#ac#..','..#bb#..','.#caaa#.','.#c32b#.','#dcbbaa#','#accbba#','.######.'];
+     stamp(shoes,15,52-i%2);stamp(shoes,25,52+(i%2)-1);
+     stamp(apron,7,waist);
+     for(let j=0;j<25;j++){
+       const fold=apron[j].slice(0,17);
+       const len=round(17-(j/24)*side);
+       for(let n=0;n<len;n++)if(fold[n]!=='.')dot(40-n,waist+j,fold[n]);
+     }
+     stamp(collar,14,4,j=>[-side*(1-j/21),0])
+   }
+   // 腰で揺れる鍵束
+   const shift=turn?round(-5+side*2.5):0;
+   stamp(['..####..','.#3423#.','#3##a#2#','#2#a#a3#','.42aa32#','..2343#.'],25+shift,waist-2);
+   function key(x,y,slant,len){
+     for(let p=0;p<=1;p++)for(let k=0;k<len;k++){
+       const u=x+round(slant*k);
+       if(!p){
+         thread(u-1,y+k,u+(k<len-3?1:3),y+k,'#');
+         if(k===len-1)thread(u-1,y+k+1,u+3,y+k+1,'#');
+       }else{
+         dot(u,y+k,k===len-2?'4':'3');
+         if(k===len-3||k===len-1){
+           dot(u+1,y+k,'3');dot(u+2,y+k,'4')
+         }
+       }
+     }
+   }
+   const sway=still?.08*cos(w):.29+.25*cos(w-.72);
+   key(26+shift,waist+3,sway-.23,8);key(30+shift,waist+3,sway,6);
+   // 黒い袖の下から伸びる長手袋
+   function arm(index){
+     const near=index===1;
+     const elbowX=turn?(near?39-side:7+side):near?16+round(still?1+sin(w):3*sin(w)):13;
+     const elbowY=near?32+rise:30+rise;
+     const x0=turn?(near?33-side:13+side):near?20:16;
+     const y0=turn?15:near?13+bowDown:14+bowDown;
+     const reach=still?1-cos(w):1+cos(w-.72);
+     const wristX=turn?(near?40-4*side:6):(near?8+round(still?4-reach*1.9:3*sin(w-.72)+1):5);
+     const wristY=turn?(near?46+side:46-5*side):(near?48+rise-round(reach):35+rise-round(still?4*reach:sin(w)));
+     const tones=near?['#','A','B','D','F']:['#','A','B','C','C'];
+     function segment(a,b,x,y,wa,wb,dark){
+       const len=Math.max(1,Math.hypot(x-a,y-b)),n=Math.ceil(len*1.6);
+       for(let j=0;j<=n;j++){
+         const t=j/n,r=wa*(1-t)+wb*t;
+         const u=a+(x-a)*t,v=b+(y-b)*t;
+         for(let k=-r;k<=r+.1;k+=.45){
+           const val=k<1-r?4:k<0?3:k<1?2:1;
+           const tone=dark?'#':tones[val];
+           dot(u-k*(b-y)/len,v+k*(a-x)/len,tone);
+         }
+       }
+     }
+     for(let b of [1,0]){
+       segment(x0,y0,elbowX,elbowY,1.5+b,1.18+b,b);
+       segment(elbowX,elbowY,wristX,wristY,1.48+b,.84+b,b);
+     }
+     if(turn){
+       stamp(glove,wristX-(near?6:5),wristY-1,null,near);
+       stamp(sleeve,x0-5,y0-5);
+     }else if(near){
+       stamp(glove,wristX-5,wristY-1);
+       stamp(sleeve,x0-5,y0-5);
+     }else{
+       stamp(['....#CC#','...#DCB#','..#DCB#.','.#DCCB#.','#DCCBB#.','#C##CB#.','#B.#C#B#','##.#B#A#','...#B###','...##...'],0,wristY-1);
+     }
+   }
+   arm(0);
+   if(turn){
+     arm(1);
+     const x=14-side*3,y=4-side;
+     stamp(side===2?hair:front,x,y,j=>[side*Math.max(0,12-j)*.1,0]);
+     if(!side)dot(x+5,15+y,'E')
+   }else{
+     stamp(hair,1,bowDown,j=>[(j>12&&!still)?(j-12)*(.19+.14*cos(w-j*.08)):0,0]);
+     if(still&&i>=10&&i<16)dot(7,14+bowDown,i===11?'F':'E');
+     arm(1);
+   }
+   return img;
+ }
+ // １枚に収め、実際に見えたコマだけ作る。追跡中に毎回描き直さない。
+ function draw(g,x,y,frame,still,face,turn=false){
+   const id=g.canvas.ownerDocument||g.canvas.constructor;
+   let a=sheets.get(id);
+   if(!a){
+     const c=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(W*8,cell*7);
+     c.width=W*8;c.height=cell*7;
+     a={c,ctx:c.getContext('2d'),ready:[]};
+     sheets.set(id,a)
+   }
+   const i=frame+(turn?N*2:still?N:0),sx=(i%8)*W,sy=Math.floor(i/8)*cell;
+   if(!a.ready[i]){
+     a.ctx.putImageData(make(a.ctx,frame,still,turn),sx,sy);
+     a.ready[i]=true
+   }
+   x=round(x);y=round(y);
+   if(face>0){
+     g.save();g.translate(x+1,y);g.scale(-1,1);g.drawImage(a.c,sx,sy,W,cell,0,-H,W,cell);g.restore()
+   }else g.drawImage(a.c,sx,sy,W,cell,x,y-H,W,cell)
+ }
+ return {
+   run(g,x,y,distance,time,face=-1){draw(g,x,y,Math.floor(((distance%48+48)%48)*N/48),false,face)},
+   // 踊り場の振り向きだけは足元の中心に固定して描く。
+   turn(g,cx,y,u){
+     const j=Math.max(0,Math.min(4,Math.floor(u*5)));
+     const dir=j<3?-1:1;
+     draw(g,cx+(dir===1?23:-24),y,Math.min(j,4-j),true,dir,true)
+   },
+   stand(g,x,y,time,face=-1){draw(g,x,y,Math.floor(((time%3+3)%3)*N/3),true,face)}
+ }
 })();

@@ -1,5 +1,5 @@
 'use strict';
-// フィールドの音と効果音は Web Audio で合成する。楽曲は「朝」「うつし」「返事」。
+// フィールドの音と効果音は Web Audio で合成する。楽曲は「朝」「もーいーかい」「お行儀よく」「こっち」。
 // ドアの取っ手、木枠と小さな反響。音程の上下する軋みは使わない。
 function timber(open,rate){
  const wave=new Float32Array(Math.ceil(rate*.84));
@@ -29,7 +29,7 @@ const Sound=(()=>{
  let ending=false,fadeTime=0;
  const mix={open:.23,close:.16,stairs:.84,bell:.59,gram:.80,keys:.32,room:.197,garden:.168};
  let wind=0,chirp=0,kanakana=0,quiet=0,record=0;
- let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer18';
+ let musicGain;const piano=new Audio();piano.preload='none';piano.src='yunagi/asa.mp3?v=summer19';
  piano.loop=true;piano.volume=0;
  try{enabled=localStorage.getItem('mado.oto')!=='off'}catch{}
  function refresh(){
@@ -146,115 +146,156 @@ const Sound=(()=>{
    }
    hiss.gain.setTargetAtTime(on?.015:0,ctx.currentTime,on?.11:.042);television=on
  }
- // 鏡の奥の曲「うつし」。庭で聴いた、ラから上に跳ぶ旋律に
- // 同じラから下りる短調の旋律が応える。１小節は８分音符６つ。
- // 左から低音、分散和音の２音、旋律（打点＋音名）、弦の残響。
- const bars=[
-   ['D3','A3 F4','0A4 2F4 3D4 5E4','D4'],
-   ['Bb2','F3 D4','0F4 4E4 5D4','A3'],
-   ['G2','D3 Bb3','0A4 2G4 3F4 5E4','D4'],
-   ['A2','E3 C#4','0E4 3C#4','Bb3'],
-   ['D3','A3 E4','0A4 1C5 3D5 5C5','F4'],
-   ['F2','C3 A3','0A4 3F4 4G4 5A4','E4'],
-   ['G2','D3 Bb3','0Bb4 2A4 3G4 5F4','D4'],
-   ['A2','E3 G3','0E4 4C#4','C#4'],
-
-   ['D3','A3 F4','0A4 2F4 3D4 4A3 5E4','A3'],
-   ['Bb2','F3 D4','0F4 3D5 5C5','A3'],
-   ['G2','D3 Bb3','0Bb4 2G4 3A4 5F4','D4'],
-   ['C3','G3 E4','0G4 3E4 5C4','Bb3'],
-   ['F2','C3 A3','0C5 1E5 3F5 5E5','A3'],
-   ['E2','G3 C4','0D5 3C5 5G4','E4'],
-   ['Eb3','Bb3 G4','0Bb4 2A4 3G4 5F4','D4'],
-   ['A2','E3 C#4','0E4 2D4 3C#4 5A3','G3'],
-
-   ['Bb2','F3 D4','0D4 1F4 3A4 4C5 5F5','A3'],
-   ['C3','G3 D4','0E5 3D5 5C5','G4'],
-   ['A2','E3 A3','0C5 2A4 3G4 5E4','G3'],
-   ['D3','A3 F4','0F4 1E4 3D4 5A3','A3'],
-   ['G2','D3 Bb3','0G4 1A4 3Bb4 5D5','F4'],
-   ['F2','A3 D4','0A4 2F4 3D4 5E4','C4'],
-   ['E2','Bb2 G3','0F4 2E4 3D4 5Bb3','D4'],
-   ['A2','E3 G3','0C#4 3A4 5G4','C#4'],
-
-   ['D3','A3 F4','0F4 2E4 3D4 5A3','D4'],
-   ['Bb2','F3 D4','0A4 2F4 3D4 5E4','A3'],
-   ['G2','D3 Bb3','0F4 3D4 5A3','D4'],
-   ['A2','E3 A3','0Bb3 3C#4','G3'],
-   ['D3','A3 E4','0D4 2F4 3A4 5D5','F4'],
-   ['Eb3','Bb3 G4','0Bb4 3G4 5F4','D4'],
-   ['A2','E3 G3','0E4 3C#4','Bb3'],
-   ['D3','A3 E4','0D4 4A3','D4']
+ // 「もーいーかい」。呼ぶ側の５音はレ・ラ・ド・変イ・ソ。
+ // 別の声部が応えるまでの空白も譜面に含む。１行は４分の３拍子２小節。
+ // 数字は８分音符の位置。右手、左手、チェロ、遠くの声の順。
+ const question='0D5 2A4 3C5 5Ab4 6G4';
+ const evening=[
+   [question,'0D2 0A2 1F3 3E4 6Bb2 7F3 8D4','6G3'],
+   ['1A4 3F4 5E4 6D4','0G2 1Bb3 4A3 6D3 7A3 8F4','0F3 4E3 6D3'],
+   ['0A4 2E4 3G4 5Eb4 6D4 10A3','0F2 1C3 3E3 6Bb2 7F3 8C4','6Bb3','2A4 6F4'],
+   ['0F4 3E4 6C#4','0G2 1D3 2Bb3 6A2 7E3 8G3','0Bb2 6A2'],
+   [question,'0D3 1A3 2F4 6Bb2 7D3 9C4 10F3','0F3 3E3 6D3','6G4'],
+   ['0F4 1G4 3A4 5C5 6Bb4 9A4 11F4','0G2 1D3 3Bb3 6C3 7G3 8E4','0Bb2 3D3 6E3'],
+   ['0E4 2A4 3D5 5C5 6G4 8F4','0F2 1C3 3A3 6E2 7C3 8Bb3','0A3 6G3','3D4 6E4'],
+   ['0E4 3D4 5C#4 6A3','0A2 1E3 2Bb3 6A2 8E3','0F3 3E3 6C#3'],
+   // 返事は別の部屋から。細い声が高音で先行し、ピアノが追いかける。
+   ['3D5 5A4 6C5 8Ab4 9G4','0Bb2 1F3 3A3 6G2 7D3 9Bb3','0D3 6G3','0D5 2A4 3C5 6Bb4 9D4'],
+   ['0A4 2Bb4 3D5 6E5 8C5 9A4','0F2 1C3 3A3 6A2 7E3 9C4','0F3 4A3 6E3','0C4 6G4'],
+   ['0F5 2C5 3E5 5B4 6Bb4','0D2 1A2 2F3 3C4 6Bb2 7F3 8D4 9A3','0D3 3F3 6D3','2A4 6F4 9D4'],
+   ['0A4 3G4 4A4 6F4 9E4','0Eb2 1Bb2 3D3 6A2 7E3 9C#4','0G3 6C#3','0F4 6Bb3 8A3'],
+   ['0D5 1C5 3A4 5G4 6F4 8D4 9E4','0D2 1A2 2F3 3C4 5E4 6F2 7C3 9A3','0F3 3E3 6D3','0A4 3G4 6A4'],
+   ['0G4 2D5 3Bb4 6A4 8E4','0G2 1Bb2 2F3 4Bb3 6A2 7E3 9C4','0Bb2 3D3 6E3','0D4 3F4 6G4'],
+   ['0G4 2Bb4 3F4 5E4 6D4 9C4','0Bb2 1F3 2D4 6Eb2 7Bb2 9G3','0D3 6G3','0F4 3D4 6Bb3'],
+   ['0Bb3 2D4 3C#4 6E4','0A2 1E3 2G3 6A2 7G3','0D3 3C#3 6A2'],
+   // ピアノが遠ざかり、低い弦から最初の５音が戻る。
+   ['0D4 2A3 3C4 5Ab3 6G3','0D2 3A2 6Bb2','0D3 6D3','6D5 8A4 9C5 11Ab4'],
+   ['0A3 3F3 6E3','0G2 2D3 6A2','0Bb2 6A2','0G4 3F4 6E4'],
+   ['0D5 2A4 3C5 5Ab4 6G4 9F4','0D3 1A3 2F4 6Bb2 7F3 8D4','0D3 3C3 6Bb2'],
+   ['0E4 3D4 5A3 6C#4 9G4','0G2 1D3 2Bb3 6A2 7E3 9G3','0G3 6E3'],
+   ['0A4 2E4 3G4 5Eb4 6D4','0F2 3C3 6Bb2 8F3','0F3 6D3','0C4 6A3'],
+   ['0Bb3 2D4 3G4 6F4 9D4','0G2 1D3 3A3 6F2 7C3','0G3 6A3'],
+   ['0E4 3C#4 6A3','0A2 1E3 2G3 6A2','0Bb3 3G3 6E3'],
+   ['0D4','0D2 1A2 3F3','0D3']
+ ];
+ // 食堂「お行儀よく」。同じ５音をオルゴールに移し、空席には歯の欠けた音を残す。
+ const supper=[
+   [question,'0D4 2A4 4F4 6Bb3 8F4 10D4'],
+   ['0F4 2G4 3A4 6D4','0G3 2D4 4Bb3 6D4 8A4 10F4'],
+   ['0A4 2E4 3G4 5Eb4 6D4 9F4','0F3 2C4 4A3 6Bb3 8F4 10D4'],
+   ['0E4 2F4 3D4 5C#4 6A3','0G3 2Bb3 4D4 6A3 9E4'],
+   ['0D5 2A4 3C5 5Ab4 6G4 9Bb4','0D4 2A4 4F4 6Bb3 8F4 10D4'],
+   ['0C5 3A4 4Bb4 6G4 8E4 9D4','0F3 3C4 6E3 8Bb3 10G3'],
+   ['0Bb4 2F4 3A4 5E4 6F4 9E4','0G3 2D4 4Bb3 6F3 8C4 10A3'],
+   ['0C#4 2E4 3A4 6D4','0A3 2C#4 4E4 6D4']
+ ];
+ // 電話のあとは、音程を外した低い弦と答えのない呼びかけ。
+ const lost=[
+   ['0D5 2A4 3C5','0D2 6Eb2','0A3 6Ab3'],
+   ['5Ab4 6G4','0D2','0G3 6F#3'],
+   ['0C#5 2A4 3C5','0D2 6C#2','0F3 6E3'],
+   ['6G4','0D2','0Eb3'],
+   ['0D4 2A3 3C4 5Ab3','0D2 6Bb1','0F3 6D3'],
+   ['1Ab3 5Ab3 9Ab3','0A1 6A2','0Eb3 6E3']
  ];
  const pitch=name=>12*(1+Number(name.slice(-1)))+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[name[0]])+
      (name[1]==='#'?1:name[1]==='b'?-1:0);
-
- // フェルトの弦、細い金属の音板、弱い弓。発音のたびに多数の
- // OscillatorNode を作らず、楽器ごとの原音を一度録音して使い回す。
+ // １音ずつ叩いた原音を作り、楽器ごとに使い回す。電波状況に左右されないよう
+ // サンプルはすべて端末で合成。数ミリ秒ごとに描画や入力へ制御を返す。
  let bank=null,recording=null;
  function warm(){
    if(!ctx||bank)return;
-   // 入力した瞬間に全音色を一度に計算せず、最初の場面で少しずつ作る。
    if(!recording)recording=makeBank();
-   const step=recording.next();
-   if(step.done){bank=step.value;recording=null}
-   else setTimeout(warm,8)
+   const end=performance.now()+2.5;
+   do{
+     const step=recording.next();
+     if(step.done){bank=step.value;recording=null;return}
+   }while(performance.now()<end);
+   setTimeout(warm,7)
  }
  function* makeBank(){
-    const hz=24000,table={};let seed=3558;
-    const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296-.5);
-    function* voice(key,base,seconds,partials,attack,hammer){
-      const count=Math.round(seconds*hz),f=440*2**((base-69)/12);
-      const buffer=ctx.createBuffer(1,count,hz),data=buffer.getChannelData(0);
-      for(const [multiple,power,tau] of partials){
-        const d=2*Math.PI*f*multiple/hz,cs=2*Math.cos(d),r=Math.exp(-1/(tau*hz));
-        let prev=Math.sin(-d),now=0,a=power;
-        for(let i=0;i<count;i++){
-          data[i]+=a*now;
-          const next=cs*now-prev;prev=now;now=next;
-          a*=r
-        }
-        yield
-      }
-      let lp=0,thump=hammer;const tap=Math.exp(-1/(.012*hz));
-      for(let i=0;i<count;i++){
-        const t=i/hz;
-        lp+=.31*(random()-lp);
-        const swell=Math.min(1,t/attack),tail=Math.min(1,(seconds-t)*5);
-        data[i]=data[i]*(swell*(2-swell))*tail+lp*thump*Math.min(1,t*900);
-        thump*=tap
-      }
-      table[key]={base,buffer}
-    }
-    yield* voice('felt',53,4.6,[
-      [1,.70,.83],[1.0018,.17,.73],[2.0008,.24,.56],[2.005,.09,.46],
-      [3.003,.105,.42],[4.013,.058,.22],[5.021,.046,.14],[7.038,.028,.07]
-    ],.011,.36);
-    yield* voice('bell',69,4.4,[
-      [1,.79,.86],[.9979,.11,.67],[2.0018,.19,.35],[3.02,.063,.13],
-      [4.08,.081,.17],[5.59,.072,.18],[9.11,.021,.066]
-    ],.008,.17);
-    yield* voice('bow',58,6.2,[
-      [1,.51,4.6],[1.0065,.19,4.1],[2.002,.15,3.8],[2.0097,.068,3.8],
-      [2.992,.112,3],[4.01,.038,2.8],[4.98,.029,2.6],[7.012,.024,1.2]
-    ],.71,0);
-    // 追跡曲の短い弓。主旋律は少しずれた二人の奏者、低弦は弓を跳ねさせる。
-    yield* voice('fiddle',70,1.13,[
-      [.9961,.25,.67],[1,.34,.58],[1.0052,.18,.71],[1.9943,.12,.6],
-      [2.001,.26,.5],[2.0104,.13,.6],[2.991,.062,.44],[3,.15,.47],
-      [3.018,.073,.45],[4,.055,.53],[4.017,.044,.43],[5.023,.045,.26],
-      [6.002,.038,.21],[7.005,.031,.18],[9,.011,.16]
-    ],.022,.38);
-    yield* voice('cello',50,.56,[
-      [1,.63,.17],[1.005,.17,.22],[2,.28,.185],[1.993,.17,.12],
-      [3,.24,.12],[3.016,.14,.093],[4.002,.106,.097],[5,.091,.073],
-      [6.012,.064,.059],[7.007,.049,.052],[9.021,.052,.054],[11.002,.044,.038]
-    ],.009,.86);
-    yield* voice('skin',40,.71,[
-      [1,.82,.095],[1.048,.22,.076],[1.56,.25,.108],[2.11,.19,.084],
-      [2.67,.143,.043],[3.63,.11,.033],[4.18,.11,.025],[6.33,.093,.019]
-    ],.0028,1.28);
-    return table
+   const hz=24000,table={};let seed=35927,work=0;
+   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296-.5);
+   // 倍音のずれ、打鍵の雑音、弓の押し加減を別に指定する。弦は１音に複数張る。
+   function* instrument(name,base,seconds,attack,hammer,partials,bowed=0){
+     const count=Math.round(hz*seconds),f=440*2**((base-69)/12);
+     const buffer=ctx.createBuffer(1,count,hz),wave=buffer.getChannelData(0);
+     const raw=bowed?new Float32Array(count):wave;
+     for(const [harmonic,power,life] of partials){
+       const d=2*Math.PI*f*harmonic/hz,c=2*Math.cos(d),damp=Math.exp(-1/(hz*life));
+       let a=power,z=-Math.sin(d),p=0;
+       for(let i=0;i<count;i++){
+         raw[i]+=a*p;
+         const k=c*p-z;z=p;p=k;a*=damp
+       }
+       work+=count;
+       if(work>98000){work=0;yield}
+     }
+     let tap=hammer,lp=0,smooth=0,phase=0;
+     const decay=Math.exp(-1/(hz*.011));
+     for(let i=0;i<count;i++){
+       const t=i/hz;
+       const start=Math.min(1,t/attack),tail=Math.min(1,(seconds-t)*6);
+       lp+=.37*(random()-lp);smooth+=.11*(lp-smooth);
+       let a=raw[i];
+       if(bowed){
+         const slow=Math.sin(9*t+.7),vib=Math.sin(31*t+slow*.25);
+         // はじめは弓の重みで僅かに低く、そのあと自然なビブラートをつける。
+         phase+=1+bowed*(.0023*vib*start-.0067*Math.max(0,1-t*9)+.00038*slow);
+         const j=phase|0,q=phase-j;
+         if(j+1<count)a=raw[j]+q*(raw[j+1]-raw[j]);
+         a=a*(.93+.046*slow-.039*vib)+.041*(lp-smooth);
+       }
+       wave[i]=tail*(a*start*(2-start)+(lp*.42+smooth*.88)*tap*Math.min(1,t*650));
+       tap*=decay;
+       if(i&&i%12000===0)yield
+     }
+     table[name]={base,buffer}
+   }
+   yield* instrument('felt',69,5.3,.006,.39,[
+     [1,.47,1.24],[1.0011,.21,.91],[.998,.11,.78],[2.001,.254,.68],
+     [1.997,.125,.47],[3.005,.128,.40],[3.011,.048,.28],[4.021,.049,.29],
+     [5.033,.053,.15],[6.057,.023,.088],[7.12,.014,.063],[8.16,.017,.079],
+     [10.22,.036,.026],[12.36,.012,.034]
+   ]);
+   yield* instrument('low',47,5.7,.007,.40,[
+     [1,.38,1.52],[1.002,.139,1.24],[2.0004,.247,1.2],[2.004,.097,.83],
+     [3.0023,.168,1.14],[3.0081,.051,.70],[3.997,.083,.52],[4.006,.041,.58],
+     [5.014,.062,.35],[6.031,.042,.23],[7.051,.034,.18],[8.079,.032,.15],
+     [10.127,.025,.08],[11.142,.022,.059],[15.325,.018,.058],[18.56,.015,.024]
+   ]);
+   yield* instrument('box',80,3.05,.003,1.13,[
+     [1,.548,.65],[.9984,.167,.53],[1.0046,.067,.51],[2.004,.032,.31],
+     [3.02,.066,.123],[5.81,.082,.078],[6.25,.045,.058],[10.41,.041,.018],
+     [.51,.069,.052],[.36,.086,.021]
+   ]);
+   yield* instrument('bow',50,6.6,.41,.038,[
+     [1,.38,7.8],[1.005,.13,7],[2,.24,5.8],[2.007,.082,5.5],
+     [3,.108,5],[3.018,.039,4.1],[4,.071,4.6],[5,.092,3.35],[6,.047,2.98],
+     [7,.026,2.7],[8,.024,2.3],[9,.017,1.57],[10,.029,1.42],[11,.021,1.24],
+     [12,.011,1.12],[13,.011,1.03]
+   ],1);
+   yield* instrument('voice',68,5.6,.36,0,[
+     [1,.465,5],[.997,.14,5.9],[1.008,.085,4],[2,.12,3.5],[2.019,.053,3.3],
+     [3,.028,3.5],[5,.028,2.9],[6,.06,2.1],[6.04,.021,2],[7,.029,2],[8,.009,1.7]
+   ],1.47);
+   yield* instrument('viola',67,1.92,.029,.24,[
+     [1,.39,1.28],[.995,.174,1.01],[1.007,.144,.9],[2,.269,.7],
+     [1.991,.088,.85],[2.011,.068,.92],[3,.146,.54],[3.016,.088,.73],
+     [4,.077,.63],[3.986,.068,.55],[5,.045,.51],[6,.058,.47],[6.021,.04,.35],
+     [7,.037,.37],[8,.026,.25],[9,.022,.17],[10,.014,.12],[13,.016,.05]
+   ],1.32);
+   yield* instrument('dig',47,.79,.008,.89,[
+     [1,.505,.16],[1.008,.125,.24],[2,.288,.17],[1.991,.092,.12],
+     [3,.165,.19],[3.017,.084,.11],[4,.104,.109],[5,.082,.089],[6,.064,.084],
+     [7,.056,.072],[8,.045,.063],[10,.049,.057],[12,.035,.059],[16,.029,.043],
+     [17,.02,.034],[23,.018,.036]
+   ]);
+   yield* instrument('skin',39,1.43,.003,1.1,[
+     [1,.64,.158],[1.057,.235,.086],[1.62,.266,.16],[2.13,.18,.098],
+     [2.72,.16,.061],[3.53,.116,.048],[4.24,.12,.024],[6.42,.081,.018]
+   ]);
+   return table
  }
  // 音符は発音直前の短い範囲だけを予約する。一時停止時は
  // その時点での曲中位置を保存し、残響を含めた音量をすぐに落とす。
@@ -284,125 +325,142 @@ const Sound=(()=>{
       for(const e of pending)e.at+=skipped;
       pausedAt=null
     }else nextBar=now+.021;
-    // 三つの短い初期反射。帰還は使わず、停止した音が再開時に残らないようにする。
-    const section=ctx.createGain();section.connect(out);
-    const soft=ctx.createBiquadFilter();soft.type='lowpass';soft.frequency.value=1900;soft.Q.value=.42;
-    section.connect(soft);
-    for(const [time,amount,pan] of [[.083,.205,-.6],[.148,.138,.5],[.276,.079,-.25]]){
-       const echo=ctx.createDelay(.4),depth=ctx.createGain();echo.delayTime.value=time;depth.gain.value=amount;
-       soft.connect(echo);echo.connect(depth);
-       if(ctx.createStereoPanner){
-         const pos=ctx.createStereoPanner();pos.pan.value=pan;depth.connect(pos);pos.connect(out)
-       }else depth.connect(out)
+    // 初期反射から奥の部屋へ、２段の拡散。フィードバックを使わないため
+    // 会話開始・ゲームオーバー・非表示の際も古い再生音が残らない。
+    const section=ctx.createGain(),alert=ctx.createGain(),parts={};
+    const stereo=(from,pan,to)=>{
+      if(!ctx.createStereoPanner){from.connect(to);return}
+      const l=ctx.createStereoPanner();l.pan.value=pan;from.connect(l);l.connect(to)
+    };
+    section.connect(out);alert.gain.value=0;stereo(alert,.36,section);
+    for(const [key,pan] of Object.entries({felt:.08,low:-.18,box:.23,voice:.33,bow:-.36,viola:-.1,dig:-.27,skin:0})){
+       const line=parts[key]=ctx.createGain();stereo(line,pan,section)
     }
-    const alert=ctx.createGain();alert.gain.value=0;alert.connect(section);
-    ensemble={section,out,alert,soon:[]}
+    let send=section;
+    for(const [f,reflections] of [
+       [2580,[[.026,.139,-.61],[.047,.153,.78],[.081,.175,-.24],[.126,.129,.27]]],
+       [1650,[[.093,.365,.68],[.137,.347,-.37],[.191,.328,-.72],[.283,.27,.57],[.392,.141,0]]]
+    ]){
+       const wall=ctx.createBiquadFilter(),mix=ctx.createGain();
+       wall.type='lowpass';wall.frequency.value=f;wall.Q.value=.31;
+       mix.gain.value=hunting?.73:1;
+       send.connect(wall);
+       for(const [sec,v,pan] of reflections){
+         const d=ctx.createDelay(.43),a=ctx.createGain();d.delayTime.value=sec;a.gain.value=v;
+         wall.connect(d);d.connect(a);stereo(a,pan,mix)
+       }
+       mix.connect(out);send=mix
+    }
+    ensemble={parts,out,alert,soon:[]}
  }
  function note({at,midi,timbre,volume,length,near}){
     const start=Math.max(at,ctx.currentTime+.004);
-    const bus=near?ensemble.alert:ensemble.section;
+    const bus=near?ensemble.alert:ensemble.parts[timbre];
     if(!bank){
-      // ミュートのまま進み、逃走中に初めて音を入れた場合の仮音。
+      // 音を切ったまま鏡の先まで進み、初めて音を入れた場合の仮音色。
       const f=440*2**((midi-69)/12);
-      osc(f,f,length*3+.21,volume,start-ctx.currentTime,'triangle',.009,bus);
+      osc(f,f,length*2+.18,volume*.77,start-ctx.currentTime,'triangle',.009,bus);
       return
     }
     const s=ctx.createBufferSource(),g=ctx.createGain(),sample=bank[timbre];
     s.buffer=sample.buffer;s.playbackRate.value=2**((midi-sample.base)/12);
-    const release=hunting?(timbre==='cello'?.023:timbre==='fiddle'?.037:.064):
-        timbre==='bow'?.41:.15;
+    const release=hunting?(timbre==='dig'?.018:timbre==='viola'?.031:.094):
+        timbre==='bow'||timbre==='voice'?.259:timbre==='box'?.135:.21;
     g.gain.setValueAtTime(volume,start);
     g.gain.setTargetAtTime(0,start+length,release);
     s.connect(g);g.connect(bus);s.start(start);s.stop(start+length+release*6)
  }
- // 追跡曲「返事」。６／８拍子、２小節で１行。直ちにレ・ミ♭・レが
- // 入り、３拍目に探索中のラ・ファ・レを圧縮して弾く。最後の嬰ハは冒頭のレへ。
- // 低音、跳ねる低弦、旋律、距離が詰まると逆から重なるもう一本の弓。
- const pursuitBars=[
-    ['D2','D3 A3 Eb3 D3 A3 C#3','0D5 1Eb5 2D5 3A4 5Bb4 6A4 7F4 8D4 9Eb4 11C#4','0A4 3Bb4 6D5 9A4'],
-    ['Bb1','D3 F3 C#3 D3 F3 A3','0D4 2F4 3C#5 5D5 6F5 8E5 9Eb5 10D5 11C5','0F4 3E4 6A4 9F4'],
-    ['G1','G3 D3 Ab3 G3 D3 B2','0Bb4 1C5 2Bb4 3F5 5Eb5 6D5 7Bb4 8G4 9Ab4 11F#4','0D5 3C5 6G5 9D5'],
-    ['A1','A2 E3 Bb3 A3 E3 C#3','0G4 2A4 3Bb4 4A4 5C#5 6E5 8D5 9C#5','0C#5 3E5 6Bb4 9G4'],
-    ['D2','D3 A3 Eb3 D3 F3 A3','0D5 1Eb5 2D5 3A4 5Bb4 6A4 7F4 8D4 9F5 11E5','0A4 3Bb4 6D5 9C#5'],
-    ['Eb2','Eb3 Bb3 D3 Eb3 G3 Bb3','0Eb5 2D5 3Bb4 5G4 6A4 7Bb4 8A4 9F#4 11A4','0G4 3F4 6Eb5 9D5'],
-    ['G1','G3 D3 Ab3 G3 F3 D3','0G4 2D5 3Bb4 5G4 6E5 7F5 8E5 9Bb4 11D5','0D5 3C5 6G4 9F4'],
-    ['A1','A2 E3 Bb3 A3 E3 C#3','0C#5 2E5 3G5 5F5 6E5 8Bb4 9A4 10Bb4 11C#5','0G4 3E4 6C#4 9E4']
+ // 「こっち」。同じ５音を３音ずつの低弦の刻みに載せる。
+ // 低弦は反復、主旋律は伸ばし、距離が詰まると高い対旋律が忍び込む。
+ const flight=[
+   [question+' 8F4 9E4 11Eb4','D2','D3 Ab3 A3 Eb3','0F4 3Ab4 6Bb4 9A4'],
+   ['0D4 2A4 3Bb4 5A4 6C#5 9D5','Bb1','D3 A3 F3 E3','0F4 3E4 6F4 9A4'],
+   ['0F5 2C5 3E5 5B4 6Bb4 9A4 10G4','G1','D3 Ab3 F3 A3','0Bb4 3G4 6D4 9F4'],
+   ['0E4 2F4 3G4 5Bb4 6A4 8G4 9C#5','A1','E3 Bb3 C#3 Eb3','0C#4 3E4 6Bb4 9E4'],
+   [question+' 9Ab4 11A4','D2','D3 A3 Ab3 G3','0F4 3E4 6D4 9C#4'],
+   ['0Bb4 3D5 5C5 6F5 8E5 9Eb5','Eb2','G3 Bb3 E3 Eb3','0D4 3F4 6G4 9Bb4'],
+   ['0D5 2A4 3C5 5Ab4 6G4 8F4 9E4 11C4','G1','D3 Ab3 Bb3 G3','0F4 3G4 6Bb4 9D5'],
+   ['0C#4 2E4 3G4 5A4 6Bb4 8A4 9C#5','A1','E3 C#3 F3 Bb3','0Bb3 3E4 6G4 9E4']
  ];
+ const parsePart=part=>part?part.split(' ').map(n=>[parseInt(n,10),pitch(n.replace(/^\d+/,''))]):[];
+ const voicePart=(part,fn)=>{
+    const a=parsePart(part);
+    a.forEach(([beat,key],j)=>fn(beat,key,(a[j+1]?.[0]??12)-beat,j))
+ };
+ function queue(at,midi,timbre,volume,length,near=false){
+   pending.push({at,midi,timbre,volume,length,near})
+ }
  function pursue(){
-    const i=bar++%pursuitBars.length,[root,line,tune,response]=pursuitBars[i];
-    const t=.128,start=nextBar;
-    function add(b,midi,voice,v,len,near=false){
-      pending.push({at:start+t*b,midi,timbre:voice,volume:v,length:len*t,near})
-    }
-    function phrase(notes,v,near){
-      const seq=notes.split(' ').map(n=>[parseInt(n,10),pitch(n.replace(/^\d+/,''))]);
-      seq.forEach(([pos,key],j)=>{
-         const interval=(seq[j+1]?.[0]??12)-pos;
-         add(pos+(near?.045:0),key,'fiddle',v*(pos%3===0?1:.82),interval-.25,near)
-         if(!near&&pos%6===0)add(pos+.036,key,'bell',.023,2.12)
-      })
-    }
-    phrase(tune,.065,false);phrase(response,.036,true);
-    // ボトムの太鼓を３拍ごとに強弱を変えて刻み、裏拍に低弦が答える。
-    const bass=pitch(root),low=line.split(' ').map(pitch);
+    const i=bar++%flight.length,[melody,root,pattern,answer]=flight[i];
+    const t=.132,start=nextBar,low=pitch(root),cell=pattern.split(' ').map(pitch);
+    const hit=(b,p,k,v,d,near=false)=>queue(start+t*b,p,k,v*1.46,d*t,near);
+    voicePart(melody,(b,p,d)=>{
+      hit(b,p,'viola',b%3===0?.064:.052,d-.17);
+      if(b%3===0||i===0)hit(b+.045,p,'felt',.044,d+.9);
+      if(b===0||b===6)hit(b+.06,p+12,'box',.019,2.55)
+    });
+    voicePart(answer,(b,p,d)=>hit(b+.029,p+12,'viola',.042,d-.64,true));
     for(let j=0;j<12;j++){
        if(j%3===0){
           const strong=j%6===0;
-          add(j,strong?39:43,'skin',strong?.085:.063,1.9);
-          add(j,bass+(strong?12:19),'felt',strong?.042:.034,1.66)
+          hit(j,strong?38:44,'skin',strong?.092:.052,2.33);
+          hit(j,low+(strong?0:12),'low',strong?.058:.044,2.23)
        }
-       const k=j%2?low[j>>1]:bass+12;
-       add(j+.018,k,'cello',j%3===0?.056:j%2?.049:.037,.64);
-       if(j%3===2)add(j+.51,k+12,'cello',.039,.34,true)
+       // 本当の足音と重ならないよう裏に拍を置く。
+       const p=cell[Math.floor(j/3)],bass=j%3===0?low+12:j%3===1?p:low+19;
+       hit(j+.017,bass,'dig',j%3===0?.058:j%3===1?.045:.041,.7);
+       if(j%3===2)hit(j+.48,p+7,'dig',.044,.37,true)
     }
     pending.sort((a,b)=>a.at-b.at);nextBar+=12*t
  }
  function arrange(){
-   const index=bar++,i=index%bars.length,start=nextBar;
-   if(mood==='dread'){
-      // 電話のあとは旋律が途切れ、冒頭の３音だけが不揃いに残る。
-      const key=[38,38,39,37][i%4];
-      pending.push({at:start,midi:key,timbre:'bow',volume:.038,length:2.25},
-       {at:start+.04,midi:key+12,timbre:'felt',volume:.044,length:1.1});
-      if(i%2===0)pending.push({at:start+.57,midi:69,timbre:'bell',volume:.032,length:1.6},
-        {at:start+1.52,midi:65,timbre:'felt',volume:.037,length:1.3});
-      else pending.push({at:start+.39,midi:62+(i%4===3?-1:0),timbre:'bell',volume:.033,length:1.8});
-      nextBar+=2.61;return
-   }
-   const [root,notes,tune,counter]=bars[i],arpeggio=notes.split(' ');
-   const t=.418+[.006,.002,-.004,.013,-.005,0,.004,.033][i%8];
-   const push=(beat,name,timbre,volume,len)=>{
-      pending.push({at:start+beat*t,midi:pitch(name),timbre,volume,length:len*t})
-   };
-   const intensity=[.91,1,1.06,.90][i>>3];
-   push(0,root,'felt',.050*intensity,5.78);
-   if(i<8||i>=24){
-     push(1.06,arpeggio[0],'felt',.034*intensity,3.67);
-     if(i!==31)push(2.12,arpeggio[1],'felt',.032*intensity,3.68);
-     if(i%4!==3&&i>1)push(4.27,arpeggio[0],'felt',.027*intensity,1.67)
-   }else if(i<16){
-     push(1.12,arpeggio[1],'felt',.033,2.4);
-     push(2.05,arpeggio[0],'felt',.025,1.41);
-     push(3.13,root,'felt',.029,2.68);
-     if(i<15)push(4.19,arpeggio[1],'felt',.026,1.74)
-   }else{
-     push(1.11,arpeggio[0],'felt',.036,2.52);
-     push(2.07,arpeggio[1],'felt',.035,2.37);
-     push(3.09,arpeggio[0],'felt',.029,2.5);
-     if(i!==23)push(5.11,arpeggio[1],'felt',.022,1.26)
-   }
-   if(i!==0&&i!==7)push(.32,counter,'bow',.022*intensity,4.54);
-   if(i>=16&&i<24)push(.09,root,'bow',.024,5.3);
-   const melody=tune.split(' ');
-   for(let j=0;j<melody.length;j++){
-     const beat=Number(melody[j][0]),name=melody[j].slice(1);
-     const vel=[1,.73,.83,.94,.72,.63][beat]*intensity;
-     const duration=(j===melody.length-1?6:Number(melody[j+1][0]))-beat;
-     const key=i>=16&&i<24?'felt':'bell';
-     push(beat+.04+.025*Math.sin(3*i+beat),name,key,.069*vel,duration+.63);
-     if((i%8===4||i===16||i===31)&&j===0)push(beat+.23,name,'bell',.019,1.96)
-   }
-   pending.sort((a,b)=>a.at-b.at);nextBar+=6*t
+    const clock=mood==='supper',silent=mood==='empty',dark=mood==='dread';
+    const book=clock||silent?supper:dark?lost:evening;
+    const i=bar++%book.length,start=nextBar;
+    const t=clock?.307:silent?.431:dark?.385:
+        .411+[.006,.009,-.009,.024,-.015,-.007,.006,.026][i%8];
+    const [tune,left,cello,reply]=book[i],gain=dark?1.09:silent?2:clock?1.65:i<4?1.19:i<8?1.21:i<16?1.35:1.16;
+    const hit=(b,p,k,v,d)=>queue(start+t*b,p,k,v*gain,d*t);
+    if(clock||silent){
+       voicePart(tune,(b,p,d,j)=>{
+          if(silent&&(j>2||i%2===1))return;
+          const pos=b+.013*Math.sin(i*7+j)*2;
+          hit(Math.max(0,pos),p+12,'box',(b%3===0?.062:.051)*(silent?.69:1),d+1.45);
+          if(!j&&!silent)hit(b+.063,p,'felt',.037,3.9)
+       });
+       if(clock){
+         voicePart(left,(b,p,d,j)=>{
+            hit(b+.052,p,'box',j%3===0?.034:.022,1.99);
+            hit(b+.023,p-12,'dig',j%3===0?.059:.037,1.18)
+         });
+         if(i>=4)hit(.11,pitch(['D3','F3','Bb2','A2'][i-4]),'bow',.028,8.8)
+       }else{
+         hit(.018,i%2?39:38,'bow',.031,7.6);
+         hit(6.035,55,'dig',.039,.8)
+       }
+    }else{
+       voicePart(tune,(b,p,d,j)=>{
+         const dt=.034+.035*Math.sin(i*3.78+b*.892);
+         const vel=(b===0?1:b===6?.94:b%3===0?.9:b%2===0?.82:.71);
+         hit(b+Math.max(0,dt),p,p<55?'low':'felt',vel*(dark?.068:.089),Math.max(d+.43,1.82));
+         if(i%4===0&&j===0&&!dark)hit(b+.061,p+12,'box',.018,2.9);
+         if(dark){
+            hit(b+.105,p-.38,'box',.021,2.6);
+            if(!j)hit(b+.25,p,'voice',.026,3.98)
+         }
+       });
+       voicePart(left,(b,p,d,j)=>{
+          const delta=.027*Math.sin(4*i+7*j)+.049*(j%2);
+          const v=!j?.057:b%6===0?.048:.035;
+          hit(b+Math.max(.002,delta),p,p<56?'low':'felt',v,d+1.86)
+       });
+       voicePart(cello,(b,p,d)=>{
+          hit(b+.09,p,'bow',dark?.045:.034,d-.27);
+          if(dark)hit(b+.39,p-.28,'bow',.024,d-.51)
+       });
+       voicePart(reply,(b,p,d)=>hit(b+.13,p,'voice',.028,d));
+    }
+    pending.sort((a,b)=>a.at-b.at);nextBar+=12*t
  }
  function musicTick(){
    if(!ctx||(!hunting&&mood==='hush'))return;
@@ -536,20 +594,30 @@ const Sound=(()=>{
    const rub=(time,hz,duration,volume,attack=.009,q=.77)=>
      air(hz,q,duration,volume,time,attack,bus);
    switch(id){
-     case 'servant':
-       // 呼び鈴。押し棒の軽い音、古い銅の倍音、少し遅れて震える木の台座。
-       for(const [t,a,k] of [[0,.91,1],[.76,1,.9986]]){
-         rub(t,2380,.081,.061*a,.001,1.03);
-         hit(t,287,.102,.032*a,202);
-         for(const [hz,v,len] of [[339,.014,1.45],[684,.042,2.52],[688,.016,2.17],
-           [1031,.023,1.74],[1643,.013,1.04],[1928,.009,.86],[2610,.007,.48],[3577,.004,.27]]){
-           hit(t+.005,hz*k,len,v*a,hz*k*.999,.004)
-         }
-         rub(t+.049,362,.43,.031*a,.017,1.4);
-         hit(t+.118,685,.98,.009*a,683,.021);
-         hit(t+.173,1030,1.31,.006*a,1031,.031)
+     case 'lockClick':{
+       // 古い錠。差し込んだ鍵と鍵穴の縁が触れ、奥のばねが外れ、木枠で止まる。
+       const brass=(t,size,k)=>{
+          rub(t,2460,.043,.065*size,.001,1.32);
+          for(const [hz,v,len] of [[672,.027,.082],[1176,.026,.24],[1927,.017,.14],[3157,.012,.18],[4171,.009,.07]]){
+             hit(t,hz*k,len,v*size,hz*k*.997,.001)
+          }
+       };
+       brass(0,.64,1.014);brass(.047,.59,.992);brass(.132,.39,1.003);
+       rub(.051,1260,.163,.047,.022,1.7);
+       rub(.194,421,.211,.081,.056,1.1);
+       rub(.214,1692,.19,.054,.046,1.24);
+       for(let n=0;n<4;n++)brass(.236+n*.037,.24+n*.063,.90+n*.026);
+       // 錠の舌が戻る低い音を先に置き、すぐあとに乾いた「カチッ」を重ねる。
+       for(const [t,a] of [[.383,1],[.451,.49],[.533,.19]]){
+          rub(t,468,.117,.143*a,.001,.91);
+          hit(t,172,.203,.082*a,121,.002);
+          hit(t,317,.151,.041*a,280,.002);
+          hit(t+.003,534,.101,.032*a,482,.001);
+          brass(t+.018,a,.94)
        }
-       break;
+       rub(.391,235,.40,.057,.017);hit(.449,179,.342,.011,150);
+       break
+     }
      case 'bloom':{
        // 水面の一滴、奥の光、まばらに光る段、最後にニ短調の響き。
        // 各粒の音程を固定し、左右の壁と天井で短く反射させる。
@@ -670,14 +738,26 @@ const Sound=(()=>{
        rub(.182,828,.137,.118,.002);
        hit(.183,230,.251,.061,166);
        hit(.185,914,.189,.021);hit(.207,442,.22,.03);break;
-     case 'scratch':
-       // 一筆の中で筆圧を変える。紙の繊維の擦れだけを残す。
-       for(let i=0;i<12;i++){
-         const a=.53+.47*Math.sin(Math.PI*i/11),t=i*.051;
-         rub(t,1810+i*42,.149,a*(.046+.016*Math.sin(i*3)),.023,.64);
-         if(i%2===1)rub(t+.013,4600,.093,.021*a,.012,1.1)
+     case 'keyring':{
+       const scale=Number.isFinite(j)?j:1;
+       for(const [t,f,k] of [[0,1856,.53],[.058,1346,.89],[.094,2281,.62],[.225,1458,1],[.272,2070,.7],[.44,1856,.25]]){
+         rub(t,3830,.05,.027*k*scale,.002,1.5);
+         hit(t, f,.192,.020*k*scale,f*.999);
+         hit(t+.003, f*1.41,.098,.008*k*scale);
+         hit(t+.086,f,.25,.0038*k*scale,f*.995);
        }
-       rub(0,1150,.12,.058,.003);hit(0,265,.11,.031,175);break;
+       break
+     }
+     case 'scratch':{
+       // 往復を一筆ずつ。線の始点と、ペン先が紙を離れる位置を合わせる。
+       for(let i=0;i<8;i++){
+         const q=i/7,a=.48+.52*Math.sin(Math.PI*q);
+         rub(i*.022,1340+(j?1-q:q)*1700,.06,a*.064,.005,.74);
+         rub(.009+i*.022,3900+650*q,.043,.018*a,.004,1.38)
+       }
+       rub(0,1260,.071,.052,.002);hit(0,j?273:230,.083,.021,149);
+       break
+     }
      case 'lunge':case 'caught':{
        const slam=id==='caught',t=slam?.28:.052;
        if(slam){

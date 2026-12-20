@@ -51,7 +51,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=summer18';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=summer19b';document.head.appendChild(node)
     });
     return backup
  }
@@ -60,7 +60,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer18',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=summer19b',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -157,7 +157,8 @@
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
    else{
      const [x,y]=renderer.world(...pt),p=s.kids[0];
-     if(touch&&s.mode==='play'&&p&&Math.abs(x-p.x)<13&&y>=p.y-32&&y<=p.y+3)game.pause();
+     const atFeet=s.room==='supper'&&s.dusk.turned&&!s.dusk.key&&House.hit(House.rooms.supper,x,y,assets,s)?.id==='floorKey';
+     if(touch&&s.mode==='play'&&p&&!atFeet&&Math.abs(x-p.x)<13&&y>=p.y-32&&y<=p.y+3)game.pause();
      else game.click(x,y)
    }
    renderer.paint(s);update()
