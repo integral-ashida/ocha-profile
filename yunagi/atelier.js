@@ -662,6 +662,7 @@ const Atelier=(()=>{
  function light(g,images,s,t,m){
    if(!m||!['studio','archive','dark','projection','four','attic','glass','nursery'].includes(m.key))return;
    g.save();g.beginPath();g.rect(7,4,m.w-14,m.h-8);g.clip();
+   if(m.zones){g.beginPath();for(const [l,y,r,b]of m.zones)g.rect(l,y,r-l,b-y);g.rect(0,0,m.zones[0][2],98);g.clip()}
    const d=s.dusk||{},k=m.key;
    if(k==='dark'){
      const o=m.items.find(o=>o.id==='safeLight');

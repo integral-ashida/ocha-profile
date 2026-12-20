@@ -17,7 +17,12 @@
  const el=id=>document.getElementById(id),display=el('screen'),held=new Set();
  let store=null;try{store=localStorage}catch{}
  // 通常は個々の画像を使う。応答がない、または取得できない時だけ予備データで補う。
- const assets={},entries=Object.entries(Field.assets),pending=new Map(),boot=window.madoBoot;
+ // 端末の種類で序章を区切る。ウィンドウサイズやタッチ対応だけでＰＣを除外しない。
+ const prologueOnly=/iPhone|iPod|iPad|Android|Windows Phone/i.test(navigator.userAgent+' '+navigator.platform)||
+    (navigator.maxTouchPoints>1&&/MacIntel|Macintosh/.test(navigator.platform+' '+navigator.userAgent))||
+    navigator.userAgentData?.mobile===true;
+ if(prologueOnly)display.setAttribute('aria-label','窓の外は夕暮れ。タップで移動と会話。スマートフォンでは序章を遊べます。');
+ const assets={},entries=Object.entries(Field.assets).filter(([k])=>!prologueOnly||(!(k in House.assets)&&k!=='sanaNote')),pending=new Map(),boot=window.madoBoot;
  let done=0,idx=0,backup=null,backupMode=new URL(location.href).searchParams.has("retry");
  const note=()=>{
     const first=pending.keys().next().value||'画像';
@@ -51,7 +56,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=shashin21f';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=yugure22r';document.head.appendChild(node)
     });
     return backup
  }
@@ -60,7 +65,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=shashin21f',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=yugure22r',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -78,8 +83,8 @@
  boot.progress('タイトルを準備しています');
  const author=el('author');
  const renderer=stageRenderer(display,assets,(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c},el('logo'));
- const game=prologue(store,Sound,assets),s=game.s;
- const touch=matchMedia('(pointer:coarse)').matches;
+ const game=prologue(store,Sound,assets,prologueOnly),s=game.s;
+ const touch=prologueOnly||matchMedia('(pointer:coarse)').matches;
  let old='',last=0;
  document.addEventListener('visibilitychange',()=>{held.clear();last=0});
  function update(){
@@ -88,14 +93,16 @@
    if(author.hidden===credit)author.hidden=!credit;
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
    if(s.menu?.title&&s.menuAlpha<.45)info='';
+   else if(prologueOnly&&s.mode==='threshold')info=s.t-s.thresholdAt>=1.35?'タップ　タイトルに戻る':'';
+   else if(prologueOnly&&s.mode==='play'&&!s.menu)info='タップ　移動・調べる｜明莉をタップ　メニュー';
    else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
    else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｅ　閉じる';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
    else if(s.board)info=['photo','family','image'].includes(s.board.type)?(touch?'タップ　戻る':'Space　戻る'):(touch?'タップ　選択・決定':'↑↓←→　選択｜Space　決定｜X　戻る');
    else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
    else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
-   else if(s.rush&&s.mode==='play')info=touch?'地面をタップ　移動':('↑↓←→　移動'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー');
-   else if(s.chase)info=touch?'左側をタップ　逃げる':'←　逃げる'+(s.autoRun?'':'｜+Shift　走る')+'｜X　メニュー';
+   else if(s.rush&&s.mode==='play')info=touch?(s.autoRun?'タップ　走る':'明莉をタップ　設定から常時ダッシュ'):(s.autoRun?'↑↓←→　走る':'Shift ＋ ↑↓←→　走る')+'｜X　メニュー';
+   else if(s.chase)info=touch?(s.autoRun?'左側をタップ　走って逃げる':'明莉をタップ　設定から常時ダッシュ'):(s.autoRun?'←　走って逃げる':'Shift ＋ ←　走って逃げる')+'｜X　メニュー';
    else if(s.mode==='ring')info=touch?'タップ　電話に出る':'Space　電話に出る';
    else if(s.room==='supper'&&s.mode==='play'&&s.dusk.pick!=null)
       info=touch?'座らせる椅子をタップ':'↑↓←→　移動｜Space　座らせる｜X　元に戻す';
@@ -105,8 +112,8 @@
    else if(s.line||s.mode==='end'||s.mode==='threshold'||s.mode==='goal')info=touch?'タップ　進む':'Space　進む';
    info=info.replace(/｜/g,'　｜　');
    const pack=el('pocket');
-   if(pack)pack.hidden=!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
-   const cue=s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
+   if(pack)pack.hidden=prologueOnly||!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
+   const cue=prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
    if(id===old)return;
@@ -115,7 +122,7 @@
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
  }
  // 出現の演出中に押された方向キーも、離されていなければ逃走の一歩目に使える。
- const buffering=()=>['slam','filmOut','otherSide'].includes(s.fx?.kind);
+ const buffering=()=>['slam','filmOut','otherSide','atPane','cotton'].includes(s.fx?.kind);
  function clearMoves(){
    for(const code of held)if(!code.startsWith('Shift'))held.delete(code)
  }

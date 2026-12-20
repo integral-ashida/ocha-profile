@@ -84,7 +84,7 @@ const Field=(()=>{
          c.globalAlpha=1
 
    }
-   const indoor=interior(images,create,person);
+   let indoor=null;
    function backdrop(c){
     const paint=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
      c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
@@ -113,7 +113,7 @@ const Field=(()=>{
    for(const u of [0,1]){edge.addColorStop(u,'rgba(0,0,0,0)');edge.addColorStop(u?.88:.12,'#000')}
    yard.fillStyle=edge;yard.fillRect(0,0,288,432);
    ground.drawImage(front,176,79);
-   function details(c,x,y,kids,t){
+   function details(c,x,y,kids,t,state){
      for(let seg of parts){
        let x0=seg.x+(seg.side<0?-24:0);
        for(let k=0;k<24;k+=4){
@@ -129,7 +129,7 @@ const Field=(()=>{
      for(let a of visible.concat(kids).sort((a,b)=>a.y-b.y)){
        if(a.key){
          let im=images[a.key];c.drawImage(im,Math.round(a.x-im.width/2),a.y-im.height);
-         if(a.kind==='post'&&Math.sin(t*3)>.57){
+         if(a.kind==='post'&&!state.prologueOnly&&Math.sin(t*3)>.57){
            paint(a.x+4,a.y-40,1,5,'#ffe4a6');paint(a.x+2,a.y-38,5,1,'#fff7ca')
          }
        }else{
@@ -167,6 +167,7 @@ const Field=(()=>{
     let x=title?112:clamp(Math.round(cam.x)-208,0,tw-W),y=title?0:clamp(Math.round(cam.y)-156,79,th-H);
     c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
     if(state.room){
+      if(!indoor)indoor=interior(images,create,person);
       const pos=indoor(c,state,t);x=pos.x;y=pos.y;
     }else if(title){
      c.drawImage(home,0,0);
@@ -181,7 +182,7 @@ const Field=(()=>{
         if(w>0)for(let i=0;i<2;i++)c.drawImage(house,121+i*23,151,23,51,i?343-w:297,230,w,51)
        }
      }
-     if(state.entryShot){for(let a of kids)if(a.alpha>0)person(c,a)}else details(c,x,y,kids,t);
+     if(state.entryShot){for(let a of kids)if(a.alpha>0)person(c,a)}else details(c,x,y,kids,t,state);
      for(let i=0;i<2;i++){
        const by=[971,457][i],bx=path(by),f=birds[i]===null?0:t-birds[i];
        for(let k=0;k<3;k++)bird(bx-18+18*k,by+(k%2)*14,f,k,i===1)

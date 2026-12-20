@@ -335,6 +335,98 @@ const Sound=(()=>{
    yield* press('rasp',40,1.85);
    yield* press('saw',70,1.62);
    yield* press('claw',65,.79);
+   // 効果音の短い原音も分割して作っておく。帯域雑音、音程の変わる泡、
+   // ガラスの固有振動のどれも、再生時は１つのバッファで鳴る。
+   function* foley(name,duration,peak,layers){
+     const buffer=ctx.createBuffer(1,Math.ceil(duration*hz),hz),wave=buffer.getChannelData(0);
+     for(let [time,len,vol,f1,f2,attack,air=false,bite=0] of layers){
+       const first=Math.round(time*hz),n=Math.min(Math.round(len*hz),wave.length-first);
+       const pi=2*Math.PI/hz;
+       const high=Math.min(1,pi*f2),low=Math.min(1,pi*f1);
+       const damper=Math.exp(-6.1/Math.max(1,n-attack*hz)),rise=Math.max(1,attack*hz);
+       let i=0,x=0,y=0,r=0,amp=vol,phase=0;
+       for(;i<n;i++){
+          const t=i/hz;
+          let v;
+          if(air){
+            x+=high*(random()-x);y+=low*(x-y);v=x-y
+          }else{
+            phase+=pi*(f1+(f2-f1)*i/n);
+            v=Math.sin(phase)
+          }
+          if(bite){
+             r+=.012*(random()-r);
+             v*=1+bite*(Math.sin(t*83)+.63*Math.sin(t*151)+21*r)
+          }
+          wave[first+i]+=v*amp*Math.min(1,i/rise,(n-i)/27);
+          if(i>=rise)amp*=damper;
+          if(++work>10000){work=0;yield}
+       }
+     }
+     let max=.0001;
+     for(let i=0;i<wave.length;i++){
+       wave[i]=Math.tanh(wave[i]);max=Math.max(Math.abs(wave[i]),max);
+       if((i&8191)===8191)yield
+     }
+     const gain=peak/max;
+     for(let i=0;i<wave.length;i++)wave[i]*=gain;
+     table[name]={buffer}
+   }
+   // 上あごに当たる軟らかい音のあと、唇を離したときに細かな音が連なる。
+   const bite=[
+     [0,.091,.9,153,1850,.007,true],[.003,.098,.27,432,119,.009],
+     [.026,.126,.77,635,3680,.039,true,.28],[.054,.123,.36,248,136,.011],
+     [.068,.132,.91,235,1420,.033,true,.2],[.164,.129,.63,520,2800,.008,true],
+     [.19,.13,.37,145,900,.008,true],[.192,.063,.16,695,1357,.002]
+   ];
+   for(let i=0;i<16;i++){
+      const f=478+(random()+.5)*1830;
+      bite.push([.034+.126*(.5+random()),.019+.023*(.5+random()),.117+.12*random(),f,f*(1.39+random()*.6),.001])
+   }
+   yield* foley('chew',.32,.198,bite);
+   const drops=[
+     [0,1.44,1.14,817,3350,.144,true,.25],[.12,1.29,.62,1340,4680,.55,true,.27],
+     [.062,1.39,1.94,97,703,.33,true,.25],[.59,.89,1.37,93,730,.15,true,.21],
+     [.38,.93,.103,337,70,.14,false,.23],[.73,.75,.086,148,70,.14,false,.28]
+   ];
+   for(let i=0;i<179;i++){
+     const p=random()+.5,u=.985*p*p,high=i%4!==0;
+     const f=(high?370:90)*(1+(random()+.5)*6)*(1-u*.61);
+     drops.push([.035+u,.017+(random()+.5)*.091,(.078+random()*.11)*(high?1:1.5),f,f*(1.25+random()*.65),.0015])
+   }
+   yield* foley('melt',1.51,.299,drops);
+   // 同じ窓に複数の異なる大きさの手。桟が震え、叩き終わっても硝子に響きが残る。
+   const panes=[];
+   for(const [t,w,k] of [[.001,1,1],[.089,.54,1.06],[.186,.88,.97],[.218,.62,1],[.29,.53,1.07],[.427,1.09,.98]]){
+      panes.push([t,.167,1.25*w,290,3120,.004,true],[t,.224,.46*w,k*149,68,.005]);
+      for(const [freq,a,life] of [[184,.23,.26],[310,.207,.188],[466,.096,.233],[742,.087,.113],[928,.053,.194],[1817,.046,.2],[2398,.023,.163],[2901,.015,.24]])
+         panes.push([t+.003,life,a*w,freq,freq*.999,.002]);
+      for(let j=0;j<4;j++)panes.push([t+.049+j*.013,.032,.45*w/(j+1),510,3190,.001,true])
+   }
+   yield* foley('pane',.69,.343,panes);
+   yield* foley('childstep',.36,.159,[
+     [0,.174,.17,173,98,.008],[0,.105,.72,165,1970,.006,true],
+     [.021,.124,.93,274,3350,.003,true],[.021,.088,.19,451,237,.002],
+     [.025,.16,.17,246,135,.003],[.04,.127,.6,175,880,.008,true],
+     [.059,.071,.39,1200,3427,.002,true],[.062,.041,.039,883,1715,.001],
+     [.122,.215,.36,285,1090,.021,true],[.121,.14,.032,178,151,.01]
+   ]);
+   const nail=[];
+   for(const [t,k] of [[.001,.38],[.148,.5],[.24,.72],[.405,1]]){
+     nail.push([t,.67,.94*k,380,2820,.096,true,.47],[t,.61,.63*k,1257,3892,.25,true,.23],
+       [t+.05,.62,.099*k,892/k,744,.056,false,.45],[t+.095,.7,.073*k,1612/k,1100,.101,false,.37],
+       [t+.1,.62,.09*k,460,263,.13,false,.4],[t+.17,.38,.17*k,282,129,.16,false,.29])
+   }
+   yield* foley('scrape',1.23,.292,nail);
+   const neck=[
+      [0,.186,.91,105,1762,.037,true,.27],[.088,.21,.38,263,93,.006],
+      [.119,.31,1.39,184,1149,.045,true,.15],[.123,.226,.22,105,67,.008]
+   ];
+   for(const [t,w] of [[.007,.29],[.028,.46],[.053,.38],[.06,.65],[.089,1],[.128,.63],[.149,.49],[.206,.18]]){
+     neck.push([t,.053,2*w,275,3590,.0007,true],[t+.005,.071,.28*w,664,329,.002],
+       [t,.056,.19*w,1348,803,.0006],[t,.109,.27*w,273,102,.0007])
+   }
+   yield* foley('turnneck',.46,.309,neck);
    return table
  }
  // 音符は発音直前の短い範囲だけを予約する。一時停止時は
@@ -417,13 +509,19 @@ const Sound=(()=>{
     g.gain.setTargetAtTime(0,start+length,release);
     s.connect(g);g.connect(bus);s.start(start);s.stop(start+length+release*6)
  }
- // ２階「戸の向こう」。出遅れた足音、先走る弦、逃げるにつれ近づく息。
- // 前半は３＋３＋２＋３の１１拍。踊り場では高音が戸の向こうに消え、
- // 切れたはずの次の１拍だけが、鍵に手が届く頃に戻ってくる。
+ // ２階「もういいかい」。十歩でひと息。二度目は九歩目に返事が割り込み、
+ // 次の一周からは足音を残して、数え終わる前に頭に戻る。
  const flight=[
-   [37,63,76,83,1], [37,62,75,81,-1], [36,66,77,84,-2], [35,61,74,80,1],
-   [37,62,79,86,-1], [31,66,78,84,2],[30,60,76,83,-1],[35,65,75,81,1],
-   [37,61,77,84,-1],[37,62,76,82,-2],[32,65,78,86,1],[36,59,75,81,2]
+   // 低弦、数え歌の起点、高弦の起点、引きずる音程
+   [38,74,81,1],[38,74,82,-1],[37,73,80,1],[36,72,78,-1],
+   [34,70,77,-1],[35,71,79,2],[32,68,74,1],[33,69,75,-1],
+   [38,74,82,2],[37,73,79,-1],[33,69,76,-2],[32,68,74,1]
+ ];
+ const countingTune=[
+   [0,3,2,5,3,2,0,-1,-5,0],
+   [0,3,2,5,3,2,0,-1,3,-1],
+   [0,-1,-5,-1,0,3,2,5,3,2],
+   [0,3,2,0,-1,0,2,3,2,1]
  ];
  // ３階「ネガ」。明莉と半拍ずれて走るもう一人。シャッターと巻き上げの金属音が拍子を取る。
  const fugue=[
@@ -440,56 +538,65 @@ const Sound=(()=>{
    pending.push({at,midi,timbre,volume,length,near,slide})
  }
  function pursue(){
-   const start=nextBar,index=bar++,i=index%flight.length,[bass,reed,clutch,shriek,bend]=flight[i];
-   const t=Math.max(.095,.117-.0037*index);
-   const hit=(b,p,k,v,d,slide=0,near=false)=>queue(start+t*b,p,k,v*1.34,t*d,near,slide);
-   const blow=(b,root,strength)=>{
-     hit(b,35+.5*(root-37),'skin',.114*strength,2.35,-2.3);
-     hit(b+.045,Math.max(23,root-12),'low',.096*strength,2.38,-.26);
-     hit(b+.093,root,'rasp',.089*strength,1.52,-1);
-     hit(b+.17,root+11.86,'dig',.072*strength,1.04,-.5)
+   const start=nextBar,index=bar++,i=index%flight.length,[bass,lead,high,bend]=flight[i];
+   const t=landing?.151:Math.max(.11,.149-.0072*index);
+   const hit=(b,p,k,v,d,slide=0,near=false)=>queue(start+t*b,p,k,v*(landing?1.32:1.13),t*d,near,slide);
+   const knock=(b,root,strength)=>{
+     hit(b,34+.45*(root-37),'skin',.114*strength,1.79,-2.3);
+     hit(b+.051,Math.max(23,root-12),'low',.084*strength,1.97,-.38);
+     hit(b+.076,root,'rasp',.101*strength,1.51,-1.44);
+     hit(b+.11,root+12,'dig',.073*strength,.92,-.5)
    };
    if(!index){
-     hit(.04,74,'saw',.079,6.6,7.62);
-     hit(.08,75.18,'wire',.063,6.15,7.08);
-     hit(.12,62.32,'viola',.073,8.3,6.19);
-     hit(.17,87,'claw',.025,1.26,-1.7)
+     // 振り向いた瞬間に両側から寄る二つの高音。最初の一声を飲み込む。
+     hit(.006,70.5,'saw',.092,5.17,10.02);
+     hit(.031,81.46,'wire',.069,5.04,-2.11);
+     hit(.079,75.08,'viola',.081,5.88,5.26);
+     hit(.131,58.71,'viola',.078,6.87,6.12);
+     hit(.168,82,'claw',.039,1.17,-4.8)
    }
    if(landing){
-     // 扉をはさんだ後は、近くの金物と呼吸の位置を最優先。
-     blow(0,bass,.91);blow(6,bass+1,.68);
-     hit(.35,bass+1.11,'bow',.138,9.4,-1.13);
-     hit(.44,bass+6.94,'rasp',.044,5.25,-.72);
-     hit(3,reed-12,'dig',.099,1.63,.13);
-     hit(8.18,reed-6,'dig',.066,.83,-1.9);
-     hit(8.19,reed+6,'saw',.033,2.24,-2.17);
-     if(i%3!==2)hit(.58,clutch-12,'viola',.051,6.12,bend*.48);
-     if(i%3===0)hit(9.9,bass+13,'rasp',.093,1.49,1.76,true);
+     // 戸をはさんだ後、低い弦と遅い十拍だけが残る。掛け金を探る音の場所を塞がない。
+     knock(0,bass,.81);knock(5,bass-1,.53);
+     hit(.23,bass+.95,'bow',.13,9.6,-1.33);
+     hit(.34,bass+6.97,'rasp',.055,4.89,-.68);
+     for(const b of [2,4,6,9])hit(b+.23,bass+18-(b%3),'dig',.074,.87,-.91);
+     hit(2.14,lead-11.8,'viola',.045,3.45,.34*bend);
+     if(i%3===1)hit(7.59,high-26,'saw',.044,2.91,-2.31);
+     if(i%3===0)hit(9.95,bass+13,'rasp',.082,1.32,1.6,true)
    }else{
-     blow(0,bass,1);blow(6,bass-.18,.94);
-     hit(3,43,'skin',.09,2.3,-2.2);
-     hit(8,39,'skin',.087,2.56,-2.31);
-     for(let j=0;j<11;j++){
-       const key=[7,1,0,12,6,1,0,7,13,12,1][j],a=j===0||j===3||j===6||j===8;
-       hit(j+.03,bass+key,'dig',a?.091:.065,a?.9:.68,a?-.51:.18);
-       if(a)hit(j+.02,reed+(j===3?-1:j===8?1:0),'rasp',.052,1.54,-1.8);
-       if(j===2||j===7)hit(j+.44,clutch-12,'claw',.051,.47,-.9)
+     const melody=countingTune[index%4],last=index>=2?9:10;
+     knock(0,bass,.98);knock(5,bass-.14,.92);
+     hit(2.4,43,'skin',.081,2.05,-2.15);
+     hit(7.51,39,'skin',.089,2.13,-2.79);
+     // 低い駒の刻みと急な弓返しで、一歩ずつ迫る。高弦の返事だけ右耳に近づく。
+     for(let j=0;j<10;j++){
+       const key=[0,7,1,0,6,0,7,13,5,1][j],a=[0,2,5,7,9].includes(j);
+       hit(j+.051,bass+key,'dig',a?.093:.069,a?.86:.61,a?-.7:.1);
+       if(a)hit(j+.09,bass+(j===7?18:13),'rasp',.062,1.38,-1.95);
+       if(j<last){
+         const p=lead+melody[j],v=j===0||j===5?.053:j%2?.037:.042;
+         hit(j+.015,p,'box',v,1.34,-.05*j);
+         hit(j+.128,p-12.1,'viola',v*1.17,.72,-.41);
+         if(j===4||j===8)hit(j+.26,p+.95,'wire',.069,1.37,-1.41,true)
+       }
      }
-     const arc=i%2===0?[[.13,0,3.7],[4,-1,1.03],[5,.13,1.82],[8,-2,2.57]]:
-        [[.27,0,1.83],[3,1,2.58],[6,-1,1.42],[8,0,1.2],[10,-.86,1.45]];
-     for(const [b,p,len] of arc){
-       hit(b,clutch+p,'viola',.077,len,.47*bend);
-       hit(b+.033,clutch+p-11.98,'saw',.056,len+.1,.21*bend);
-       hit(b+.072,clutch+p+1.1,'wire',.051,len,-.6*bend,true)
+     const arcs=i%2===0?[[.22,0,3.19],[3,-1,1.68],[5,.25,2.2],[7.81,-2,1.93]]:
+        [[.09,0,1.94],[2.21,-1,2.76],[4.74,-3,1.39],[6.21,-2,1.53],[8.21,1,1.59]];
+     for(const [b,p,n] of arcs){
+       hit(b,high+p-12,'viola',.088,n,.68*bend);
+       hit(b+.033,high+p-11.28,'saw',.067,n+.19,-1.92*bend);
+       hit(b+.072,high+p+.19,'wire',.036,n,.49*bend)
      }
      if(i%3===1||i===0){
-       hit(3.06,shriek-1,'wire',.035,4.1,2.33*bend);
-       hit(3.12,shriek-2.15,'saw',.033,4.74,2.61*bend)
+       hit(5.13,high-1,'wire',.04,4.22,3.19*bend);
+       hit(5.21,high-2.16,'saw',.038,4.53,3.98*bend)
      }
-     hit(8.12,reed+6,'viola',.069,3.31,-1.96);
-     hit(9.14,reed-1,'rasp',.064,1.49,-2.57,true)
+     // 「十」の先で間を外す。近づくと、間の中にも裏走りが聞こえる。
+     hit(8.53,bass+13,'rasp',.072,1.58,-2.57,true);
+     if(index&1)hit(9.29,lead+2,'claw',.056,.98,-.32,true)
    }
-   pending.sort((a,b)=>a.at-b.at);nextBar+=11*t
+   pending.sort((a,b)=>a.at-b.at);nextBar+=(landing?12:index===0?12:index===1?11:10)*t
  }
  function sprint(){
    const start=nextBar,index=bar++,i=index%fugue.length,[bass,...line]=fugue[i];
@@ -791,13 +898,14 @@ const Sound=(()=>{
      if(prev<4.56&&elapsed>=4.56)whisper(chase,-1,1.5+k*.87)
    }
    if((beat-=dt)<=0){
-     const a=.029+.028*k,b=.139-.046*k;
+     const a=.043+.031*k,b=.15-.058*k;
      for(let [delay,v,f] of [[0,a,1],[b,a*.63,1.28]]){
        osc(95*f,47,.334,v,delay,'sine',.023,chase);
-       osc(179*f,104,.166,v*.5,delay,'sine',.014,chase);
+       osc(179*f,104,.166,v*.58,delay,'sine',.014,chase);
+       osc(285*f,116,.117,v*.28,delay+.009,'triangle',.014,chase);
        air(190,.87,.26,v*.88,delay,.026,chase)
      }
-     beat+=.526-.185*k
+     beat+=.534-.219*k
    }
    // 足音は歩幅が一歩進んだ時だけ鳴る。踊り場のドアが閉じたら
    // 廊下の音楽を遠のかせ、鍵束や足音の位置が聞き取れるようにする。
@@ -899,6 +1007,25 @@ const Sound=(()=>{
    const rub=(time,hz,duration,volume,attack=.009,q=.77)=>
      air(hz,q,duration,volume,time,attack,bus);
    switch(id){
+     case 'chew':case 'melt':case 'pane':case 'childstep':case 'scrape':case 'turnneck':{
+       const amount=Number.isFinite(j)?Math.min(1.2,Math.max(0,j)):1;
+       const pan=Number.isFinite(shade)?Math.max(-1,Math.min(1,shade)):null;
+       const bend=id==='scrape',turn=id==='turnneck',pace=id==='childstep',knock=id==='pane';
+       const left=pan??(bend?-.71:turn?.49:pace?-.27:knock?.42:0);
+       const right=pan??(bend?.53:turn?.23:pace?-.1:knock?-.35:0);
+       const out=side(bus,left,right,bend?.83:.52);
+       if(!bank?.[id]){
+         // 音を初めて有効にした直後、原音がまだ用意できていない間。
+         air(pace||knock?770:1980,.67,pace?.18:turn?.27:.65,.143*amount,.001,bend?.09:.003,out);
+         osc(knock?179:246,88,.24,.071*amount,.013,'sine',.005,out);break
+       }
+       const src=ctx.createBufferSource(),g=ctx.createGain();
+       src.buffer=bank[id].buffer;
+       src.playbackRate.value=1+(Math.random()-.5)*(pace||id==='chew'?.32:.05);
+       g.gain.value=amount;
+       src.connect(g);g.connect(out);src.start(ctx.currentTime);
+       break
+     }
      case 'heavy':{
        // かかと、靴底、床鳴り。奥でひとつ反射してから消える。
        const scale=Number.isFinite(j)?Math.min(1.2,Math.max(0,j)):1;

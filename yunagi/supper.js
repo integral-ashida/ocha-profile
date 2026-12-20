@@ -509,5 +509,56 @@ const SupperArt=(()=>{
    else spark(g,x-6,y-3,t);
    g.restore()
  }
- return {seat,hold,card,key,turn}
+ // 食べ終わった椅子に、赤い糸だけが引っ掛かっている。
+ // 明莉が振り向くと椅子に座っていたときの顔へ戻る。
+ function loose(g,s,t){
+    if(!s.dusk.gone||s.dusk.escapedHare)return;
+    const {rect:r,dot,sprite}=tools(g),a=s.rush?.type==='hare'?s.rush:s.fx?.kind==='cotton'?s.fx:null;
+    const round=Math.round,ink='#170f1c';
+    if(!a){
+       for(let i=0;i<22;i++){
+          let x=75+round(2*Math.sin(i*.32))+Math.min(0,i-11);
+          dot(x,149-i,'#962831');if(i<4)dot(x+1,149-i,'#d34644')
+       }
+       r(62,127,5,2,'#ec8873');if(Math.sin(t*4)>.55){r(63,125,1,5,'#ffdac9');r(61,127,5,1,'#fff9d4')}
+       return
+    }
+    let hop=Math.max(0,Math.sin(Math.PI*a.cycle)),k=a.size;
+    const x=round(a.x),y=round(a.y),f=round(4*hop);
+    const contact=a.hit||0;
+    g.save();g.translate(x,y);
+    g.fillStyle='#08020ac4';g.beginPath();g.ellipse(0,0,10+k*4,4,0,0,Math.PI*2);g.fill();
+    g.translate(0,-f);
+    if(k<.05){sprite(0,-10,rabbit,dolls[1].front);g.restore();return}
+    // 断ち切れた縫い糸と縫い目。前足が落ちてから顎が開く。
+    const sine=Math.sin(t*18),dir=a.sign||1;
+    let jaw=round(k*(7+hop*4+contact*3));
+    g.translate(0,-8-jaw);g.scale(dir,1);
+    for(let d of [-1,1]){
+      let reach=round(6+k*(9+5*hop+contact*10));
+      for(let j=0;j<=reach;j++){
+        let u=j/reach,yy=round((jaw+6+f)*(1-(1-u)**2)-4*Math.sin(u*Math.PI));
+        r(d*j-2,yy-2,5,6,ink);r(d*j-1,yy-1,3,4,'#79525a');r(d*j-1,yy-1,2,2,j%5===1?'#4e3138':'#c79474');
+        if(j===reach){r(d*j-3,yy,7,3,ink);for(let i=0;i<3;i++)r(d*(j+i)-1,yy+i,3,1,'#d7a47c')}
+      }
+    }
+    g.save();g.scale(1+k*.67,1+k*.62);
+    sprite(0,-5,rabbit,dolls[1].front.slice(0,11));g.restore();
+    let w=round(4+k*5);
+    for(let j=0;j<jaw+3;j++){
+       const z=w-round(j*.32);r(-z-1,j-2,z*2+3,1,'#531827');r(-z,j-2,2*z+1,1,'#170915')
+    }
+    for(let i=-w+1;i<w;i+=3){r(i,-2,2,1,'#b48667');r(i,-1,1,2+(i%2===0?1:0),'#f3dcbe')}
+    r(-w+1,jaw+1,2*w-2,2,'#cca28d');
+    for(let i=-w+3;i<w-2;i+=3)r(i,jaw-1,1,2,'#d4b78b');
+    for(const d of [-1,1]){
+      r(4*d-2,-7,5,4,ink);r(d*4-1,-7,3,5,ink);dot(4*d,-6,'#ff7460');
+      r(4*d,-8,1,2,'#613331');r(4*d,-4,1,3,'#621223');
+      let h=round(7+(sine+d)*2);
+      for(let j=0;j<h;j++)dot(w*d+round(Math.sin(j*.47+t*8)),j,'#b8343e')
+    }
+    if(k>.1){r(-4,jaw+3,8,3,'#8b2430');r(-3,jaw+3,3,1,'#e14939')}
+    g.restore()
+ }
+ return {seat,hold,card,key,turn,loose}
 })();

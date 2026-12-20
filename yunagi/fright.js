@@ -198,22 +198,18 @@ const Fright=(()=>{
      g.save();
      g.globalAlpha=E(a.time,.08,.39);
      Negative.draw(g,img,s,t,a.x,a.y,a.dir,'run',0);g.restore();
-     if(m.key==='studio'){
-       glow(g,251,46,31,'#ed1711bb');glow(g,251,96,50,'#ee301971');
-       box(g,247,42,8,4,'#ff8c54')
-     }
    }
    if(m.key==='dark'&&s.dusk.burnt){
      const k=f?.kind==='burn'?E(f.u,.42,.88):1;
      if(k>0){
-       g.save();g.globalAlpha=k;g.translate(144,Math.round(178+21*k));g.rotate(-.23);
+       g.save();g.globalAlpha=k;g.translate(43,Math.round(159+17*k));g.rotate(-.23);
        box(g,-6,-4,14,11,'#190d1399');box(g,-7,-5,14,11,'#c69a80');box(g,-6,-4,12,8,'#4e2729');
        box(g,-3,-3,6,5,'#211420');box(g,-2,-2,4,3,'#ffedc9');box(g,-2,2,4,2,'#b97759');
        g.restore()
      }
    }
    if(f?.kind==='burn'){
-      glow(g,198,64,168,'#ff1b1bb9');Negative.draw(g,img,s,t,144,202,'up','dissolve',f.u)
+      glow(g,198,64,168,'#ff1b1bb9');Negative.draw(g,img,s,t,39,177,'right','dissolve',f.u)
    }
    if(f?.kind==='grab'&&!f.row)Negative.draw(g,img,s,t,f.x,f.y,f.dir,'strike',f.u);
  }

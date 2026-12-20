@@ -164,7 +164,14 @@ function stageRenderer(canvas,images,create,layer=null){
       ctx.save();ctx.globalAlpha=(1-s.fade)*Math.min(1,(s.labelUntil-s.t)*2);
       fill(36,32,126,58,'#0b1015d9');fill(36,32,2,58,gold);word(s.roomLabel,99,73,31);ctx.restore()
    }
-   if(s.mode==='threshold'){ctx.save();ctx.globalAlpha=.85;word('　▷　',C,834,39);ctx.restore()}
+   if(s.prologueOnly&&s.mode==='threshold'){
+     const u=Math.min(1,Math.max(0,(s.t-s.thresholdAt-.35)/.95));
+     ctx.save();ctx.globalAlpha=u*u*(3-2*u);
+     ctx.shadowColor='#060609';ctx.shadowBlur=12;ctx.shadowOffsetY=3;
+     word('続きはＰＣでプレイ',C,679,57,'#fff0ce', 'center',600);
+     if(s.t-s.thresholdAt>=1.35)word('タップでタイトルに戻る',C,814,36,'#fff4dd');
+     ctx.restore()
+   }else if(s.mode==='threshold'){ctx.save();ctx.globalAlpha=.85;word('　▷　',C,834,39);ctx.restore()}
    // 電話は決定を待つ。応答後も通話中の名前欄は通常と同じ大きさ・太さ。
    const fx=s.fx;
    if(fx?.kind==='visage')Reflection.close(ctx,images,create,s,fx.u);
@@ -283,10 +290,15 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v21',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v22',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
-     menu(s);ctx.restore()
+     menu(s);
+     if(s.prologueOnly&&s.menu.title){
+       ctx.shadowBlur=6;ctx.shadowColor='#080606';
+       word('この端末では序章を遊べます',C,785,36,'#fff0ce')
+     }
+     ctx.restore()
    }
    if(s.hint&&s.hintEnd>s.t&&!s.menu){
      fill(738,35,465,70,'#0c0e0ecb');word(s.hint,970,82,28)

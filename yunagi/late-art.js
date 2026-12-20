@@ -54,7 +54,7 @@ const LateArt=(()=>{
      box(g,140,48,5,14,'#a89670');box(g,142,49,3,9,'#f7e3ba');halo(g,144,53,8+Math.sin(t*3)*2,'#ffdc8688')
    }
    if(m.key==='studio'){
-     for(const [cx,type] of [[51,'photo'],[159,'lens'],[251,'raw'],[356,'window']]){
+     for(const [cx,type] of [[248,'window']]){
        const b=(x,y,w,h,c)=>box(g,cx+x,y,w,h,c);
        b(-10,36,21,17,'#130f15');b(-9,37,19,15,'#a8804a');b(-8,38,17,13,'#342230');
        const gold='#dfb97a';
@@ -62,11 +62,11 @@ const LateArt=(()=>{
        if(type==='lens'){b(-6,42,9,6,gold);b(-5,43,6,3,'#503637');b(3,43,2,4,gold);b(5,41,1,8,gold);b(-5,48,1,2,gold);b(0,48,1,2,gold)}
        if(type==='raw'){b(-1,39,3,6,gold);b(-3,43,7,5,'#df6043');b(-5,47,11,2,gold);halo(g,cx,46,19,'#e423265b')}
        if(type==='window'){
-         for(let a=0;a<6;a++)b(-6+a%3*5,40+5*(a>>1),4,4,d.way&&[0,2,4].includes(a)?'#ffdeb2':'#976c50');
+         for(let a=0;a<6;a++)b(-6+a%3*5,40+5*Math.floor(a/3),4,4,d.way&&[0,2,4].includes(a)?'#ffdeb2':'#976c50');
          if(d.way)halo(g,cx,96,24,'#fce4b374')
        }
      }
-     if(!d.raw)halo(g,96,150,9+2*Math.sin(t*3),'#ffcb706c')
+     if(!d.raw)halo(g,141,123,9+2*Math.sin(t*3),'#ffcb706c')
    }
    if(m.key==='dark'&&f?.kind==='develop'){
      const k=ease(f.u*1.7);

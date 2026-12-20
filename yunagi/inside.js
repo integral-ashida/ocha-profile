@@ -131,8 +131,8 @@ function interior(images,create,person){
    const {w,h,key}=m,zones=m.zones||[[0,96,w,h]],c=create(w,h+28),g=c.getContext('2d');
    g.imageSmoothingEnabled=false;
    const box=(...a)=>rect(g,...a);
-   const stone=['atrium','passage','vest','upper','pantry','bridge','studio','glass'].includes(key);
-   const tile=images[stone?'flagstone':'parquet'],brick=['pantry','passage','vest'].includes(key);
+   const stone=['atrium','passage','vest','upper','pantry','bridge','spine','studio','glass'].includes(key);
+   const tile=images[stone?'flagstone':'parquet'],brick=['pantry','passage','spine','vest','arc'].includes(key);
    const top=zones[0],L=top[0],R=top[2];
    const inside=(x,y)=>zones.some(([l,t,r,b])=>x>=l&&x<r&&y>=t&&y<b);
    const path=()=>{g.beginPath();for(const [l,t,r,b] of zones)g.rect(l,t,r-l,b-t)};
@@ -298,7 +298,9 @@ function interior(images,create,person){
    const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,left,m.w-W+9));
    const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,m.shadow?'#040409':'#08080c');g.drawImage(floor,0,0);
-   let personStack=[...s.kids];
+   if(m.key==='spine')Beyond.under(g,images,s,t,m);
+   Thresholds.under(g,images,s,t,m);
+   let personStack=s.fx?.kind==='poison'?[]:[...s.kids];
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
    const floorY=o=>o.stair||o.flat?0:o.y;
    const sorted=m.items.filter(o=>!o.exit&&House.active(o,s)).concat(personStack).sort((a,b)=>floorY(a)-floorY(b));
@@ -311,6 +313,7 @@ function interior(images,create,person){
        if(held&&o.dir!=='up')SupperArt.hold(g,s,o);
        continue
      }
+     if(o.side||o.id==="wetPane"||o.id==="filmRack")continue;
      if(o.art){if(Fright.prop(g,images,s,t,o))continue;if(!LateArt.object(g,images,s,t,o))Atelier.prop(g,images,s,t,o);continue}
      if(m.key==='east'&&o.id==='portrait'&&s.dusk.callDone){Atelier.prop(g,images,s,t,{...o,id:'missingWoman'});continue}
      if(o.seat!=null){SupperArt.seat(g,images,s,t,o);continue}
@@ -414,6 +417,9 @@ function interior(images,create,person){
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
    if(m.shadow)Fright.over(g,images,s,t,m,x,y);
+   if(m.key==='spine')Beyond.over(g,images,s,t,m);
+   if(m.key==='supper')SupperArt.loose(g,s,t);
+   if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
    if(s.notice>0){
       // 床・人物と同じドット幅。最初だけ数ドット跳ねて、頭の上で静止。
       const a=s.kids[0],cx=Math.round(a.x),cy=Math.round(a.y)-50+

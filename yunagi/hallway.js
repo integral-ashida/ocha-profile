@@ -19,8 +19,8 @@ const Hallway=(()=>{
        if(f?.kind==='follow')open=f.door;
        else if(f?.kind==='ajar')open=ease(f.u,.08,.93);
        else if(f?.kind==='press'){
-         vibrate=ease(f.u,.65,.69)*(1-ease(f.u,.78,.84));
-         open=ease(f.u,.9,.98)
+         vibrate=ease(f.u,.26,.31)*(1-ease(f.u,.35,.4));
+         open=ease(f.u,.345,.48)
        }else if(f?.kind==='slam'||s.chase||f?.kind==='caught')open=1
     }else if(s.searching){
        const k=s.searching.time/s.searching.limit;
@@ -113,10 +113,8 @@ const Hallway=(()=>{
       Hunter.run(g,x,y,a*Math.hypot(p.x-f.x,p.y-f.y),t,dir);return
    }
    if(s.room==='east'){
-      if(f?.kind==='slam'){
-        const k=ease(f.u,0,.38),dx=194*Math.pow(f.u,1.32);
-        g.save();g.globalAlpha=ease(f.u,0,.17);
-        Hunter.run(g,762-dx,99+49*k,dx,t,-1);g.restore()
+      if(f?.kind==='press'||f?.kind==='slam'){
+        Hunter.rise(g,img,s,t)
       }else if(s.chase){
         const h=s.chase;
         if(h.stride===194)Hunter.stand(g,h.x,h.y,t,-1);
