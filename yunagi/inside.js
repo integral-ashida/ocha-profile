@@ -258,7 +258,7 @@ function interior(images,create,person){
         }
       }
    }
-   const a=s.kids[0];
+   const a=s.kids[0]||s.cam;
    if(m.key==='passage'){
       let q=g.createRadialGradient(a.x,a.y-15,24,a.x,a.y-14,180);
       q.addColorStop(0,'#16102100');q.addColorStop(1,'#040412b6');rect(g,x,y,W,H,q);glow(g,a.x,a.y-13,71,'#efc69a29')
@@ -290,6 +290,7 @@ function interior(images,create,person){
    }
  }
  function render(g,s,t){
+   if(s.peekRoom)s={...s,room:'basin25',kids:[],cam:{x:120,y:133},peekRoom:false};
    const m=House.rooms[s.room];
    if(!cache.has(m.key))cache.set(m.key,build(m));
    const {floor,lightmap}=cache.get(m.key);
@@ -298,8 +299,8 @@ function interior(images,create,person){
    const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,left,m.w-W+9));
    const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,m.shadow?'#040409':'#08080c');g.drawImage(floor,0,0);
-   if(m.key==='spine')Beyond.under(g,images,s,t,m);
-   Freight.under(g,images,s,t,m);
+   if(m.key==='spine')Afterlight.cross(g,images,s,t);
+   Watcher.under(g,images,s,t,m);
    Thresholds.under(g,images,s,t,m);
    let personStack=s.fx?.kind==='poison'||s.fx?.kind==='fifthMeal'?[]:[...s.kids];
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
@@ -315,8 +316,14 @@ function interior(images,create,person){
        continue
      }
      if(o.side||o.id==="wetPane"||o.id==="filmRack")continue;
-     if(o.id==='smallChair'){Emulsion.stool(g,o.x,o.y);continue}
-     if(o.art){if(Freight.prop(g,images,s,t,o))continue;if(Fright.prop(g,images,s,t,o))continue;if(!LateArt.object(g,images,s,t,o))Atelier.prop(g,images,s,t,o);continue}
+     if(o.art){
+        g.save();
+        if(s.hitToy?.id===o.id&&t-s.hitToy.at<.32)g.translate(0,-Math.round(4*Math.sin(Math.PI*(t-s.hitToy.at)/.32)));
+        for(const artist of [WindowArt,Eclipse,Watcher,ToyRoom,Sunset,Afterlight]){
+          if(artist.prop(g,images,s,t,o))break
+        }
+        g.restore();continue
+     }
      if(m.key==='east'&&o.id==='portrait'&&s.dusk.callDone){Atelier.prop(g,images,s,t,{...o,id:'missingWoman'});continue}
      if(o.seat!=null){SupperArt.seat(g,images,s,t,o);continue}
      if(o.plate!=null)continue;
@@ -383,8 +390,7 @@ function interior(images,create,person){
      }
      if(o.key==='mirror'&&key==='mirror'){
        reflect(g,s,sx,sy,o,floor);
-       let u=s.dusk?.open?1:s.fx?.kind==='bloom'?s.fx.u:0;
-       if(u>0)drawMirrorDepth(g,images,s,t,o,sx,sy,u);
+       if(s.dusk?.open)drawMirrorDepth(g,images,s,t,o,sx,sy);
        else if(s.dusk?.called)spark(g,o.x+5,o.y-21,t)
      }
 
@@ -411,18 +417,19 @@ function interior(images,create,person){
        spark(g,o.x+(p.x>=o.x?-10:10),o.y-7,t)
    }
    if(s.room==='east'||s.room==='upper'||s.room==='vest'||s.room==='pantry')Hallway.floor(g,images,s,t);
-   LateArt.details(g,images,s,t,m);
-   if(m.key==='parlor'&&!s.dusk.photo)spark(g,138,122,t);
-   Emulsion.world(g,images,s,t,m,spark);
    g.drawImage(lightmap,0,0);
    if(m.shadow)nightLight(g,s,t,m,x,y);
-   if(m.floor>=3){g.save();Atelier.light(g,images,s,t,m);g.restore();LateArt.over(g,images,s,t,m,x,y)}
+   if(m.key==='foyer'&&s.fx?.kind==='sunken'){
+     const v=g.createRadialGradient(104,73,21,104,73,172);
+     v.addColorStop(0,'#0a040700');v.addColorStop(.32,'#130b1a68');v.addColorStop(1,'#06050bf2');
+     g.save();g.globalAlpha=1-s.fx.u;rect(g,x,y,W,H,v);g.restore()
+   }
+   if(m.floor>=3)Afterlight.over(g,images,s,t,m,spark);
    if(!m.shadow)for(let i=0;i<11;i++){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
-   if(m.shadow)Fright.over(g,images,s,t,m,x,y);
-   if(m.key==='spine')Beyond.over(g,images,s,t,m);
+   if(m.floor>=3)Watcher.over(g,images,s,t,m,x,y);
    if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
    if(s.notice>0){
@@ -435,7 +442,7 @@ function interior(images,create,person){
       rect(g,cx-2,cy+1,5,5,ivory);rect(g,cx-1,cy+6,3,3,ivory);
       rect(g,cx-1,cy+12,3,3,ivory)
    }
-   Freight.over(g,images,s,t,m);
+
    g.restore();return {x,y}
  }
  return render

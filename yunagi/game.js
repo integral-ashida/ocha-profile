@@ -56,7 +56,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=yugure24r';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=yugure25r';document.head.appendChild(node)
     });
     return backup
  }
@@ -65,7 +65,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=yugure24r',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=yugure25r',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -100,7 +100,7 @@
    else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
    else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｅ　閉じる';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
-   else if(s.board)info=['photo','family','image'].includes(s.board.type)?(touch?'タップ　戻る':'Space　戻る'):(touch?'タップ　選択・決定':'↑↓←→　選択｜Space　決定｜X　戻る');
+   else if(s.board)info=s.board.type==='echo'?'↑↓←→　移動｜Space　やり直す｜X　戻る':s.board.type==='time'?'←→　針を回す｜Space　決定｜X　戻る':'Space　戻る';
    else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
    else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
    else if(s.rush&&s.mode==='play')info=touch?(s.autoRun?'タップ　走る':'明莉をタップ　設定から常時ダッシュ'):(s.autoRun?'↑↓←→　走る':'Shift ＋ ↑↓←→　走る')+'｜X　メニュー';
@@ -119,12 +119,12 @@
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
    if(id===old)return;
-   old=id;el('guide').textContent=info;
+   old=id;el('guide').textContent=info;el('guide').style.color=s.mode==='notice'?'#fff':'';
    el('homepage').hidden=!s.title;
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
  }
  // 出現の演出中に押された方向キーも、離されていなければ逃走の一歩目に使える。
- const buffering=()=>['slam','filmOut','otherSide','atPane'].includes(s.fx?.kind);
+ const buffering=()=>['slam','race25'].includes(s.fx?.kind);
  function clearMoves(){
    for(const code of held)if(!code.startsWith('Shift'))held.delete(code)
  }
@@ -176,8 +176,9 @@
 
    else if(s.board){
      let b=s.board;
-     if(b.type==='family')game.boardKey('ok');
-     else game.boardKey(Plates.hit(b,...pt))
+     if(b.type==='echo')game.boardKey(Echo.hit(...pt));
+     else if(b.type==='time')game.boardKey(pt[0]<484?'left':pt[0]>764?'right':'ok');
+     else game.boardKey('ok')
    }
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
    else{

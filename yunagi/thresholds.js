@@ -69,55 +69,7 @@ const Thresholds=(()=>{
     glow(g,164,180,59,'#ffc77331')
  }
  function under(g,img,s,t,m){
-    if(['dispatch','sorting','printway'].includes(m.key)){for(const o of m.items)if(o.side)gate(g,o,s,t);return}
-    if(!['arc','studio','four','archive','attic','dark','nursery','row'].includes(m.key))return;
-    if(m.key==='arc'){
-      wall(g,img.passWall,128,207,177,93,'#2420384d');
-      wall(g,img.passWall,0,328,99,35,'#281f3455');
-      drying(g,s,t);
-      // 幻灯機の瞳
-      b(g,56,41,17,13,'#b98d60');b(g,57,42,15,11,'#281923');
-      b(g,59,45,7,5,'#e2b16e');b(g,66,46,2,3,'#d6b26e');b(g,68,44,2,7,'#d6b26e');
-      glow(g,70,108,71,'#8297d333');glow(g,131,352,78,'#eb965426');
-    }else if(m.key==='studio'){
-      // 写真機の横に、左右の部屋を記した札。
-      b(g,156,82,9,12,'#d5ba8c');b(g,160,82,1,1,'#4c3024');
-      for(let yy of [85,88,90])b(g,158,yy,5,1,'#714630');
-      wall(g,img.nightWall,0,143,55,54,'#11112255');
-      wall(g,img.nightWall,350,143,42,54,'#11112255')
-    }else if(m.key==='four'){
-      wall(g,img.nightWall,250,145,350,89,'#5a222739');
-      wall(g,img.nightWall,146,302,186,66,'#2c173947');
-      for(let i=0;i<3;i++){
-         const x=290+i*114;
-         g.drawImage(img.mist,x-20,69,40,67);
-         g.save();g.beginPath();g.rect(x-19,71,37,65);g.clip();
-         g.globalCompositeOperation='color';b(g,x-19,71,37,65,s.dusk.dawn?'#78b8c5':'#ef835c');g.restore();
-         if(s.thirdStart){
-           const u=(s.t-s.thirdStart);
-           // 低い位置を走る影。窓を跨ぐ一瞬は壁の陰に入り、３枚目だけでこちらを振り向く。
-           const dx=R(254+Math.min(1,u/1.12)*264);
-           if(Math.abs(dx-x)<38){
-             const col=[0,1,2,1][Math.floor(u*12)%4],still=u>1.12;
-             g.save();g.beginPath();g.rect(x-16,84,32,48);g.clip();
-             g.globalAlpha=.92;
-             g.drawImage(img.sana,(still?1:col)*32,still?0:64,32,32,dx-23,88,46,46);
-             b(g,x-16,84,32,48,'#370e23a0');
-             if(still){b(g,dx-5,108,2,1,'#ffcfc2');b(g,dx+3,108,2,1,'#ffcfc2')}
-             for(let a of [-6,5])b(g,x+a,86,1,47,'#36201b');
-             for(let h of [99,119])b(g,x-17,h,34,1,'#331817');
-             g.restore()
-           }
-         }
-         glow(g,x,109,54,s.dusk.dawn?'#b7f4ff54':'#ff7c425b');
-         for(let j=0;j<86;j++){
-            if(j%23>20)continue;
-            for(let dx of [-16,2])b(g,x+dx-j*.35,145+j,15,1,(s.dusk.dawn?'rgba(187,244,255,':'rgba(255,143,76,')+(.224*(1-j/86))+')')
-         }
-      }
-      glow(g,196,339,53,'#df925922')
-    }
-    for(const o of m.items)if(o.side)gate(g,o,s,t);
+    if(m.floor>=3)for(const o of m.items)if(o.side)gate(g,o,s,t)
  }
  return {under}
 })();

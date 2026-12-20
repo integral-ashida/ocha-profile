@@ -143,114 +143,68 @@ const House=(()=>{
     back(128,216,'sick','寝室へ')
  ]);
  // 庭側の渡り廊下。上端の階段を昇るまで二階のまま。
+ // 三階には三つの色ガラス。どの部屋から回ってもよい。
  rooms.vest.items[0].to='spine';
  rooms.vest.items[0].name='渡り廊下';
- other('spine','２階　渡り廊下の奥',352,620,'#182136',[
-    up(296,'studio'),
-    {id:'wetPane',key:'wetPane',name:'渡り廊下の写真',x:120,y:269,w:59,d:0,h:91,wall:true,art:true},
-    back(55,620,'vest','階段室へ')
- ],[[240,96,352,358],[0,269,352,358],[0,269,110,620]]);
  const art=(id,x,y,w,h,d,name)=>({key:id,id,x,y,w:w/2,h,d,art:true,name,wall:!d});
- // 写真室と暗室には別々の方角から入る。階段の上には扉を置かない。
- other('studio','３階　撮影室',392,324,'#32253c',[
-   side(0,186,'archive','写真室'),light(86),win(145),go(248,'bridge','６つの窓の扉'),light(319),
-   art('tripod',135,152,42,49,18,'写真機'),art('manual',192,152,36,27,14,'幻灯の手引き'),
-   side(392,180,'arc','焼付廊下'),down(296,324,'spine')
- ],[[55,96,350,240],[0,143,392,224],[236,202,350,324]]);
- other('arc','３階　焼付廊下',305,414,'#1b2637',[
-   go(64,'projection','幻灯室'),light(106),
-   side(305,248,'dark','暗室'),side(0,369,'studio','撮影室','left'),
-   {id:'filmRack',key:'filmRack',x:167,y:205,w:30,h:54,d:0,art:true,wall:true,name:'干した写真'}
- ],[[0,96,128,292],[0,207,305,292],[99,207,211,414],[0,328,211,414]]);
- other('archive','３階　写真室',340,242,'#263340',[
-   ...[0,1,2,3].map(i=>art('plate'+i,53+78*i,81,55,48,0,'青い鳥の写真')),
-   art('lensCase',170,169,54,26,14,'真鍮の箱'),
-   side(340,187,'studio','撮影室へ')
+ other('spine','２階　渡り廊下の奥',352,524,'#182136',[
+    up(296,'rose'),back(55,524,'vest','階段室へ')
+ ],[[240,96,352,358],[0,269,352,358],[0,269,110,524]]);
+ other('rose','３階　西の大窓',416,277,'#262337',[
+    light(107),art('westRose',198,98,128,90,0,'ステンドグラス'),light(289),
+    go(53,'basin25','水の音がする部屋'),up(359,'court'),
+    side(0,192,'toys25','おもちゃの部屋'), side(416,178,'time25','時計の部屋'),
+    notebook(93,165),down(296,277,'spine')
+ ],[[0,96,416,231],[236,184,356,277]]);
+ other('toys25','３階　おもちゃの部屋',348,264,'#482637',[
+    light(45),art('toySong',159,87,138,56,0,'汽車の絵'),light(282),
+    art('rockHorse',61,157,58,50,18,'木馬'),art('sailBoat',257,206,48,39,17,'帆船'),
+    art('toyDrum',88,237,28,24,14,'太鼓'),art('skyBox',190,145,50,38,16,'星のオルゴール'),
+    side(348,192,'rose','大窓へ')
  ]);
- other('dark','３階　暗室',288,218,'#41222c',[
-   art('filmLine',84,74,82,37,0,'干してある写真'),art('safeLight',210,65,22,33,0,'赤いランプ'),
-   art('basin',78,142,54,34,18,'現像液'),art('fixer',150,142,54,34,18,'定着液'),
-   obj('shelf',250,145,23,14,'作業日誌','ledger'),
-   side(0,174,'arc','焼付廊下へ')
+ other('time25','３階　時計の部屋',252,243,'#3a2936',[
+    light(48),art('brassSun',130,116,43,86,16,'振り子時計'),light(199),
+    side(0,178,'rose','大窓へ'),obj('pew',195,201,29,11,'長椅子','pew')
  ]);
- other('projection','３階　幻灯室',318,265,'#272335',[
-    art('screenGlass',159,87,112,65,0,'白い幕'),light(43),light(275),
-    art('lantern',159,193,46,35,17,'幻灯機'),
-    obj('pew',48,199,27,12,'長椅子','audience'),notebook(263,186),
-    back(159,265,'arc','焼付廊下へ')
+ other('basin25','３階　水盤の間',283,231,'#152944',[
+    light(47),win(121),light(201),
+    art('wellMoon',120,149,80,52,17,'水盤'),side(283,155,'watch25','水道管の続く廊下'),
+    back(61,231,'rose','大窓へ')
  ]);
- other('bridge','３階　連絡廊下',784,224,'#28202e',[
-    ...[0,1,2,3,4].map(i=>art('signal'+i,68+i*143,72,28,34,0,'撮影灯')),
-    up(727,'four'),back(59,224,'studio','撮影室へ')
- ],[[0,96,784,177],[0,151,122,224]]);
- // ４階は西窓の光が入る長廊下をコの字に折る。南側は子ども部屋。
- other('four','４階　西日の間',600,422,'#553437',[
-   side(0,155,'attic','物置'),art('sunset',171,94,110,86,0,'西の窓'),light(65),
-   side(600,191,'row','鏡の廊下'),side(332,349,'nursery','子ども部屋'),
-   notebook(93,273),obj('chest',396,174,20,12,'木箱','tools'),
-   down(59,422,'bridge')
- ],[[0,96,250,231],[120,145,600,235],[0,96,146,422],[0,302,332,391]]);
- other('attic','４階　物置',286,227,'#403038',[
-   art('sunset',143,94,110,86,0,'窓'),light(43),
-   art('blind',235,98,53,79,0,'鉄の鎧戸'),
-   obj('chest',57,155,21,14,'古い荷箱','luggage'),
-   side(286,173,'four','西日の間へ')
+ const panes=(n,offset,gap)=>Array.from({length:n},(_,i)=>art('eyePane'+i,offset+i*gap,94,74,84,0,'窓'));
+ other('watch25','３階　水道の廊下',766,202,'#1a2036',[
+    side(0,155,'basin25','水盤の間'),...panes(5,113,131),art('grate',705,147,36,38,12,'水抜きのハンドル')
  ]);
- other('nursery','４階　子ども部屋',306,238,'#43313b',[
-   win(51),wall('art',142,73,24,'crayon','子どもの絵'),light(192),
-   obj('bed',51,156,23,45,'小さなベッド','childBed'),
-   art('littleCart',158,158,42,28,16,'木の手押し車'),
-   obj('books',249,123,31,15,'絵本の棚','album'),
-   side(0,194,'four','西日の間へ'),side(306,190,'dispatch','荷物室')
+ // 四階　窓の裏手に回る。雨戸の奥の隠し部屋は先に見てもいい。
+ other('court','４階　夕映えの回廊',448,282,'#422636',[
+    side(0,162,'twins25','鏡の扉'),win(66),light(123),
+    art('lockWindow',215,97,124,90,0,'庭に面した窓'),light(304),
+    side(448,161,'run25','玄関へ'),notebook(364,145),
+    down(359,282,'rose')
+ ],[[0,96,448,216],[284,189,416,282]]);
+ other('twins25','４階　鏡の扉',270,228,'#302239',[
+    light(49),art('twins',133,97,86,80,0,'双子の扉'),light(216),
+    side(270,162,'court','回廊へ')
  ]);
- // 二つの籠は同じ綱の両端にある。裏階段と荷口の位置は上下階で合わせる。
- other('dispatch','４階　荷物室',376,267,'#39232e',[
-    side(0,190,'nursery','子ども部屋'),light(37),
-    art('liftSign',90,83,43,43,0,'荷札'),
-    art('leftUpper',167,97,58,88,0,'左の籠'),art('rightUpper',235,97,58,88,0,'右の籠'),
-    art('hoist',300,89,35,55,0,'巻き上げレバー'),light(346),
-    down(317,267,'sorting')
+ other('run25','４階　ガラスの廊下',1192,210,'#231c32',[
+    side(0,160,'court','回廊へ'),...panes(8,80,148),side(1192,160,'porch25','玄関へ'),
+    obj('chest',418,145,22,15,'棚','broken1'),obj('chest',759,201,22,17,'棚','broken2')
  ]);
- other('sorting','３階　荷受け場',376,238,'#242535',[
-    light(41),art('brake',92,89,34,54,0,'留め金'),
-    art('leftLower',167,97,58,88,0,'左の籠'),art('rightLower',235,97,58,88,0,'右の籠'),
-    up(317,'dispatch'),side(376,180,'printway','額縁の廊下'),
-    art('docket',82,181,49,31,14,'受取帳')
+ other('porch25','４階　もうひとつの玄関',352,252,'#352432',[
+   side(0,160,'run25','ガラスの廊下へ'),light(32),
+   art('lastGlass',116,96,112,90,0,'大きな姿見'),light(212),go(280,'outside25','玄関の扉'),
+   back(98,252,'dressing25','鏡台のある部屋へ')
  ]);
- other('printway','３階　額縁の廊下',564,264,'#332535',[
-    side(0,155,'sorting','荷受け場'),
-    ...[0,1,2].map(i=>art('proof'+i,90+i*95,84,56,65,0,'引き伸ばした写真')),
-    light(354),go(505,'props','小道具室')
- ],[[0,96,391,186],[295,96,391,264],[295,188,564,264],[465,96,564,264]]);
- other('props','３階　小道具室',362,257,'#382542',[
-   ...[0,1,2,3].map(i=>art('cabinet'+i,58+i*82,96,63,83,0,'ガラス戸のランプ')),
-   art('flashStand',181,169,32,53,14,'撮影台'),
-   back(181,257,'printway','額縁の廊下へ')
+ // 玄関の扉は外へのイベント専用。通常の部屋接続から外す。
+ const exit25=rooms.porch25.items.find(o=>o.id==='outside25');
+ delete exit25.to;exit25.threshold=true;
+ other('dressing25','４階　鏡台のある部屋',246,224,'#3c2844',[
+   go(98,'porch25','玄関へ'),light(43),art('etching25',164,81,60,55,0,'銅版画'),
+   art('handGlass',213,147,38,30,14,'手鏡'),obj('pew',55,193,29,11,'長椅子','pew')
  ]);
- other('row','４階　鏡の廊下',1008,226,'#362431',[
-   side(0,148,'four','西日の間へ'),light(35),
-   ...[112,260,408,556,704,852].flatMap((x,i)=>[art('pane'+i,x,97,102,86,0,'古い鏡'),light(x+74)]).slice(0,-1),
-   obj('chest',448,129,22,14,'倒れた箱','obstacle1'),
-   obj('chest',685,191,22,14,'倒れた箱','obstacle2'),
-   go(949,'glass','鏡の部屋')
- ],[[0,96,1008,198]]);
- other('glass','４階　鏡の部屋',310,238,'#372a35',[
-   art('lastMirror',155,97,64,85,0,'姿見'),light(75),light(235),
-   obj('stool',241,192,14,10,'重い丸椅子','smallChair'),
-   {id:'floorPad',key:'floorPad',x:53,y:162,h:14,w:17,d:0,flat:true,art:true,name:'真鍮の踏み板'},
-   art('wayOut',270,96,48,80,0,'出口'),
 
-   back(155,238,'row','鏡の廊下へ')
- ]);
- other('original','４階　原板室',408,302,'#2d2130',[
-   art('lightCut',54,84,22,28,0,'電源'),art('originalPlate',313,95,114,78,0,'夕暮れの原板'),
-   obj('book',86,202,10,8,'撮影日誌','entryLog'),light(152),
-   obj('shelf',200,166,22,13,'写真棚','spareCopies'),back(203,302,'four','西日の間へ')
- ]);
- // 西の窓は浅い引き戸。原板室から戻ったときだけ、窓の前に出る。
  for(const r of Object.values(rooms))r.floor={'２':2,'３':3,'４':4}[r.name[0]]||1;
  function active(o,s){
-   if(o.id==='smallChair'&&s)return !s.dusk.stool&&!s.dusk.chairSet;
    if(o.id==='cap'&&s)return !s.dusk?.cap;
    if(o.id==='floorKey'&&s)return !!s.dusk?.turned&&!s.dusk.key&&!s.dusk.gone;
    return true
@@ -267,7 +221,7 @@ const House=(()=>{
  function distance(p,o){
    const ax=Math.abs(o.x-p.x);
    if(o.side)return Math.hypot(Math.max(0,ax-8),Math.max(0,Math.abs(o.y-p.y)-14));
-   if(o.id==='wetPane'||o.id==='filmRack')return Math.hypot(Math.max(0,ax-o.w),p.y-o.y);
+   if(o.id==='westRose'&&p.y>142)return Infinity;
    // 調べる距離の基準を、椅子は背もたれ、料理は机の手前の縁に分ける。
    if(o.seat!=null){
      if(p.y>o.y-51||ax>30)return Infinity;
@@ -285,6 +239,7 @@ const House=(()=>{
    let choice=null,best=1e3;
    for(let o of m.items){
      if(!active(o,s))continue;
+     if(o.id==='outside25'&&p.y>128)continue;
      if(o.stair&&(Math.abs(p.x-o.x)>passage||!o.exit&&p.y<o.y))continue;
      let d=distance(p,o);
      if(d>23)continue;

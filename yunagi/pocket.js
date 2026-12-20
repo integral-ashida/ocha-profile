@@ -213,6 +213,7 @@ const Pocket=(()=>{
    })
  };
  function icon(g,id,x,y){
+   if(ToyRoom.icon(g,id,x,y,32))return;
    const tiles=art[id==='Scissors'?'scissors':id];if(!tiles)return;
    const u=Math.round(x),v=Math.round(y);
    for(const [a,b,w,color] of tiles){g.fillStyle=color;g.fillRect(u+a,v+b,w,1)}

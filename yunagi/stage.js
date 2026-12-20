@@ -143,27 +143,18 @@ function stageRenderer(canvas,images,create,layer=null){
        word('使いたい場所の前に立ち、Ｅキーで持ち物を開きます。',C,705,36,cream,'center',400);
        word('品物を選んで　Ｓｐａｃｅキーで使います。',C,760,36,cream,'center',400)
      }
-     word(s.prologueOnly?'タップで進む':'Ｓｐａｃｅ　進む',C,879,31,gold);
+     word(s.prologueOnly?'タップで進む':'Space　進む',C,879,31,'#ffffff');
      ctx.restore();return
    }
    if(s.cine){
      ctx.save();Finale.paint(ctx,images,create,s);ctx.restore();
      camera={x:0,y:0};
-     if(s.cine.cut==='home'&&s.ending==='special')LateArt.phone(ctx,images,create,s)
    }else camera=scene(s,s.t);
-   if(s.solvedPanes)Plates.paint(ctx,images,create,s);
-   if(s.board){
-     ctx.save();
-     if(s.board.type==='family')LateArt.family(ctx,images,create,s);
-     else Plates.paint(ctx,images,create,s);
-     ctx.restore()
-   }
+   ctx.save();Afterlight.board(ctx,images,s,s.t);ctx.restore();
    title(s);
-   if(s.fx?.kind==='returnPrint'){Emulsion.paint(ctx,images,create,s);}
    if(s.blackout)fill(0,0,1248,936,'rgba(8,9,8,'+s.blackout+')');
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
    if(s.mode==='over'){Emulsion.over(ctx,s);return}
-   if(s.fx?.kind==='inspectPrint')Emulsion.paint(ctx,images,create,s);
    if(s.room&&s.mode!=='film'&&!s.line&&!s.menu&&s.labelUntil>s.t&&s.fade<.8&&!s.finish){
       ctx.save();ctx.globalAlpha=(1-s.fade)*Math.min(1,(s.labelUntil-s.t)*2);
       fill(36,32,126,58,'#0b1015d9');fill(36,32,2,58,gold);word(s.roomLabel,99,73,31);ctx.restore()
@@ -297,7 +288,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v24',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v25',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);
