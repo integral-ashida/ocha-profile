@@ -26,7 +26,7 @@ const House=(()=>{
    obj('mirror',104,109,20,11,'姿見'),
    door(176,'playroom','居間'),
    obj('clock',241,110,14,12,'振り子時計'),
-   windowAt(301),notebook(301,131),
+   windowAt(301),
    bench(98,210),obj('bag',110,210,10,12,'ランドセル','bag',{lift:16}),
    plant(300,210),
    obj('out',176,242,26,0,'玄関の扉','entrance',{exit:true})
@@ -147,14 +147,14 @@ const House=(()=>{
  rooms.vest.items[0].name='渡り廊下';
  other('spine','２階　渡り廊下の奥',352,620,'#182136',[
     up(296,'studio'),
-    {id:'wetPane',key:'wetPane',name:'物干し場の窓',x:155,y:269,w:68,d:0,h:78,wall:true,art:true},
+    {id:'wetPane',key:'wetPane',name:'渡り廊下の写真',x:120,y:269,w:59,d:0,h:91,wall:true,art:true},
     back(55,620,'vest','階段室へ')
  ],[[240,96,352,358],[0,269,352,358],[0,269,110,620]]);
  const art=(id,x,y,w,h,d,name)=>({key:id,id,x,y,w:w/2,h,d,art:true,name,wall:!d});
  // 写真室と暗室には別々の方角から入る。階段の上には扉を置かない。
  other('studio','３階　撮影室',392,324,'#32253c',[
    side(0,186,'archive','写真室'),light(86),win(145),go(248,'bridge','６つの窓の扉'),light(319),
-   art('tripod',135,152,42,49,18,'写真機'),art('manual',192,152,36,27,14,'幻灯の手引き'),notebook(326,228),
+   art('tripod',135,152,42,49,18,'写真機'),art('manual',192,152,36,27,14,'幻灯の手引き'),
    side(392,180,'arc','焼付廊下'),down(296,324,'spine')
  ],[[55,96,350,240],[0,143,392,224],[236,202,350,324]]);
  other('arc','３階　焼付廊下',305,414,'#1b2637',[
@@ -209,7 +209,7 @@ const House=(()=>{
     art('liftSign',90,83,43,43,0,'荷札'),
     art('leftUpper',167,97,58,88,0,'左の籠'),art('rightUpper',235,97,58,88,0,'右の籠'),
     art('hoist',300,89,35,55,0,'巻き上げレバー'),light(346),
-    notebook(73,213),down(317,267,'sorting')
+    down(317,267,'sorting')
  ]);
  other('sorting','３階　荷受け場',376,238,'#242535',[
     light(41),art('brake',92,89,34,54,0,'留め金'),
@@ -306,6 +306,7 @@ const House=(()=>{
    return m.items.filter(o=>{
      if(!active(o,s))return false;
      if(o.side)return Math.abs(x-o.x)<=25&&Math.abs(y-o.y)<=31;
+     if(o.id==='safeLight'&&Math.abs(o.x-x)<=15&&y>=o.y&&y<=o.y+21)return true;
      if(o.art)return Math.abs(x-o.x)<=o.w+4&&y>=o.y-o.h-3&&y<=o.y+4;
      if(o.key==='down')return Math.abs(x-o.x)<images.landing.width/2+2&&y>=o.y-20&&y<=o.y+24;
      if(o.seat!=null)return Math.abs(o.x-x)<=16&&y>=o.y-69&&y<o.y-35;

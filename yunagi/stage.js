@@ -117,6 +117,35 @@ function stageRenderer(canvas,images,create,layer=null){
  // 鉛筆の線は印画紙の余白に残る。文字は書き順に一画ずつ。
  function paint(s){
    boxes=[];
+   if(s.mode==='notice'){
+     ctx.save();title(s);
+     const dim=ctx.createRadialGradient(C,225,0,C,225,650);
+     dim.addColorStop(0,'#37252a');dim.addColorStop(.44,'#18141d');dim.addColorStop(1,'#080811');
+     fill(0,0,1248,936,dim);
+     ctx.imageSmoothingEnabled=false;
+     for(let j=0;j<3;j++){
+       const x=C+(j-1)*80;
+       fill(x-38,127,76,105,'#100f18');fill(x-35,130,70,97,'#875049');
+       for(let a=0;a<7;a++)fill(x-34,130+a*13,68,13,['#714857','#965354','#b8694e','#cf8657','#f2ac6c','#f9c583','#ffd793'][a]);
+       fill(x-34,177,68,4,'#3c2830');
+       ctx.drawImage(images[['akari','teru','sana'][j]],32,96,32,32,x-48,168,96,96);
+     }
+     fill(C-134,262,268,5,'#100f18');fill(C-121,267,242,2,'#583d37');
+     word('この物語はフィクションです。',C,348,45,cream,'center',400);
+     word('実在の人物・団体・場所とは関係ありません。',C,422,35,'#d3c7bd','center',400);
+     word('突然の物音や光、流血の表現があります。',C,476,35,'#d3c7bd','center',400);
+     rule(C,539,425);
+     word('アイテムは自動で使用されません。',C,626,40,'#f0cf9b','center',400);
+     if(s.prologueOnly){
+       word('この端末では序章まで遊べます。',C,706,37,cream);
+       word('持ち物を使う本編はＰＣでお楽しみください。',C,763,34,cream)
+     }else{
+       word('使いたい場所の前に立ち、Ｅキーで持ち物を開きます。',C,705,36,cream,'center',400);
+       word('品物を選んで　Ｓｐａｃｅキーで使います。',C,760,36,cream,'center',400)
+     }
+     word(s.prologueOnly?'タップで進む':'Ｓｐａｃｅ　進む',C,879,31,gold);
+     ctx.restore();return
+   }
    if(s.cine){
      ctx.save();Finale.paint(ctx,images,create,s);ctx.restore();
      camera={x:0,y:0};
@@ -149,7 +178,7 @@ function stageRenderer(canvas,images,create,layer=null){
    }else if(s.mode==='threshold'){ctx.save();ctx.globalAlpha=.85;word('　▷　',C,834,39);ctx.restore()}
    // 電話は決定を待つ。応答後も通話中の名前欄は通常と同じ大きさ・太さ。
    const fx=s.fx;
-   if(fx?.kind==='visage')Reflection.close(ctx,images,create,s,fx.u);
+
    if(fx?.kind==='phone'){
      const u=fx.u,k=Math.min(1,u*4,(1-u)*4);
      fill(0,0,1248,936,'rgba(3,4,11,'+(.83*k)+')');
@@ -168,13 +197,16 @@ function stageRenderer(canvas,images,create,layer=null){
      for(let i=0;i<4;i++)fill(-148+i*6,-228-i*3,4,5+i*3,'#aebac6');
      fill(115,-237,29,13,'#a6b5bf');fill(118,-234,23,7,'#233040');fill(118,-234,16,7,'#a6b5bf');fill(145,-234,3,7,'#a6b5bf');
      word('着 信 中',0,-174,26,'#bfdcda','center',400);
-     // ソーダアイスを持った紗名のアイコン。通話の相手だけに出す。
-     ctx.save();
-     ctx.translate(0,-65);
-     ctx.beginPath();ctx.arc(0,0,86,0,2*Math.PI);
-     ctx.fillStyle='#f6e4be';ctx.fill();ctx.clip();
-     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-     ctx.drawImage(images.sanaNote,-84,-83,168,168);
+     // 連絡先には、遊びに来た日のドット絵を使う。
+     ctx.save();ctx.translate(0,-62);ctx.beginPath();ctx.arc(0,0,85,0,Math.PI*2);ctx.clip();
+     fill(-86,-86,172,172,'#b8dbe0');fill(-86,21,172,66,'#729c86');
+     ctx.imageSmoothingEnabled=false;
+     for(let j=0;j<7;j++){
+       let x=j*26-80,y=20+Math.round(18*Math.sin(j*2.3));
+       fill(x-12,y,27,42,'#497b67');fill(x-8,y-13,17,30,'#63977b');
+       for(let [dx,dy] of [[-8,2],[0,-8],[7,4],[0,7]]){fill(x+dx-4,y+dy-4,10,10,'#9185b0');fill(x+dx-1,y+dy-3,5,5,'#edd7ff')}
+     }
+     ctx.drawImage(images.sana,36,1,24,24,-96,-81,192,192);
      ctx.restore();
      word('瀬底　紗名',0,83,45,'#fcfaf6','center',400);
      ctx.translate(0,170);
@@ -265,7 +297,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v23',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v24',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);

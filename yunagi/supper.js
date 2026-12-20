@@ -385,9 +385,13 @@ const SupperArt=(()=>{
    const cx=x+(gone?[-1,1,1][j]:0),cy=y-26+(gone?[0,0,1][j]:0);
    plate(b,cx,cy);meal(b,cx,cy,j,gone)
  }
+ const ears=[
+   ['.KK..','KlqK.','KleK.','KlelK','KmqlK','.KllK','.KmlK','.KmmK'],
+   ['..KK.','.KqlK','.KleK','KlelK','KlqmK','KllK.','KlmK.','KmmK.']
+ ];
  function seat(g,images,s,t,o){
    const d=s.dusk,idx=o.seat,gone=!!d.gone;
-   const id=gone||d.pick===idx||(s.fx?.kind==='fifthMeal'&&d.seats[idx]===1)?null:d.seats[idx];
+   const id=gone||d.pick===idx?null:d.seats[idx];
    const back=!!d.turned||(s.fx?.kind==='turn'&&s.fx.u>=turn.chairs);
    // 作り直すのは座らせる人形や料理が変わったときだけ。
    const source=images.littleKey;
@@ -402,6 +406,19 @@ const SupperArt=(()=>{
      chair(b,26,31,id,back,id===[1,2,0][idx]);
      table(b,26,68,idx,gone);
      cache.set(stamp,c)
+   }
+   // 鍵を拾って初めて戻ったときだけ、背もたれから耳がのぞく。
+   // 一瞬だけ入口をうかがって、明莉が近づく前に引っ込む。
+   if(gone&&idx===0&&d.mealReturns===1&&s.mealPeekAt!=null){
+     const elapsed=t-s.mealPeekAt;
+     if(elapsed>=0&&elapsed<1.48){
+       const peek=Math.max(0,Math.min(1,(1.48-elapsed)/.17));
+       const top=o.y-66-Math.round(7*peek);
+       const flick=elapsed>.70&&elapsed<.82?1:0;
+       const b=tools(g);
+       b.sprite(o.x-3-flick,top+4+flick,rabbit,ears[0]);
+       b.sprite(o.x+3,top+4,rabbit,ears[1])
+     }
    }
    g.drawImage(c,o.x-26,o.y-68)
  }
@@ -462,71 +479,54 @@ const SupperArt=(()=>{
      rect(a-1,h-1,3,3,'#6d402b');dot(a,h,'#f8ca82');dot(a-i,h-j,'#c4975e')
    }
    span(x,y+10,-2,2,'#a36747');
-   // 献立の折り目の下にもう一行増える。四度目だけ縁の紙に一対の歯形。
-   if(s.dusk.mealTrips===4||gone&&s.dusk.mealTrips===3){
-     const bite=s.dusk.mealTrips===4;
+   // 食べ残しのある日にだけ、赤いひとことと、二本の前歯の跡。
+   if(gone&&s.dusk.mealReturns>=1){
      for(let i=0;i<17;i++){
-       const c=bite?'#9e2831':'#7b5542';
        if(i===3||i===7||i===13)continue;
-       dot(x-10+i,y+8+(i%3===0?1:0),c);
-       if(i%2===1)dot(x-10+i,y+9,c)
+       dot(x-10+i,y+8+(i%3===0?1:0),'#9e2831');
+       if(i%2===1)dot(x-10+i,y+9,'#9e2831')
      }
-     if(bite){
-       for(const h of [-6,-3]){
-         rect(x+h-1,y+13,3,4,'#bd9365');
-         rect(x+h,y+13,2,4,'#4a2626');
-         dot(x+h+1,y+12,'#a35241')
-       }
+     for(const h of [-6,-3]){
+       rect(x+h-1,y+13,3,4,'#bd9365');
+       rect(x+h,y+13,2,4,'#4a2626');
+       dot(x+h+1,y+12,'#a35241')
      }
-   }
-   // 鍵は献立の額縁の下に仕込まれている。留め金が左右に離れる。
-   const u=s.fx?.kind==='turn'?s.fx.u:0;
-   const gap=s.dusk.turned?10:Math.max(0,Math.min(10,Math.round((u-turn.chairs)*80)));
-   rect(x-12,y+19,25,6,'#281a1d');rect(x-10,y+20,21,4,'#100c19');
-   for(const sign of [-1,1]){
-     const a=x+sign*(gap+1);
-     rect(sign<0?x-11:a,y+20,11-gap,4,'#9a6943');
-     rect(sign<0?x-11:a,y+20,11-gap,1,'#d49d60');
-     rect(a,y+21,1,3,'#e6b76c')
    }
  }
- // 金属音の頭を最初の着地に合わせる。食器も椅子も鍵を拾う判定には使わない。
- const turn={duration:2.55,chairs:.34,release:.55,impact:.81};
+ // 背後を向く人形の椅子が鳴り止んでから、手前の空中に鍵が現れて真下へ落ちる。
+ const turn={duration:2.08,chairs:.29,release:.47,impact:.70};
  function key(g,images,s,t,o,spark){
-   const p=s.kids[0],u=s.fx?.kind==='turn'?s.fx.u:1;
-   if(u<turn.chairs+.045)return;
+   const u=s.fx?.kind==='turn'?s.fx.u:1;
+   if(u<turn.release)return;
    const dt=(u-turn.impact)*turn.duration;
-   // 最後に触った人形の位置によらず、明莉と重ならない側から床の中央へ。
-   const side=p.x>o.x?-1:1;
-   let dx=0,h=0,angle=0;
-   if(dt<0){
-     const a=Math.max(0,(u-turn.release)/(turn.impact-turn.release));
-     const slide=Math.max(0,Math.min(1,(u-turn.chairs-.045)/.14));
-     h=(o.y-6-72-7*slide)*(1-a*a);
-     dx=9*a+49*Math.sin(Math.PI*a);
-     angle=side*a*Math.PI*2
-   }else if(dt<.238){
-     // 音に合わせて三度、小さくなりながら弾む。
-     const [start,end,lo,hi,rise]=dt<.122?[0,.122,9,3,7]:dt<.196?[.122,.196,3,1,3]:[.196,.238,1,0,1];
-     const a=(dt-start)/(end-start);
-     dx=lo+(hi-lo)*a;h=4*rise*a*(1-a);angle=-side*h*.065
+   const a=Math.min(1,(u-turn.release)/(turn.impact-turn.release));
+   let h=38*(1-a*a);
+   // 着地後の跳ねは効果音の二打目、三打目にそろえる。
+   if(dt>=0&&dt<.196){
+     const v=dt<.122?dt/.122:(dt-.122)/.074;
+     h=4*v*(1-v)*(dt<.122?4:1)
    }
-   const x=o.x+side*Math.round(dx),base=o.y-6,y=base-Math.round(h);
-   const {span}=tools(g);
-   g.save();g.beginPath();g.rect(0,0,House.rooms.supper.w,House.rooms.supper.h);g.clip();
-   // 鍵が床から遠いうちは影を薄く、接地したら歯の下まで引き締める。
-   const r=8+Math.round(h*.025);
-   g.globalAlpha=Math.max(0,1-h/175);
+   const x=o.x,base=o.y-6,y=base-Math.round(h);
+   const {span,dot,rect}=tools(g);
+   g.save();
+   const r=8-Math.round(h*.1);
+   g.globalAlpha=1-h/42;
    span(x,base+3,-r,r,'#0d081969');span(x,base+2,1-r,r-1,'#0d08198f');
    span(x,base+4,4-r,r-4,'#0d081957');
-   g.globalAlpha=Math.max(0,Math.min(1,(u-turn.chairs-.045)*14));
-   g.save();g.translate(x,y);g.rotate(angle);
-   g.drawImage(images.littleKey,-9,-4);g.restore();
-   if(dt<0)spark(g,x-5*Math.cos(angle),y-5*Math.sin(angle),t);
-   else spark(g,x-6,y-3,t);
+   g.globalAlpha=Math.min(1,a*5);
+   g.drawImage(images.littleKey,x-9,y-4);
+   // 輪の上は通常のアイテムと共通の光。歯の先は別の拍子で一瞬光る。
+   spark(g,x-6,y-3,t);
+   const shine=dt>=0&&dt<.28?Math.sin(Math.PI*dt/.28):Math.max(0,Math.cos(t*3.1+.72))**10;
+   if(shine>.008){
+      const n=1+Math.round(2*shine);
+      g.globalAlpha=shine;
+      span(x+7,y+1,-n,n,'#ffe7a2');rect(x+7,y-n,1,2*n+3,'#ffe7a2');
+      dot(x+7,y+1,'#fffdeb');dot(x+10,y-2,'#ffdf90')
+   }
    g.restore()
  }
- // 五度目だけ、うさぎの椅子が空いている。飛び乗るまでいつものぬいぐるみ。
+ // 食後、二度目のおかわり。飛び乗るまでいつものぬいぐるみ。
  const snout=[
    '...KK.............KK...',
    '..KmlK...........KmlK..',
@@ -580,9 +580,9 @@ const SupperArt=(()=>{
     const dark=ease(.235,.41)*.48;
     const shadowW=round(7-4*Math.sin(pi*jump)+3*chew1-3*Math.sin(pi*landing));
     const shadowX=round(17*landing),shadowY=round(-34+33*jump+3*landing);
+    g.save();g.translate(x,y);g.imageSmoothingEnabled=false;
     r(shadowX-shadowW,shadowY,2*shadowW+1,2,'#0b041383');
     r(shadowX-shadowW+2,shadowY-1,2*shadowW-3,4,'#0b041355');
-    g.save();g.translate(x,y);g.imageSmoothingEnabled=false;
     // 明莉の足元の陰と血溜まり。肉体の着地より半拍遅れて床の溝を伝う。
     if(dark){
        const v=g.createRadialGradient(0,-17,31,0,-17,185);

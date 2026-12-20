@@ -1,16 +1,11 @@
 'use strict';
-// 廊下の「さな」。帽子を落とした弟と紗名の歩幅・立ち位置を揃え、
-// 同じ人物がそこに立ったまま、消灯の瞬間にだけ顔と服が変わる。
+// 紗名の足音。立ち止まるまでいつもの姿のまま。
 const Hunter=(()=>{
  const R=Math.round,clamp=x=>Math.min(1,Math.max(0,x));
  const ease=(x,a=0,b=1)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
  const rect=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(R(x),R(y),w,h)};
  function shadow(g,x,y,r=1){
     rect(g,x-8*r,y-2,16*r,3,'#10081178');rect(g,x-5*r,y-3,10*r,5,'#10061270')
- }
- function child(g,img,x,y,dir=0,frame=1){
-    shadow(g,x,y);
-    g.drawImage(img.bareTeru||img.teru,frame*32,dir*32,32,32,R(x)-16,R(y)-31,32,32)
  }
  // 目は最後まで元の二つ。灯りが落ちて、頬の上をゆっくり横切る血。
  function mask(g,x,y,u,t){
@@ -66,13 +61,21 @@ const Hunter=(()=>{
  function trace(g,img,s,t){
     const f=s.fx,p=s.kids[0],x=566,y=145;
     if(f.kind==='press'){
-      const k=ease(f.u,0,.77),dist=46*k;
-      child(g,img,x+46-dist,y,f.u>.74?0:1,dist>=46?1:[0,1,2,1][Math.floor(dist/7)%4]);return
-    }
-    if(f.kind==='borrow'){
-       if(f.u<.34)child(g,img,x,y);
-       else girl(g,img,x,y,t,0,0,ease(f.u,.45,.97));
-       return
+      const k=ease(f.u,0,.385),dist=38*k;
+      g.save();g.globalAlpha=ease(f.u,0,.066);
+      if(f.u<.42){
+        const frame=k>=1?1:[0,1,2,1][Math.floor(dist/7)%4],xx=R(x+38-dist);
+        shadow(g,xx,y);g.drawImage(img.sana,frame*32,32,32,32,xx-16,y-31,32,32);
+      }else{
+        // 右手で鳴った鍵。顔が陰る瞬間、最初の一滴だけが落ちる。
+        const a=ease(f.u,.70,.977);
+        girl(g,img,x,y,t,0,0,a);
+        if(f.u>.855){
+          const fall=R(13*((f.u-.855)/.145)**2);
+          rect(g,x-2,y-12+fall,1,2,'#9f1528')
+        }
+      }
+      g.restore();return
     }
     if(f.kind==='slam'){
        const d=ease(f.u,.17,.96);
@@ -92,5 +95,5 @@ const Hunter=(()=>{
        rect(g,x+side*d*(.36+.6*a),y+h*.47,1+(i%3),1+(i%2),i%3?'#730e27':'#a41831')
     }
  }
- return {girl,child,trace,run,trail,shadow}
+ return {girl,trace,run,trail,shadow}
 })();

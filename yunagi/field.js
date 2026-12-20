@@ -49,7 +49,7 @@ const Field=(()=>{
    if(Math.abs(y-585)<9&&Math.abs(x-gx)>60)return true;
    return props.some(p=>Math.abs(p.x-x)<p.w+6&&Math.abs(p.y-y)<p.h+4)
  };
- const assets={...House.assets,garden:'garden.webp',akari:'actors/akari.png',teru:'actors/teru.png',sana:'actors/sana.png',sanaNote:'actors/sana-ice.webp'};
+ const assets={...House.assets,garden:'garden.webp',akari:'actors/akari.png',teru:'actors/teru.png',sana:'actors/sana.png'};
  for(const n of ['grass',...new Set(props.map(p=>p.key))])assets[n]='tiles/'+(n==='parkBench'?'bench':n)+'.png';
  function painter(display,images,create){
    const buf=create(W,H),c=buf.getContext('2d'),g=display.getContext('2d');

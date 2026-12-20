@@ -44,17 +44,29 @@ const Hallway=(()=>{
        }
     }
  }
- function search(g,img,s,t){
-    const u=s.fx.u;
-    const k=ease(u,.028,.39),r=ease(u,.31,.49);
-    const x=328-216*k,y=99+29*ease(u,.028,.116)-18*r;
-    if(u>.03){
-       g.save();g.globalAlpha=ease(u,.03,.087);
-       if(k<1)Hunter.run(g,img,x,y,216*k,t,-1);
-       else Hunter.girl(g,img,112+(u>.52&&u<.872?Math.round(Math.sin(113*u)):0),y,t,3,0);
-       g.restore()
-    }
-    shade(g,t,ease(u,0,.28))
+ // 暗転から戻ったとき、明莉が前に出る。声の主は紗名の姿で待っている。
+ function opened(g,img,s,t){
+   const u=s.fx.u;
+   drawCloset(g,img,s,t,closet,true);
+   const jump=ease(u,.54,.614),fall=ease(u,.614,.701);
+   if(u>=.614){
+      // 追いつかれた位置を足元の支点にして、肩から左へ倒れる。
+      const x=112-3*fall,y=130+3*fall;
+      Hunter.trail(g,93,133,ease(u,.615,.765),-1);
+      g.save();g.translate(Math.round(x),Math.round(y));g.rotate(-1.571*fall);
+      g.drawImage(img.akari,32,64,32,32,-16,-31,32,32);g.restore();
+      if(u>.70){
+        const k=ease(u,.70,.79);
+        rect(g,84-9*k,135+4*k,3,2,'#972e2e');
+        rect(g,84-9*k,135+4*k,3,1,'#f88752')
+      }
+   }
+   const x=151-36*jump,y=134-3*jump;
+   if(u<.402)Hunter.girl(g,img,x,y,t,3);
+   else if(u<.54)Hunter.girl(g,img,x,y,t);
+   else if(u<.614)Hunter.run(g,img,x,y,36*jump,t);
+   else Hunter.girl(g,img,x,y,t,0);
+   shade(g,t,.79,128);
  }
  function depart(g,img,s,t){
    const u=s.fx.u;
@@ -104,7 +116,7 @@ const Hallway=(()=>{
       return
    }
    if(s.room==='east'){
-      if(['press','borrow','slam'].includes(f?.kind))Hunter.trace(g,img,s,t);
+      if(['press','slam'].includes(f?.kind))Hunter.trace(g,img,s,t);
       if(s.chase){
          const h=s.chase;
          if(!h.stride)Hunter.girl(g,img,h.x,h.y,t);
@@ -114,14 +126,8 @@ const Hallway=(()=>{
    }
    if(!upper)return;
    if(f?.kind==='hide')drawCloset(g,img,s,t,closet,true);
-   if(f?.kind==='search')return search(g,img,s,t);
    if(f?.kind==='gone')return depart(g,img,s,t);
-   if(f?.kind==='letIn'){
-      const u=f.u;
-      if(u<.438)Hunter.girl(g,img,112,110-27*ease(u,.22,.43),t,3,30*ease(u,.22,.43));
-      if(u>.35)drawCloset(g,img,s,t,closet,true);
-      shade(g,t,.9);return
-   }
+   if(f?.kind==='letIn')return opened(g,img,s,t);
    if(s.searching){
       const q=sat(s.searching.time/s.searching.limit);
       if(q>.77){

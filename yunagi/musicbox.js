@@ -86,11 +86,12 @@ const Freight=(()=>{
           if(!d.hoisted||d.liftClean)spark(g,4,-19,t)
        }
        if(!d.liftClean&&(!burn||f.u<.54)){
-         const visible=rise?smooth(f.u,.19,.64):d.sawLift?1:0;
+         const visible=f?.kind==='liftTest'&&f.u<.54?0:rise?smooth(f.u,.19,.64):d.sawLift?1:0;
          if(visible>0&&(!trap||f.u<.42)){
             child(g,img,0,-22+(1-visible)*8,1,rise&&f.u<.65?3:0,trap?smooth(f.u,.19,.47):0)
          }else if(!trap&&visible===0){
             // 籠の中にある、額装した写真。姿を写したものが動き出す。
+            if(f?.kind==='liftTest'){b(g,-21,-68,42,57,'#cebc92');halo(g,-3,-38,35,'#fff2cd82')}
             rim(g,-13,-58,26,35);b(g,-8,-53,16,25,'#544445');
             b(g,-4,-47,8,6,'#203f2e');b(g,-3,-41,6,4,'#845d41');b(g,-5,-37,10,9,'#7c563c')
          }
@@ -236,6 +237,11 @@ const Freight=(()=>{
       const above=m.key==='dispatch';
       halo(g,200,74,121,'#f0914420');
       if(d.hoisted&&!d.liftClean&&above)halo(g,235,75,85,'#c543391f');
+      if(f?.kind==='liftTest'){
+        const a=f.u;
+        g.save();g.globalAlpha=.6*(1-smooth(a,0,.18));b(g,0,0,m.w,m.h,'#fff7e6');g.restore();
+        if(a<.52)halo(g,235,63,56,'#faead244')
+      }
       if(f?.kind==='liftBurn'){
          const n=Math.max(0,1-Math.abs(f.u-.51)*5);
          g.save();g.globalAlpha=n;halo(g,194,85,245,'#fe1613e1');

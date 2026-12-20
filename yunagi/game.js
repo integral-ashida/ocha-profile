@@ -22,7 +22,7 @@
     (navigator.maxTouchPoints>1&&/MacIntel|Macintosh/.test(navigator.platform+' '+navigator.userAgent))||
     navigator.userAgentData?.mobile===true;
  if(prologueOnly)display.setAttribute('aria-label','窓の外は夕暮れ。タップで移動と会話。スマートフォンでは序章を遊べます。');
- const assets={},entries=Object.entries(Field.assets).filter(([k])=>!prologueOnly||(!(k in House.assets)&&k!=='sanaNote')),pending=new Map(),boot=window.madoBoot;
+ const assets={},entries=Object.entries(Field.assets).filter(([k])=>!prologueOnly||(!(k in House.assets))),pending=new Map(),boot=window.madoBoot;
  let done=0,idx=0,backup=null,backupMode=new URL(location.href).searchParams.has("retry");
  const note=()=>{
     const first=pending.keys().next().value||'画像';
@@ -56,7 +56,7 @@
        }
        const timer=setTimeout(finish,11000);
        node.setAttribute('data-optional','');node.onload=node.onerror=finish;
-       node.src='yunagi/reserve.js?v=yugure23r';document.head.appendChild(node)
+       node.src='yunagi/reserve.js?v=yugure24r';document.head.appendChild(node)
     });
     return backup
  }
@@ -65,7 +65,7 @@
     while(idx<entries.length){
       const [k,path]=entries[idx++];
       if(!backupMode){
-        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=yugure23r',5200)}catch(e){console.warn(e.message)}
+        try{assets[k]=await loadImage(path,'yunagi/'+path+'?v=yugure24r',5200)}catch(e){console.warn(e.message)}
       }
       if(!assets[k]){
          try{
@@ -95,6 +95,7 @@
    if(s.menu?.title&&s.menuAlpha<.45)info='';
    else if(prologueOnly&&s.mode==='threshold')info=s.t-s.thresholdAt>=1.35?'タップ　タイトルに戻る':'';
    else if(prologueOnly&&s.mode==='play'&&!s.menu)info='タップ　移動・調べる｜明莉をタップ　メニュー';
+   else if(s.mode==='notice')info=touch?'タップ　進む':'Space　進む｜X　戻る';
    else if(s.mode==='over')info='';
    else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
    else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｅ　閉じる';
@@ -114,7 +115,7 @@
    info=info.replace(/｜/g,'　｜　');
    const pack=el('pocket');
    if(pack)pack.hidden=prologueOnly||!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
-   const cue=s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
+   const cue=s.mode==='notice'?'この物語はフィクションです。突然の音や光、流血表現を含みます。アイテムは自動で使用されません。':s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
    if(id===old)return;

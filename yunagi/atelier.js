@@ -593,10 +593,29 @@ const Atelier=(()=>{
      stamp(g,name+open,54,26,c=>chest(c,open))
    }
    else if(name==='basin')stamp(g,name,68,30,basin);
-   else if(name==='filmLine')stamp(g,name,82,37,film);
-   else if(name==='safeLight')stamp(g,name,22,33,lamp);
+   else if(name==='filmLine'){
+     stamp(g,name,82,37,film);
+     if(fresh(s,'birdOut')){
+       // 赤灯に触れて紙に戻った試写用の鳥。最後の１枚だけ印画紙の色が違う。
+       box(g,23,-29,20,19,'a');box(g,24,-29,18,18,'H');box(g,25,-28,16,14,'E');
+       sprite(g,26,-26,[
+         '.......@kk@...', '......@lmnk@..','.....@lkj@ka..',
+         '....@kklk@@65.', '...@klkjjGH@..','..@lkjj6HH@...',
+         '.@kjjjFGH@....','@kk@..@@@.....','l....A..A.....'
+       ]);
+       box(g,25,-17,16,1,'C');box(g,31,-33,4,7,'2');box(g,32,-32,2,6,'5');
+     }
+   }
+   else if(name==='safeLight'){
+     stamp(g,name,22,33,lamp);
+     // 印画紙を固定する枠。ガラスの乾板を浸す左側の皿とは別の道具。
+     box(g,-12,3,25,19,'#');box(g,-11,4,23,17,'H');box(g,-10,5,21,15,'B');
+     box(g,-9,6,19,13,'#29202a');
+     for(const x of [-11,9])for(const y of [4,19])box(g,x,y,3,2,'G');
+     box(g,-2,3,5,2,'3');box(g,-1,3,3,1,'6')
+   }
    else if(name==='lantern'){
-     const on=fresh(s,'lit');
+     const on=fresh(s,'lit')||s.fx?.kind==='birdTrial';
      stamp(g,name+on,46,35,c=>projector(c,on))
    }
    else if(name==='screenGlass'){
@@ -713,7 +732,7 @@ const Atelier=(()=>{
          glow(g,o.x,o.y-10,64,'#6898c025')
        }
        glow(g,170,162,54,'#9da4eb21')
-     }else if(k==='projection'&&d.lit)projection(g,t,m);
+     }else if(k==='projection'&&(d.lit||s.fx?.kind==='birdTrial'))projection(g,t,m);
      else glow(g,m.w/2,144,188,'#6098cd19')
    }
    g.restore()

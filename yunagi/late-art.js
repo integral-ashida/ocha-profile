@@ -18,6 +18,16 @@ const LateArt=(()=>{
       box(g,-27,-80,54,80,'#170f1a');box(g,-22,-75,44,74,'#080912');
       let k=f?.kind==='unroll'?ease((f.u-.06)/.78):d.rescued?1:0;
       if(!d.rescued&&k>0)kid(g,img.bareTeru||img.teru,0,-3);
+      if(f?.kind==='oneTooMany'){
+        // 影は鉄枠の内側に留める。手前にいる照の帽子の有無も同じ。
+        g.save();g.beginPath();g.rect(-21,-68,42,66);g.clip();
+        const q=ease((f.u-.1)/.86);
+        g.globalAlpha=q*.55;
+        kid(g,d.returned?img.teru:(img.bareTeru||img.teru),-27+15*q,-5,0);
+        g.globalAlpha=.6;box(g,-21,-68,42,66,'#080810');
+        if(q>.88){box(g,-16,-24,1,1,'#aa7463');box(g,-10,-24,1,1,'#aa7463')}
+        g.restore()
+      }
       for(let z of [-26,22]){
         box(g,z,-77,5,77,'#49242b');box(g,z+1,-77,2,76,'#935439');
         box(g,z+1,-76,1,74,'#bb8151')
@@ -125,7 +135,7 @@ const LateArt=(()=>{
    function photo(i){
      const c=create(120,132),g=c.getContext('2d');g.imageSmoothingEnabled=false;
      const d=(x,y,w,h,col)=>pixel(g,x,y,w,h,col),b=(col,v)=>shape(g,col,v);
-     const actor=(name,row,col,x,y,k)=>g.drawImage(img[name],col*32,row*32,32,32,x-16*k,y-31*k,32*k,32*k);
+     const actor=(name,row,col,x,y,k)=>g.drawImage(name==='teru'&&s.dusk?.rescued&&!s.dusk?.returned?img.bareTeru:img[name],col*32,row*32,32,32,x-16*k,y-31*k,32*k,32*k);
      let seed=9281;const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(n*seed/4294967296)};
      if(i===0){
        // 不自然に暗かった西の窓。後から見ると三枚だけが残っている。
@@ -179,13 +189,13 @@ const LateArt=(()=>{
      for(let j=0;j<910;j++)d(rand(120),rand(132),1,1,rand(2)?'#ffe3d013':'#0c081b16');
      return c
    }
-   if(phone.src!==img){phone.src=img;phone.roll=[]}
+   if(phone.src!==img||phone.hat!==s.dusk?.returned){phone.src=img;phone.hat=s.dusk?.returned;phone.roll=[]}
    const shots=phone.roll;
    for(let j=0;j<=page;j++)if(!shots[j])shots[j]=photo(j);
-   // 本体と指を同じドット幅で。画面の白だけが暗い指先を照らす。
+   // 写真が切り替わるまで右上の枚数も待つ。
    const a=ease(t*1.6),rise=R((1-a)*28),age=t-at[page];
    ctx.save();ctx.globalAlpha=a;
-   box(ctx,0,0,1248,936,'#040713b7');ctx.translate(420,54);ctx.scale(3,3);ctx.translate(0,rise);
+   box(ctx,0,0,1248,936,'#040713b7');ctx.translate(420,112);ctx.scale(3,3);ctx.translate(0,rise);
    ctx.imageSmoothingEnabled=false;
    const p=(x,y,w,h,c)=>pixel(ctx,x,y,w,h,c),b=(c,v)=>shape(ctx,c,v);
    const panel=(x,y,w,h,r,c)=>{
@@ -196,20 +206,6 @@ const LateArt=(()=>{
      p(x,y+r,w,h-r*2,c)
    };
    halo(ctx,68,119,147,'#000008b0');
-   b('#160e1e',[-35,308,-33,233,-52,188,-51,153,-23,110,3,105,150,108,151,169,109,218,31,270,24,309]);
-   b('#5e3c44',[-33,308,-30,232,-50,187,-48,156,-23,112,3,107,150,109,148,169,107,217,28,268,21,309]);
-   b('#885453',[-24,308,-22,223,-39,182,-25,145,5,133,82,182,96,207,14,262,10,307]);
-   b('#a7695c',[-30,182,-8,182,31,222,47,233,7,259,-4,286,-20,307,-16,235]);
-   b('#b27360',[-29,182,-11,180,3,202,26,225,-12,215]);
-   b('#794748',[-26,225,8,242,25,233,11,245]);
-   b('#633946',[-18,230,3,248,12,246,5,251]);
-   b('#3b2836',[-20,174,6,120,99,197,102,216,59,237,69,220,14,213]);
-   for(let j=0;j<4;j++){
-     let x=139-[0,1,3,9][j],y=80+29*j;
-     panel(x-13,y-1,31,31,12,'#180f20');panel(x-13,y,30,28,11,'#885254');
-     panel(x-13,y+1,28,21,10,'#b87261');panel(x-13,y+1,25,15,7,'#e3a37d');
-     p(x,y+2,6,1,'#ffe9c2');p(x+1,y+15,1,7,'#774049')
-   }
    panel(-2,41,5,29,2,'#090a15');panel(-2,73,4,13,2,'#56556b');panel(133,53,5,23,2,'#99939a');
    panel(-1,-1,138,209,15,'#080711');panel(0,0,136,206,14,'#5c5868');
    panel(1,0,134,204,13,'#b7aaa0');panel(1,1,134,204,13,'#424454');
@@ -233,21 +229,6 @@ const LateArt=(()=>{
      ctx.drawImage(shots[j],x,169,22,23)
    }
    p(50,197,36,1,'#c1bdca');
-   // 左手の親指は画像の外側にかかる。
-   b('#23101d',[-50,186,-52,162,-44,133,-26,111,-19,87,-14,81,-7,81,1,86,5,101,3,121,-4,143,-6,165,-15,177]);
-   b('#825152',[-49,185,-50,162,-42,133,-24,111,-17,87,-13,83,-7,83,0,88,3,100,1,121,-6,143,-9,160,-16,178,-12,197,-28,210]);
-   b('#a66557',[-48,166,-25,147,-15,160,-19,178,-12,192,-17,200,-31,189]);
-   b('#b77865',[-46,168,-40,135,-22,112,-16,87,-12,84,-7,84,0,91,1,106,-3,125,-16,156,-24,167]);
-   b('#d79a76',[-39,148,-26,119,-19,110,-16,88,-12,85,-7,85,-1,93,-1,109,-4,123,-20,148,-16,126]);
-   panel(-16,87,13,19,5,'#9e5c55');panel(-15,87,12,17,5,'#e6a687');panel(-14,87,10,13,4,'#edb99b');
-   p(-12,88,6,1,'#ffdbad');p(-14,92,1,5,'#ffdfb0');p(-12,104,6,1,'#e9b791');
-   b('#915651',[-20,118,-15,118,-7,122,-14,120]);p(-2,95,1,15,'#ffc18a');
-   b('#754553',[-4,120,-12,135,-13,148,-23,159,-15,147,-11,130]);
-   b('#713e4b',[-13,164,-18,176,-14,189,-8,196,-16,176]);
-   b('#c98968',[-25,120,-37,141,-42,159,-36,138]);
-   const fade=ctx.createLinearGradient(0,175,0,295);
-   fade.addColorStop(0,'#07061400');fade.addColorStop(1,'#070615b8');
-   p(-140,175,416,142,fade);
    ctx.restore()
  }
  return {object,details,over,family,phone}

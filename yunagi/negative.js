@@ -36,11 +36,12 @@ const Negative=(()=>{
    let col=chase?[1,2,1,0][Math.floor((s.rush?.distance||0)/7)%4]:1;
    let face=row,loss=0,eyeless=1;
    if(birth){
-     // 幕上で背を向けていた像が、振り返って幕の下端を越える。
-     face=u<.16?3:u<.22?2:0;
+     // 拡大した幻灯ですでに向き直っている。こちらを向いたまま進む。
+     face=0;
      eyeless=ease(u,.47,.57);
      if(u>.53)col=[1,2,1,0][Math.floor(u*17)%4];
-     y=65+37*ease(u,.34,1);
+     // 下段中央の窓は y=67～77。はじめはそこに収まる大きさ。
+     y=77+25*ease(u,.34,1);
    }
    if(erase)loss=ease(u,.23,.81);
    if(hit){
@@ -53,7 +54,7 @@ const Negative=(()=>{
    if(birth){
      const k=ease(u,0,.12);
      glow(g,x,y-13,28,'#ffe6bf6c');
-     const z=.40+.60*ease(u,.27,.69);
+     const z=.35+.65*ease(u,.27,.69);
      g.translate(x,y);g.scale(z,z);g.translate(-x,-y);g.globalAlpha=a*k
    }
    if(!birth||u>.89)put(g,x-9,y-2,18,3,'#140815a0');
@@ -128,13 +129,20 @@ const Negative=(()=>{
      const v=fix?20:-20;
      b(v-3,-34,6,9,'#1b1018');b(v-2,-33,4,7,fix?'#812122':'#4b4955');
      b(v-1,-36,2,4,'#7d594a');b(v-2,-36,4,2,'#b48e5e');b(v-2,-31,1,3,'#ffeead');
-     b(-5,-14,10,7,'#422522');b(-4,-13,8,5,'#c18f55');
-     for(let p of fix?[-2,1]:[0])b(p,-12,1,3,'#401815')
+     b(-7,-15,15,9,'#422522');b(-6,-14,13,7,'#e0ad72');
+     for(let p of fix?[-2,2]:[0]){
+       b(p,-13,1,5,'#401815');
+       b(p-1,-13,3,1,'#71381f');b(p-1,-9,3,1,'#71381f')
+     }
    }
    g.restore();return true
  }
  function over(g,img,s,t,m,x,y){
    const f=s.fx;
+   if(m.key==='projection'){
+     if(f?.kind==='birdTrial')Plates.trial(g,t,f.u);
+     return
+   }
    if(m.key==='studio'&&f?.kind==='tripSnap'){
      const k=clip(1-(f.u-.22)*4);
      if(f.u>.22&&k>0){

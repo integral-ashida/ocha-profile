@@ -529,7 +529,7 @@ const Plates=(()=>{
      }
      if(s.solvedPanes){ctx.restore();return}
    }else{
-     title(ctx,'古い写真から　順に押す',88);
+     title(ctx,'青い鳥の一夜',61);
      for(let i=0;i<4;i++){
        const x=plateX[i],num=b.order.indexOf(i);
        ctx.drawImage(plate(i),x-42,82);
@@ -544,6 +544,7 @@ const Plates=(()=>{
      }
      if(b.wrong)text(ctx,'留め金は　動かない',208,239,11,'#ffbf96');
      else if(b.order.length)text(ctx,'選んだ写真は　もう一度押すと外れる',208,239,10.5,'#cfb494');
+     else text(ctx,'留め金に　白いろうが垂れている',208,239,10.5,'#cfb494');
    }
    button(ctx,153,112,windows?'最初に戻す':'選び直す',b.index===(windows?6:4));
    button(ctx,275,96,'戻る',b.index===(windows?7:5));
@@ -576,11 +577,22 @@ const Plates=(()=>{
    box(115,94,183,122,'#f1b497');box(116,95,181,120,'#3e1e27');
    g.save();g.globalAlpha=visible*ink;
    g.drawImage(plate,119,97,175,114);
-   box(119,97,175,114,'#ab262a50');
+   g.save();g.globalAlpha*=fix?1-q(.17,.68):1;
+   box(119,97,175,114,'#ab262a74');g.restore();
    // 下の中央のガラスだけに、ありえない被写体。
    g.save();g.globalAlpha*=fix?1:q(.60,.72);g.beginPath();g.rect(198,174,18,20);g.clip();
-   g.drawImage(img.akari,32,fix?0:96,32,32,197,173,22,22);
+   g.drawImage(img.akari,32,96,32,32,197,173,22,22);
    g.restore();g.restore();
+   if(fix){
+     // 定着した部分を横切る反射。光が当たった後も窓の絵が残る。
+     g.save();g.beginPath();g.rect(119,97,175,114);g.clip();
+     const gleam=65+285*q(.27,.77);
+     for(let j=0;j<114;j++){
+       box(gleam-j*.37,97+j,16,1,'#fff9d434');
+       box(gleam-j*.37+18,97+j,5,1,'#fff9d45e');
+     }
+     g.restore()
+   }
    line(116,94,237,94,'#ffd1b6');
    // ピンセットの二つの先が、乾板の縁にかかる。
    for(let i=0;i<3;i++){
@@ -602,6 +614,13 @@ const Plates=(()=>{
    }
    box(191,237,34,8,'#582725');frame(191,237,34,8,'#623030','#bf8a60');
    for(const xx of fix?[205,210]:[207])box(xx,239,2,4,'#c48d67');
+   for(const [xx,right] of [[177,false],[217,true]]){
+     const light=right===fix;
+     box(xx,260,22,11,'#250b14');frame(xx,260,22,11,light?'#ffd39e':'#724649');
+     for(const j of right?[8,13]:[10])box(xx+j,263,1,5,light?'#fff0c9':'#955955')
+   }
+   line(203,265,212,265,'#ce9478');line(212,265,209,263,'#ce9478');line(212,265,209,267,'#ce9478');
+   text(g,fix?'右の皿　　定着液':'左の皿　　現像液',208,44,10.5,'#ffe7d1');
    g.restore()
  }
  // 中央の窓。現像皿で見た明莉が、こちらへ向き直る。
@@ -617,7 +636,50 @@ const Plates=(()=>{
      for(const xx of [204,211])box(xx,195,1,Math.min(5,r((age-1.4)*5)),'#7c0915')
    }
    for(let xx of [202,213])box(xx,178,1,34,'#432220');
-   box(194,191,29,1,'#54291f');ctx.restore()
+   box(194,186,29,1,'#54291f');ctx.restore()
  }
- return {start,input,hit,paint,bath}
+ // 試写の一枚。ガラスの中の青い鳥が動き始め、幕の縁を越える。
+ function trial(g,t,u){
+   const {box,dot,line,glow,fade,rnd}=art(g,13);
+   const q=(a,b)=>clip((u-a)/(b-a),0,1);
+   g.save();
+   g.globalAlpha=q(.03,.13)*(1-q(.71,.92));
+   fade(109,29,100,51,'#7a6465','#efd997');
+   for(let i=0;i<200;i++)box(110+rnd(91),30+rnd(49),1+rnd(7),1,'#fff9d415');
+   for(let i=0;i<25;i++)box(110+rnd(94),68+rnd(7),4,5,'#352b3c22');
+   for(let y=0;y<3;y++){
+     line(109,69+y,167,60+y,y===1?'#a4815b':'#59413d');
+     line(166,60+y,190,61+y,y===1?'#82604e':'#48333b')
+   }
+   for(const [x,y] of [[126,66],[145,64],[169,61],[178,61]]){
+     line(x,y,x+7,y-5,'#543933');
+     box(x+4,y-6,4,2,'#746b42');box(x+7,y-7,3,2,'#5e663d');dot(x+9,y-7,'#c5b776');
+     box(x+3,y-3,5,2,'#57473a');box(x+7,y-3,3,1,'#af9251')
+   }
+   glow(167,49,38,'#f8f5bb6b');g.restore();
+   const a=q(.49,1),h=1-a,wing=Math.floor(a*40)%4;
+   // 弧を描き、一度客席の上をかすめて廊下へ飛ぶ。
+   const x=r(a<.21?160+49*Math.sin(a/.21*Math.PI/2):
+     a<.68?132+77*Math.cos((a-.21)/.47*Math.PI):107-52*Math.cos((a-.68)/.32*Math.PI));
+   const y=r(61+a*213-49*Math.sin(Math.PI*2*a)*h+(a?1.6*Math.sin(62*a):0));
+   g.save();g.translate(x,y);
+   g.globalAlpha=q(.07,.2)*(1-q(.94,1));
+   const z=.48+.52*q(.18,.37);
+   if(a>.21&&a<.68)g.scale(-z,z);else g.scale(z,z);
+   bird(g,0,0);
+   if(a>0){
+     const up=wing===1||wing===2;
+     g.save();g.translate(-3,-7);g.scale(1,up?1:-1);
+     if(wing===0||wing===2)sprite(g,-10,-5,[
+       'kkk.........','kkbkkk......','.kbssbkkkk..','..kmbmmbbbkk','....kddmmmdk','......kkkkk.'
+     ],plumage);
+     else sprite(g,-8,-11,[
+       'kk........','.kkk......','.kbsk.....','.kdssk....','..kdmbk...','..kdbmbk..',
+       '..kdmmbsk.','...kdmbbbk','...kddmmbk','....kddmmk','.....kkkk.'
+     ],plumage);
+     g.restore()
+   }
+   g.restore()
+ }
+ return {start,input,hit,paint,bath,trial}
 })();

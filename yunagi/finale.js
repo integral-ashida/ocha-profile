@@ -158,7 +158,13 @@ const Finale=(()=>{
      l('#d1a584',[1,12,3,11]);
      for(let i of [-1,1]){
        const x=i*5;
-       d('#35202e',x-3,0,6,4);d(shadow,x-2,1,4,3);
+       d('#48313a',x-2,0,5,4);d(shadow,x-1,0,3,5);d('#dba283',x-1,4,3,1);
+       const drop=ease(t,i<0?4.52:5.78,i<0?6.8:7.54);
+       if(drop>0){
+          const n=R(7*drop);
+          for(let k=0;k<n;k++)d('#d5e3ec89',x+(k>3?-i:0),5+k,1,1);
+          d('#f2e3ce',x+(n>3?-i:0),5+n,1,1)
+       }
        if(light>.2){
          const eye=x+(t<7.04?-1:0);
          d('#9f7665',eye+1,2,1,1);d('#dec09c',eye,2,1,1)
@@ -356,8 +362,8 @@ const Finale=(()=>{
      dust(v,t,bright);blend(v,shade)
    }
    // 序章と同じ木立、門と道幅。屋外の描画関数に渡すのはエンド専用の時刻・座標のみ。
-   let scene=null,lastArt;
-   function field(cam,kids,door,t,art=img){
+   let scene=null,lastArt,baseArt=img,uncovered;
+   function field(cam,kids,door,t,art=baseArt){
      if(!scene||art!==lastArt){scene=Field.painter(v.canvas,art,create);lastArt=art}
      return scene({title:false,cam,kids,door,birds:[-8,-8],room:null,entryShot:false},t)
    }
@@ -386,8 +392,8 @@ const Finale=(()=>{
    // 鏡の外へ出たほうには髪留めがない。通常の歩行シートは上書きしない。
    let substitute;
    function cast(bad){
-     if(!bad)return img;
-     if(!substitute){
+     if(!bad)return baseArt;
+     if(!substitute||substitute.teru!==baseArt.teru){
        const sheet=make(96,128);
        sheet.drawImage(img.akari,0,0);
        for(let i=0;i<3;i++){
@@ -397,9 +403,16 @@ const Finale=(()=>{
          box(sheet,'#8c523d',u+14,72+dy,3,1);
          box(sheet,'#73432f',u+16,73+dy);
        }
-       substitute={...img,akari:sheet.canvas};
+       substitute={...baseArt,akari:sheet.canvas};
      }
      return substitute
+   }
+   function link(a,b,cam){
+     const {line:l,dot:d}=tools(v);
+     const x=R(a.x)-cam.x+5,y=R(a.y)-cam.y-11,z=R(b.x)-cam.x-5,w=R(b.y)-cam.y-11;
+     const mx=R((x+z)/2),my=R((y+w)/2)+1;
+     l('#301d23',[x,y,mx,my,z,w],4);
+     l('#cf9163',[x,y,mx,my,z,w],2);d('#f4bd87',mx-1,my-1,3,2);
    }
    function path(t,bright,bad){
      let kids=[];
@@ -408,14 +421,15 @@ const Finale=(()=>{
        const q=sat((t-start)/(end-start));
        const walk=q<.78?q/.89:1-((1-q)**2)/.3916;
        const y=273+walk*(283+id*7),sgn=id===1?1:-1;
-       const side=sgn*(7+ease(q,.04,.2)*5+ease(q,.7,.94)*6);
+       const side=sgn*(7+ease(q,.04,.2)*5+ease(q,.7,.94)*(bad?6:-3));
        let dir=q<1?'down':id?(t>5.98?'left':'down'):t>6.28?'right':'down';
-       const p=child(id,y,side,dir,q>0&&q<1,y-269+(id?5:0));p.alpha=ease(t,start-.05,start+.12);
+       const p=child(id,y,side,dir,q>0&&q<1,y-269+(id?5:0));if(id&&!bad)p.x=kids[0].x+18;p.alpha=ease(t,start-.05,start+.12);
        kids.push(p)
      }
      const door=ease(t,.22,.64)-ease(t,1.36,1.79);
      const x=320+(kids[0].x+kids[1].x-640)*.42,y=236+315*ease(t,.45,5.85);
      const art=cast(bad),camera=field({x,y},kids,door,t,art);
+     if(!bad&&t>5.49)link(kids[0],kids[1],camera);
      treeLights(v,t,camera,bright);
      // 木立の陰と逆光のなかでも、背中を追ってきた緑の帽子がはっきりわかるように。
      v.save();
@@ -443,30 +457,24 @@ const Finale=(()=>{
      }
      g.restore()
    }
-   function bag(g,x,y,t,running,side){
-     const {dot:d,line:l,poly:p}=tools(g);
-     g.save();g.translate(R(x),R(y));g.scale(side,1);
-     if(running)g.rotate(S(16.3*t)*.32);
-     p('#7e6853',[-2,-1,2,-1,4,4,7,10,5,13,-4,13,-6,10,-4,6]);
-     p('#fff7dfd9',[-1,-1,1,-1,3,4,6,10,4,12,-4,12,-5,10,-3,5]);
-     p('#61bbe2',[-3,5,1,6,-1,11,-4,10]);p('#efa186',[2,6,4,5,5,10,2,11]);d('#e1d9be',-4,9,8,1);
-     d('#f1f0dd',-2,6,2,1);l('#d2b89a',[0,0,0,3,2,5]);d('#f8cea9',-1,-1,2,2);g.restore()
-   }
    function home(t){
      const k=sat(t/3.26),arrive=ease(t,2.95,6.16),exit=ease(t,6.16,6.96);
      const y=616+112*(1-(1-k)**1.5);
-     let a=child(0,y,-18,t<6.65?'down':'right',t<3.19,y-580);
-     let b=child(1,y+6,18,t>5.74?'down':t>2.86?'left':'down',t<3.19,y-571);
-     if(t>6.15&&t<6.73)b.y-=R(6*S((t-6.15)/.58*PI));
+     let a=child(0,y,-9,'down',t<3.19,y-580);
+     let b=child(1,y+4,9,t>6.65?'left':'down',t<3.19,y-571);
+     b.x=a.x+18;
      let n=child(2,952-184*arrive,-4+4*exit,'up',t>=3.06&&t<6.08,183*arrive);
      let kids=[a,b];if(t>2.6)kids.push(n);
      const camera=field({x:Field.path(y+22),y:y+11+18*ease(t,2,6)},kids,0,t);
-     if(t>2.6)bag(v,n.x-camera.x-6,n.y-camera.y-9,t,n.go,-1);
+
+     link(a,b,camera);
      bird(v,t,Field.path(733)+83-camera.x,733-11-camera.y);
      treeLights(v,t,camera,true)
    }
    return (ctx,s)=>{
      const {cut,u,ending}=s.cine;
+     if(!uncovered)uncovered={...img,teru:img.bareTeru||img.teru};
+     baseArt=s.dusk?.rescued&&!s.dusk?.returned?uncovered:img;
      const light=ending==='true'||ending==='special';
      const t=s.t||0;
      v.save();v.setTransform(1,0,0,1,0,0);
