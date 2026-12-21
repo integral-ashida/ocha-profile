@@ -175,7 +175,7 @@ const SPECIES=[
     'images/web/shapugenmo_k1.webp':'雄交尾器',
     'images/web/shapugenmo_k2.webp':'雄交尾器'
   },
-  gallery:['images/web/shapugenmo_s1.webp','images/web/shapugenmo_h1.webp','images/web/shapugenmo_k1.webp','images/web/shapugenmo_k2.webp'],description:'ほかのゲンゴロウモドキと比べてやや小型ですが異様な存在感があります。モドキの特徴である頭部の^マークは控えめです。腹側は黒色。脚は非常に長く、水中で静止するときは後脚を胸のあたりまで前に大きく引き寄せる独特な姿勢をとります。\n\n学術的には二亜種にわけることができ、関東に生息するアズマゲンゴロウモドキ（Dytiscus sharpi sharpi）と日本海側に生息するコゲンゴロウモドキ（Dytiscus sharpi validus）があります。アズマのメスには溝がない個体が散見されます。\n\n国内希少野生動植物種に指定されている大変珍しい種です。小学生のとき、ひと掬いで毎度5-6匹ほどタモ網に入る沼地をみつけたときには大興奮しました。'},
+  gallery:['images/web/shapugenmo_h1.webp','images/web/shapugenmo_hb.webp','images/web/shapugenmo_k1.webp','images/web/shapugenmo_k2.webp'],description:'ほかのゲンゴロウモドキと比べてやや小型ですが異様な存在感があります。モドキの特徴である頭部の^マークは控えめです。腹側は黒色。脚は非常に長く、水中で静止するときは後脚を胸のあたりまで前に大きく引き寄せる独特な姿勢をとります。\n\n学術的には二亜種にわけることができ、関東に生息するアズマゲンゴロウモドキ（Dytiscus sharpi sharpi）と日本海側に生息するコゲンゴロウモドキ（Dytiscus sharpi validus）があります。アズマのメスには溝がない個体が散見されます。\n\n国内希少野生動植物種に指定されている大変珍しい種です。小学生のとき、ひと掬いで毎度5-6匹ほどタモ網に入る沼地をみつけたときには大興奮しました。'},
 
 {id:'shima',
   name:'シマゲンゴロウ',
