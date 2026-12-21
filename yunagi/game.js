@@ -100,7 +100,14 @@
    else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
    else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｅ　閉じる';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
-   else if(s.board)info=s.board.type==='echo'?'↑↓←→　移動｜Space　やり直す｜X　戻る':s.board.type==='time'?'←→　針を回す｜Space　決定｜X　戻る':'Space　戻る';
+   else if(s.board){
+     const b=s.board.type;
+     info=b==='august26'?'←→　窓を移る　｜　Space　調べる　｜　X　閉じる':b==='diary26'?'←　前の頁　｜　Space　次の頁　｜　X　閉じる':
+          b==='moonPipe'?'↑↓←→　選ぶ　｜　Space　回す　｜　X　戻る':
+          b==='starLoom'?'↑↓←→　選ぶ　｜　Space　回す　｜　X　戻る':
+          b==='starStitch'?'↑↓←→　縫う　｜　Space　ひと針戻す　｜　X　戻る':
+          b.startsWith('sun')?'↑↓　選ぶ　｜　←→　回す　｜　Space　決定　｜　X　戻る':'Space　戻る';
+   }
    else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
    else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
    else if(s.rush&&s.mode==='play')info=touch?(s.autoRun?'タップ　走る':'明莉をタップ　設定から常時ダッシュ'):(s.autoRun?'↑↓←→　走る':'Shift ＋ ↑↓←→　走る')+'｜X　メニュー';
@@ -176,8 +183,10 @@
 
    else if(s.board){
      let b=s.board;
-     if(b.type==='echo')game.boardKey(Echo.hit(...pt));
-     else if(b.type==='time')game.boardKey(pt[0]<484?'left':pt[0]>764?'right':'ok');
+     if(b.type.startsWith('star'))game.boardKey(Star26.hit(s,...pt));
+     else if(b.type==='august26')game.boardKey(pt[0]<269?'left':b.i===2?'ok':'right');
+     else if(b.type==='diary26')game.boardKey(pt[0]<364?'left':'ok');
+     else if(b.type.startsWith('sun')||b.type==='moonPipe')game.boardKey(pt[0]<402?'left':pt[0]>846?'right':pt[1]<260?'up':pt[1]>676?'down':'ok');
      else game.boardKey('ok')
    }
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}

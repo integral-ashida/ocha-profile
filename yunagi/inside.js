@@ -131,8 +131,8 @@ function interior(images,create,person){
    const {w,h,key}=m,zones=m.zones||[[0,96,w,h]],c=create(w,h+28),g=c.getContext('2d');
    g.imageSmoothingEnabled=false;
    const box=(...a)=>rect(g,...a);
-   const stone=['atrium','passage','vest','upper','pantry','bridge','spine','studio','glass'].includes(key);
-   const tile=images[stone?'flagstone':'parquet'],brick=['pantry','passage','spine','vest','arc'].includes(key);
+   const stone=['atrium','vest','upper','pantry','bridge','spine','studio','glass'].includes(key);
+   const tile=images[key==='passage'?'boards':stone?'flagstone':'parquet'],brick=['pantry','spine','vest','arc'].includes(key);
    const top=zones[0],L=top[0],R=top[2];
    const inside=(x,y)=>zones.some(([l,t,r,b])=>x>=l&&x<r&&y>=t&&y<b);
    const path=()=>{g.beginPath();for(const [l,t,r,b] of zones)g.rect(l,t,r-l,b-t)};
@@ -183,7 +183,10 @@ function interior(images,create,person){
          }
       }
    }
-   if(key==='passage')glow(g,122,270,95,'#6c819b21');
+   if(key==='passage'){
+     box(0,96,w,h,'#14101e50');
+     glow(g,79,251,111,'#66513828')
+   }
    for(let o of m.solid){
      if(o.key==='stairs'||o.seat!=null)continue;
      let w=o.w;
@@ -203,6 +206,7 @@ function interior(images,create,person){
    g.restore();
    for(const o of m.items.filter(k=>k.exit)){
      const x=o.x,b=o.w;
+     if(key==='passage')continue;
      if(o.key==='down'){g.drawImage(images.landing,x-23,h-22);continue}
      box(x-b,h-4,b*2,25,'#130f17');
      for(let i=0;i<4;i++){
@@ -299,19 +303,28 @@ function interior(images,create,person){
    const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,left,m.w-W+9));
    const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,m.shadow?'#040409':'#08080c');g.drawImage(floor,0,0);
+   // 鏡を降りた直後に見えるのは、母屋の階段と同じ踏み板。戻る時は板張りの床だけになる。
+   if(m.key==='passage'&&!s.dusk?.crossed&&s.fx?.kind!=='void26'){
+     const o=m.items.find(it=>it.to==='foyer');
+     if(o){
+       const a=images.stairs;
+       g.drawImage(a,0,a.height-29,a.width,29,o.x-23,o.y-7,46,29)
+     }
+   }
    if(m.key==='spine')Afterlight.cross(g,images,s,t);
-   Watcher.under(g,images,s,t,m);
+
    Thresholds.under(g,images,s,t,m);
-   let personStack=s.fx?.kind==='poison'||s.fx?.kind==='fifthMeal'?[]:[...s.kids];
+   let personStack=s.fx?.kind==='poison'||['fifthMeal','void26','crush26'].includes(s.fx?.kind)?[]:[...s.kids];
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
    const floorY=o=>o.stair||o.flat?0:o.y;
    const sorted=m.items.filter(o=>!o.exit&&House.active(o,s)).concat(personStack).sort((a,b)=>floorY(a)-floorY(b));
    for(const o of sorted){
      if(Math.abs(o.x-(x+W/2))>W/2+Math.max(90,o.w||0)+10)continue;
      if(!o.key){
+       if(o.id===0&&s.fx?.kind==='worm26'&&s.fx.u>=.34)continue;
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
-       person(g,o,o.id===1&&s.dusk.rescued&&!s.dusk.returned);
+       person(g,o.id===0&&s.dusk?.changed?{...o,noPin26:true}:o,o.id===1&&s.dusk.rescued&&!s.dusk.returned);
        if(held&&o.dir!=='up')SupperArt.hold(g,s,o);
        continue
      }
@@ -319,7 +332,7 @@ function interior(images,create,person){
      if(o.art){
         g.save();
         if(s.hitToy?.id===o.id&&t-s.hitToy.at<.32)g.translate(0,-Math.round(4*Math.sin(Math.PI*(t-s.hitToy.at)/.32)));
-        for(const artist of [WindowArt,Eclipse,Watcher,ToyRoom,Sunset,Afterlight]){
+        for(const artist of [Star26,Sun26,Moon26,Fourth26,WindowArt,Eclipse,Sunset,Afterlight]){
           if(artist.prop(g,images,s,t,o))break
         }
         g.restore();continue
@@ -333,6 +346,7 @@ function interior(images,create,person){
        continue
      }
      if(o.id==='floorKey'){SupperArt.key(g,images,s,t,o,spark);continue}
+     if(o.id==='curtain26'){Hallway.curtain(g,images,s,t,o);continue}
      if(o.id==='veil'){Hallway.side(g,images,s,t,o);continue}
      let key=House.look(m,s,o);
      const img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height-(o.lift||o.raise||0)+(o.flat?17:0);
@@ -429,7 +443,8 @@ function interior(images,create,person){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
-   if(m.floor>=3)Watcher.over(g,images,s,t,m,x,y);
+   if(m.floor>=3)for(const v of [Star26,Sun26,Moon26,Fourth26]){g.save();v.over(g,images,s,t,m,x,y);g.restore()}
+   g.save();Worm26.over(g,images,s,t,m,x,y);g.restore();g.save();Peril26.over(g,images,s,t,m,x,y);g.restore();
    if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
    if(s.notice>0){

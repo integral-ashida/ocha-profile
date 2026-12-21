@@ -1,59 +1,72 @@
 'use strict';
-// ２８ドットの鏡面。奥ほど輪郭を消し、足元の段だけが玄関の光を拾う。
+// 玄関と同じ木の色。手前の踏み板の角だけに光が残り、下の段ほど暗がりに溶ける。
 const mirrorSurfaces=new WeakMap();
 function drawMirrorDepth(g,images,s,t,o,sx,sy){
  let c=mirrorSurfaces.get(images);
  if(!c){
    const {width:w,height:h}=images.glass;
-   c=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(w,h);c.width=w;c.height=h;
+   c=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(w,h);
+   c.width=w;c.height=h;
    const f=c.getContext('2d');
    const box=(x,y,a,b,color)=>{f.fillStyle=color;f.fillRect(x,y,a,b)};
-   let seed=541;
-   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216;
+   const both=draw=>{
+     draw();
+     f.save();f.translate(w,0);f.scale(-1,1);draw();f.restore()
+   };
    box(0,0,w,h,'#030307');
-   // 両側の積み石と手前に垂れる錆びた鎖。奥は何も見えない。
-   for(const sign of [1,-1]){
-     f.save(); if(sign<0){f.translate(48,0);f.scale(-1,1)}
-     for(let u=0;u<4;u++){
-       let x=[10,13,15,17][u],y0=10+5*u,ww=[3,2,2,1][u];
-       for(let y=y0;y<63-u*5;y+=8-u){
-         let col=[['#392c2c','#53423a'],['#2b2222','#443332'],['#201c20','#2a2226'],['#130f14','#1b1517']][u];
-         box(x,y,ww,7-u,col[rand()>.5?1:0]);
-         box(x,y,1,6-u,'#06070a60');
-         if(rand()<.52)box(x+ww-1,y,1,1,'#cf968035')
-       }
+   // 隅柱・梁。奥の一間は天井も見えない。
+   for(let i=0;i<3;i++){
+     const x=[10,14,17][i],beam=[11,18,23][i];
+     const timber=['#301f1b','#21161a','#100e12'][i],rim=['#533a29','#322221','#191318'][i];
+     box(x,beam,48-2*x,3,timber);box(x,beam+2,48-2*x,1,'#100b0f');
+     box(x+2,beam,41-2*x,1,rim);
+     both(()=>{
+       box(x,beam,3,53-beam,timber);box(x+2,beam+2,1,52-beam,rim);
+       box(x+1,beam+8,1,34-beam,'#110c1066');
+       box(x,beam+2,4,2,'#0f0a10');box(x,beam+2,4,1,rim)
+     })
+   }
+   // 踏み板は一枚ずつ横木目。蹴込みと手すりは玄関の階段の意匠。
+   const ys=[32,34,36,39,43,48,54,61,69];
+   const edge=['#130f12','#201719','#39251e','#4d3326','#6c4c35','#8d6243','#ab7950','#c6935c'];
+   const board=['#08080b','#0e0b0f','#1f1413','#281916','#402820','#543623','#6e462d','#845633'];
+   for(let i=0;i<8;i++){
+     const y=ys[i],l=19-i,r=48-l,n=ys[i+1]-y;
+     box(l,y,r-l,n,'#0c080c');
+     box(l,y+1,r-l,n-1,board[i]);
+     if(n>2)box(l,y+1,r-l,1,'#0b080e67');
+     box(l,y+n-1,r-l,1,edge[i]);
+     if(n>4){
+       box(l+2,y+2,n+1,1,'#ecbc861e');
+       box(r-n,y+3,n-3,1,'#2e180e68');
+       box(l+1,y+n-2,n-1,1,'#c1875026');
+       box(23+i%4,y+n-2,6,1,'#170e132e')
      }
-     for(let j=0;j<6;j++)box(12+j,14+j*2,1,2,'#0d0b0d');
-     if(sign===1)for(let y=14;y<36;y+=4){
-       box(13,y,1,5,'#0c090d');box(12,y+1,3,2,'#090709');box(12,y+1,1,1,'#796052')
+     both(()=>{
+       box(l,y,2,n,'#130e12aa');
+       if(n>4)box(l+3,y+n-2,1,1,'#251915')
+     })
+   }
+   // 手すりは頭の位置よりも低くなる。親柱で鏡の手前を縁取る。
+   both(()=>{
+     for(let i=0;i<5;i++){
+       const x=10+i*2,y=27+i*2,b=[65,53,43,38,36][i];
+       if(b>y){box(x,y,2,b-y,'#291816');box(x+1,y,1,b-y,['#805335','#623f2c','#40291f','#2a1d19','#1b1314'][i])}
      }
-     f.restore()
-   }
-   // 石段の上面。黒い突き当たりへと消える。角が欠けたところから雨だれが伝う。
-   const tones=['#191620','#28232d','#39303a','#504447','#655456','#816c65','#9b8371'];
-   const ys=[35,37,39,42,46,51,57,65];
-   for(let i=0;i<7;i++){
-     let y=ys[i],n=ys[i+1]-y,l=17-i,r=48-l;
-     box(l,y,r-l,n,'#0b0a0e');box(l,y+1,r-l,n-1,tones[i]);
-     box(l,y+1,r-l,Math.max(1,n-2),'#0c0b1380');
-     box(l,y+1,2,n-1,'#100f1590');box(r-2,y+1,2,n-1,'#0e090b99');
-     for(let j=0;j<n+2;j++){
-       let X=l+Math.floor(rand()*(r-l)),Y=y+1+Math.floor(rand()*(n-1));
-       box(X,Y,1,1,rand()<.8?'#0b090c57':'#c8d7ee21')
+     for(let j=0;j<10;j++){
+       const y=26+j;
+       box(10+j,y,2,3,'#140d12');
+       box(10+j,y,2,1,['#895b3f','#774e30','#6c432a','#503526','#472f20','#37251d','#2e1d19','#211717','#1a1214','#110d10'][j])
      }
-     if(n>3)box(l+5+(i*5)%7,y+1,1,n-1,'#1c121484')
-   }
-   for(let j=0;j<30;j++){
-      const x=17-Math.floor(j/4.17);
-      box(x-1,j+35,1,1,'#130e16');box(48-x,j+35,1,1,'#19171c')
-   }
-   // 手前にだけ残る引きずったような跡。
-   for(let j=0;j<19;j++){
-      const x=Math.round(28-1.8*Math.sin(j*.19));
-      box(x,j+47,j>14?3:1,1,'#50131bba');
-      if(rand()<.42)box(x-2,j+47,1,1,'#671e1ec2')
-   }
-   f.globalCompositeOperation='destination-in';f.drawImage(images.glass,0,0);mirrorSurfaces.set(images,c)
+     box(10,28,3,36,'#3d281f');box(11,37,1,23,'#71472d');box(12,31,1,31,'#241719');
+     for(const y of [25,31,58]){
+       box(10,y,4,3,'#492c1f');box(10,y,4,1,'#926339');
+       box(10,y+2,4,1,'#221514')
+     }
+     box(10,23,3,2,'#6d4326');box(11,23,2,1,'#ad7950');
+   });
+   f.globalCompositeOperation='destination-in';f.drawImage(images.glass,0,0);
+   mirrorSurfaces.set(images,c)
  }
  g.drawImage(c,sx,sy)
 }

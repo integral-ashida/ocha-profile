@@ -81,6 +81,90 @@ const Hallway=(()=>{
    g.restore();
    shade(g,t,(1-ease(u,.67,.98)),x)
  }
+ // 房飾りとひだを一列ずつ描く。開いたときはひだが両側に寄り、裾だけが遅れて戻る。
+ function curtain(g,img,s,t,o){
+   const fx=s.fx,enter=fx?.kind==='curtainIn',caught=fx?.kind==='curtainFall';
+   const u=enter||caught?fx.u:0,x=o.x;
+   const box=(dx,y,w,h,c)=>rect(g,x+dx,y,w,h,c);
+   box(-34,89,68,11,'#0a08155e');box(-29,96,58,4,'#0a0614b0');
+   g.drawImage(img.mist,x-27,14);
+   if((enter&&u>=.47)||(caught&&u<.783)){
+     const y=enter?s.kids[0].y:101;
+     const pull=caught?ease(u,.691,.777):0;
+     g.save();g.translate(x+Math.round(2*pull),Math.round(y-8*pull));
+     g.drawImage(img.akari,32,0,32,32,-16,-31,32,32);
+     g.restore()
+   }
+   const wool=['#130f20','#23172a','#382033','#512839','#6c3645','#824653','#56293c','#301a31'];
+   const border=['#281525','#462336','#754037','#925a44','#bd8454','#dfa86b','#905744','#42222f'];
+   for(const side of [-1,1]){
+      const lift=caught?ease(u,.641,.683)*(1-ease(u,.716,.785)):0;
+      const shut=caught||enter&&u>.45;
+      const folds=[0,2,3,5,4,3,1,0,1,3,4,6,2,1,2,4,5,4,6,7,0,1,3,4,4,6,3,2,0,1,5,4,3,1,0];
+      for(let j=0;j<34;j++){
+         const end=95+[0,0,1,1,0,-1,-1][j%7]+(j>25?1:0);
+         const base=folds[(j+(side>0?0:2))%folds.length];
+         const shift=(h)=>{
+           const q=h/81,lag=.052*q,draw=enter?ease(u,.02+lag,.29+lag)*(1-ease(u,.61+lag,.95+lag)):lift;
+           return Math.round((1-j/34)*((shut?0:1+q)+(shut?8+12*q:6+11*q)*draw)+(q-.5)*(j/13))
+         };
+         const dx=(h)=>side*(j+shift(h))-Number(side<0);
+         for(let a=17;a<=end;){
+            const left=dx(a-16);
+            let b=a+1;while(b<=end&&dx(b-16)===left)b++;
+            box(left-(side<0?1:0),a,2,b-a,wool[base]);a=b
+         }
+         const h=dx(end-16);
+         box(h,end-4,1,1,border[base]);box(h,end-2,1,1,border[base]);box(h,end,1,1,'#150e1b');
+         if(j%4===0)box(h,end+1,1,1,border[base])
+      }
+      for(let j=0;j<5;j++){
+         const a=side*(4+j*6);box(a-1,13,3,5,'#220f1b');box(a,13,1,4,'#bd8454')
+      }
+      const tip=side*37;box(tip-2,12,5,5,'#2c1820');box(tip-1,12,3,4,'#9a6245');box(tip-1,13,2,1,'#f3c27f')
+   }
+   box(-35,13,71,3,'#261520');box(-35,13,71,1,'#875738');
+   box(-33,17,66,2,'#29141c');
+   for(let i=-30;i<31;i+=4){
+      const k=Math.round((1-Math.cos(i*.29)) * 2);
+      box(i-2,19,4,5+k,'#3f2033');box(i-2,19,2,4+k,'#713449');
+      box(i-2,23+k,4,1,'#b4764c');box(i-2,24+k,4,1,'#361628')
+   }
+   if(caught&&u>.728){
+      // 布が止まってから染みが広がる。
+      const spread=ease(u,.733,.921);
+      for(let i=-10;i<=10;i++){
+         const h=Math.floor((16-Math.abs(i)*2+Math.sin(4.9*i)*3)*spread);
+         if(h<1)continue;
+         const top=78-Math.floor(h*.39)+Math.round(Math.cos(i*4));
+         const drip=i===-3?10:i===1?5:i===6?10:0;
+         box(i+4,top,1,h+Math.floor(drip*spread),i%3?'#641027c7':'#8d1730c5');
+         if(i%4===1)box(i+5,top-3,1,1,'#a62737');
+         if(i%5===0)box(i-3,top-4,2,2,'#8e192e')
+      }
+   }
+ }
+ function atCurtain(g,img,f,t){
+    const u=f.u,c=f.cx;
+    if(u>=.052&&u<.763){
+       const step=sat((u-.052)/.30),reach=ease(u,.642,.693);
+       const x=328-(328-c+39)*step+39*reach,y=102+31*ease(u,.055,.143)-25*reach;
+       g.save();g.globalAlpha=ease(u,.052,.085)*(1-ease(u,.725,.763));
+       if(u<.352)Hunter.run(g,img,x,y,step*164,t,-1);
+       else if(u<.504)Hunter.girl(g,img,x,y,t,0);
+       else if(u<.677)Hunter.girl(g,img,x,y,t,2,reach*39);
+       else Hunter.girl(g,img,x,y,t,3);
+       g.restore()
+    }
+    if(u>.779){
+       const k=ease(u,.779,.862);
+       const x=c+3+Math.round(12*k),y=99+Math.round(16*k);
+       rect(g,x-3,y,7,2,'#0b0814a8');rect(g,x-3,y-3,7,3,'#2b1521');
+       rect(g,x-2,y-4,3,1,'#311629');rect(g,x-2,y-3,4,2,'#b04140');
+       rect(g,x+1,y-2,2,1,'#efc797');rect(g,x-2,y-1,5,1,'#deb999')
+    }
+    shade(g,t,.74,c)
+ }
  function floor(g,img,s,t){
    const f=s.fx,p=s.kids[0],upper=s.room==='upper';
    if(s.room==='pantry')return stairwell(g,img,s,t);
@@ -125,6 +209,7 @@ const Hallway=(()=>{
       return
    }
    if(!upper)return;
+   if(f?.kind==='curtainFall')return atCurtain(g,img,f,t);
    if(f?.kind==='hide')drawCloset(g,img,s,t,closet,true);
    if(f?.kind==='gone')return depart(g,img,s,t);
    if(f?.kind==='letIn')return opened(g,img,s,t);
@@ -138,5 +223,5 @@ const Hallway=(()=>{
       shade(g,t,.45+.45*q)
    }
  }
- return {side,floor,door,cover:()=>1}
+ return {side,floor,door,curtain,cover:()=>1}
 })();

@@ -75,12 +75,22 @@ const Field=(()=>{
      }))
    }
    images.bareTeru=bare;
+   const noPin=create(96,128),brush=noPin.getContext('2d');
+   brush.drawImage(images.akari,0,0);
+   for(let i=0;i<3;i++){
+     const x=i*32,y=i===1?0:1;
+     for(const [X,Y,c] of [[10,7,'#814935'],[10,8,'#693a2d'],[11,8,'#704030'],[12,8,'#68392a'],
+       [14,40,'#69382a'],[15,40,'#784331'],[16,40,'#814935'],[16,41,'#603426']]){
+       brush.fillStyle=c;brush.fillRect(x+X,y+Y+(Y===40||Y===41?32:0),1,1)
+     }
+   }
+   images.noPin26=noPin;
    function person(c,a,hatOff=false){
          let X=Math.round(a.x),Y=Math.round(a.y);
          c.globalAlpha=a.alpha??1;
          paint(X-8,Y-2,16,3,'#14120c63');paint(X-6,Y-3,12,5,'#19150e47');
          let col=a.go?[0,1,2,1][Math.floor(a.distance/7)%4]:1,row={down:0,left:1,right:2,up:3}[a.dir];
-         c.drawImage(hatOff?bare:actors[a.id],col*32,row*32,32,32,X-16,Y-31,32,32);
+         c.drawImage(hatOff?bare:a.noPin26?noPin:actors[a.id],col*32,row*32,32,32,X-16,Y-31,32,32);
          c.globalAlpha=1
 
    }

@@ -213,6 +213,7 @@ const Pocket=(()=>{
    })
  };
  function icon(g,id,x,y){
+   if(id==='deskKey')id='key';
    if(ToyRoom.icon(g,id,x,y,32))return;
    const tiles=art[id==='Scissors'?'scissors':id];if(!tiles)return;
    const u=Math.round(x),v=Math.round(y);

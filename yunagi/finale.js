@@ -3,7 +3,7 @@
 const Finale=(()=>{
  const W=416,H=312, frames=new WeakMap(), {round:R,abs:A,sin:S,cos:C,PI}=Math;
  const sat=x=>Math.min(1,Math.max(0,x)),ease=(x,a=0,b=1)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)};
- const mix=(x,y,k)=>x+(y-x)*k,knocks=[.62,1.1,3.28,3.67,4.02,5.45,5.80,6.34];
+ const mix=(x,y,k)=>x+(y-x)*k;
  function init(img,create){
    const make=(w,h)=>{let c=create(w,h).getContext('2d');c.imageSmoothingEnabled=false;return c};
    const v=make(W,H);
@@ -51,7 +51,6 @@ const Finale=(()=>{
    }
    // 二階の窓一枚は庭の原画で１４３×１２０。最後までこの枠から出ない。
    const pane=make(143,120),room=make(143,120),surface=make(143,120);
-   const pale='#ead3a6',bone='#bca390',russet='#604857',shadow='#201524';
    function prepare(){
      const {poly:p,line:l,dot:d}=tools(room);
      blend(room,'#151321',0,0,143,120);
@@ -122,164 +121,133 @@ const Finale=(()=>{
      }
    }
    prepare();
-   function rhythm(t,k,delta=0){
-     // ふりかぶる動きはゆっくり、ガラスに触れる直前だけ急に伸びる。
-     const d=t-k-delta;
-     return ease(d,-.11,0)*(1-ease(d,.055,.235))
-   }
-   function figure(g,t,headX,headY,twist,strength,light){
-     const {line:l,dot:d,poly:p,oval:o}=tools(g);
-     const branch=R(twist*3),offset=R(S(t*3)*1.2),hem=R(1.8*C(t*3)+strength*3);
-     g.save();g.translate(headX,headY);
-     // 首筋と肩。頬のごく一部にだけ外からの光が届く。
-     p('#140e1c',[-19,50,-17,26,-13,21,-5,18,-4,11,4,11,6,17,15,20,18,24,19,52]);
-     p(russet,[-17,50,-16,26,-12,21,-5,20,-4,13,4,13,6,18,14,21,16,24,17,52]);
-     p('#a06a52',[5,16,14,20,17,23,18,35,16,29,13,22,6,20]);
-     p('#1e1b2d',[-14,50,-12,21,-8,20,-5,24,5,24,9,19,12,20,14,50]);
-     p('#41506b',[-13,49,-11,21,-9,21,-6,25,0,26,6,25,9,19,11,20,13,49]);
-     p('#718199',[9,21,11,20,12,31,10,30,10,28,6,34,8,26,1,27,6,25]);
-     p('#2b2f48',[-13,48,-12,31,-8,26,-9,43,-4,32,-6,48]);
-     l('#9f8c80',[-9,22,-6,25,0,26,6,25,9,20]);
-     for(let y of [29,35,41]){d('#1f1a29',0,y,2,2);d('#b5a599',1,y,1,1)}
-     const cheek=R(-1.4*twist);
-     g.translate(cheek,0);
-     p('#120d1c',[-17,14+hem,-17,-4,-14,-12,-9,-16,-4,-18,4,-18,9,-16,13,-12,16,-6,17,4,18+offset,13-hem,15+offset,16-hem,10,17,5,15,-7,16,-11,15+hem]);
-     p('#2c1c2d',[-11,-11,-5,-16,3,-17,9,-15,13,-11,15,-5,15,6,12,1]);
-     p('#704035',[2,-18,8,-17,13,-12,15,-7,17,4,17+offset,11-hem,14,5,13,-7,11,-12]);
-     p('#b36341',[6,-17,10,-16,14,-11,16,-6,14,-8,10,-15]);
-     p('#2a1c28',[-16,14+hem,-15,-8,-12,-12,-13,-2,-12,9,-14,11+hem]);
-     // 目は庇の影に沈む。口もとは半開き。
-     g.save();g.translate(-branch,0);
-     p('#66404a',[-11,-3,-8,-8,6,-7,10,-4,11,0,9,9,4,14,0,15,-5,13,-9,10]);
-     p('#a37261',[-7,5,1,7,7,3,10,-2,10,5,7,10,3,13,0,14,-4,12]);
-     p('#dcc1a0',[8,3,10,0,10,5,7,10,5,11,8,7]);
-     d('#8d5550',-1,6,3,1);
-     d('#351620',-1,9,4,1);d('#481e2a',0,10,2,1+R(strength));
-     l('#d1a584',[1,12,3,11]);
-     for(let i of [-1,1]){
-       const x=i*5;
-       d('#48313a',x-2,0,5,4);d(shadow,x-1,0,3,5);d('#dba283',x-1,4,3,1);
-       const drop=ease(t,i<0?4.52:5.78,i<0?6.8:7.54);
-       if(drop>0){
-          const n=R(7*drop);
-          for(let k=0;k<n;k++)d('#d5e3ec89',x+(k>3?-i:0),5+k,1,1);
-          d('#f2e3ce',x+(n>3?-i:0),5+n,1,1)
-       }
-       if(light>.2){
-         const eye=x+(t<7.04?-1:0);
-         d('#9f7665',eye+1,2,1,1);d('#dec09c',eye,2,1,1)
-       }
+   // 吐息の曇りは静止した層。指で拭った部分だけを、そのフレームの時刻から復元する。
+   const mist=make(143,120),breath=make(143,120);
+   {
+     glow(mist,60,77,67,'#95898aeb',.79);
+     glow(mist,54,78,48,'#ae9f9be3',.77);
+     glow(mist,79,75,36,'#877b837c',1.03);
+     const {dot:d}=tools(mist);
+     for(let j=0;j<630;j++){
+       const x=R(63+S(51*j)*52*C(j*31.1)),y=R(75+C(j*93.74)*41);
+       if((x-60)**2/3000+(y-77)**2/1850>1)continue;
+       d(j%3?'#423a5213':'#ffefdd21',x,y,1,j%15?1:3);
+       if(j%35===0){d('#3a284326',x,y,1,6);d('#f9d0b14e',x,y+6)}
      }
-     g.restore();
-     p('#170f1f',[-14,-8,-10,-12,1,-14,10,-10,13,0,12,8,11,-1,9,-3,9,1,4,-1,2,-5,2,0,-1,0,-4,-3,-4,0,-10,1,-9,-7,-11,2,-11,13,-13,14]);
-     l('#37202f',[9,-11,10,-6,11,-3]);l('#331d2a',[5,-12,6,-8,7,-5]);l('#301c29',[-6,-11,-8,-6,-9,-1]);
-     // 頭を上げた拍子にだけ、明莉の赤い髪留めが光る。
-     if(light>0){
-       g.save();g.globalAlpha=light;
-       p('#713b2f',[-15,-4,-14,-11,-9,-15,-4,-17,6,-16,11,-11,5,-12,4,-11,-5,-11,-10,-8]);
-       p('#8c4b35',[-11,-11,-7,-15,1,-16,7,-14,3,-14,1,-13,-5,-13]);
-       p('#381c1f',[-9,-5,-3,-12,10,-11,11,-7,9,-8,7,-3,5,-6,0,-2,-3,-4,-7,0]);
-       l('#8b1920',[-14,-6,-9,-4,-6,-3],3);l('#f93322',[-14,-7,-9,-5,-6,-4],2);
-       l('#ffb26c',[-13,-7,-10,-6]);
-       if(light>.72){d('#fff1ce',-12,-7,1,1);glow(g,-11,-6,6,'#ff311847')}
-       g.restore()
+   }
+   // 画面左の赤い髪留めと丸襟。夕日が当たるのは髪の片側まで。
+   const portrait=make(143,120);
+   function drawChild(g){
+     const {line:l,dot:d,poly:p}=tools(g);
+     const ink='#130f1c',lock='#271824',front='#412229',lit='#7d4030',rim='#c97744';
+     // 後ろ髪
+     p(ink,[35,89,38,83,37,70,39,61,44,55,50,52,59,51,66,54,72,59,76,67,77,81,80,88,84,89,81,92,77,92,79,96,71,100,43,99,34,96,36,92,32,92]);
+     p(lock,[38,88,41,79,41,70,51,55,63,54,73,62,75,76,77,85,80,91,73,90,75,96,53,91,40,96,36,94,43,89]);
+     // 肩、半袖、襟元
+     p(ink,[36,119,39,100,44,95,52,92,53,86,62,86,63,92,72,95,79,102,81,120]);
+     p('#876666',[39,120,41,102,45,97,54,93,60,93,72,96,76,104,74,120]);
+     p('#b89e84',[43,119,43,102,49,96,61,93,73,97,76,104,70,106,71,119]);
+     p('#795556',[44,108,47,104,49,115,53,110,52,116,57,117,46,118]);
+     p('#e7a564',[65,96,70,96,76,100,78,106,73,103]);
+     p('#53313b',[52,89,62,88,63,96,58,100,52,96]);
+     p('#794644',[53,88,61,88,62,96,57,98,54,95]);
+     l('#573644',[47,96,50,101,55,102,57,99,58,118]);
+     l('#704247',[57,99,61,102,65,101,68,95]);
+     p('#ccad88',[48,96,52,92,57,99,55,101,51,100]);
+     p('#dec49b',[58,99,63,93,67,95,65,99,62,101]);
+     for(let y of [105,111]){d('#553341',59,y,2,2);d('#ffe7b4',59,y)}
+     d('#562335',45,116,25,5);d('#903336',46,116,20,1);
+     // 首もとまで暗く、窓の外を見る。
+     p('#6a3a37',[44,75,46,67,55,64,65,65,71,78,68,87,61,92,54,92,47,87]);
+     p('#ad6a4f',[45,76,52,70,58,69,67,68,69,79,68,86,62,90,56,91,50,88]);
+     p('#d9905b',[65,71,69,74,70,81,67,87,62,89,65,84]);
+     p('#8c4541',[46,76,48,70,62,66,66,67,64,78,60,75,55,78,56,75,50,79,51,75]);
+     d('#834542',56,84,2);d('#703537',56,88,3);
+     d('#fdb975',66,83,1,2);
+     // 前髪、耳の下の外はね
+     p(front,[39,70,40,62,47,55,55,53,63,54,70,59,74,65,75,80,78,89,73,86,72,90,74,94,70,93,67,89,70,84,68,78,64,73,63,68,58,73,53,75,55,70,48,75,45,79,46,85,49,90,47,95,41,97,44,92,40,94,37,94,43,88,41,79]);
+     p('#5b302a',[39,67,44,58,50,55,63,54,72,62,75,73,70,64,69,67,62,62,63,65,54,62,57,64,51,65,48,68,47,65,41,71]);
+     p(lit,[47,57,53,54,60,54,65,56,57,56,58,58,53,57,47,61]);
+     l(rim,[58,52,63,53,69,57,74,64,76,71,76,81,79,87,82,89]);
+     l('#82422d',[65,59,71,65,73,75,72,80,74,85],2);
+     l(lit,[70,86,70,89,72,92,76,93]);
+     l('#1d131f',[65,68,67,74,70,77,71,82]);
+     l('#211320',[42,80,42,86,39,90,35,90]);
+     l('#211320',[46,87,47,92,46,94,43,95]);
+     l('#724133',[43,75,47,70,50,69,54,65]);
+     l('#643124',[54,73,58,71,61,68]);
+     // 留め具。赤はここだけ。
+     l('#2c1422',[42,66,44,69,48,70],4);
+     l('#b82422',[42,66,44,69,49,70],3);
+     l('#fc4932',[42,65,44,68,49,69],2);
+     d('#ffd191',46,68,2);
+   }
+   drawChild(portrait);
+   function swipe(t){
+     const out=ease(t,2.92,3.45),across=ease(t,3.45,4.53);
+     const x=R(80-35*out+38*across);
+     const y=R(116-43*out+2*S(PI*across)+3*across+3*ease(t,4.59,5.35));
+     return {x,y}
+   }
+   let lastStroke=-1;
+   function glass(g,t){
+     const count=Math.floor(64*sat((t-3.37)/1.16));
+     if(count===lastStroke)return;
+     lastStroke=count;
+     g.clearRect(0,0,143,120);g.drawImage(mist.canvas,0,0);
+     const {oval:o}=tools(g);
+     if(!count)return;
+     g.save();g.globalCompositeOperation='destination-out';
+     for(let n=0;n<=count;n++){
+       const time=3.37+1.16*n/64;
+       const {x,y}=swipe(time);
+       o('#00000026',x,y+2,6,10);o('#0000007a',x,y+4,4,7);
+       o('#0000000f',x,y+10,3,4);
+       if(n%17)o('#00000085',x,y-7,1,1);
+     }
+     if(count>53){
+       const {x,y}=swipe(4.53);
+       o('#00000070',x,y,6,9)
      }
      g.restore()
    }
-   function hand(g,t,i,baseX,baseY,hit,dropped,memory){
-     const {line:l,dot:d,poly:p,oval:o}=tools(g);
-     let dist=hit;
-     const x=R(baseX+i*(24+5*dist)),y=R(baseY+2*hit+(1-hit)*(i===1?7:8)+dropped);
-     const elbow=R(baseY+29+Math.min(16,dropped*.53)+(1-hit)*5),elbowX=R(baseX+i*(29+1*(1-hit)));
-     if(!memory){
-       if(t>2){
-         p('#271421',[baseX+i*12,baseY+24,baseX+i*14,baseY+19,elbowX+3*i,elbow-2,elbowX+i*2,elbow+4,elbowX-i,elbow+5]);
-         p('#503747',[baseX+i*14,baseY+24,baseX+i*16,baseY+22,elbowX+i*2,elbow-1,elbowX,elbow+3]);
-         l('#965a55',[baseX+i*16,baseY+21,elbowX+i*2,elbow-1]);
-       }
-       const ex=t>2?elbowX:x+2*i,ey=t>2?elbow:y+41;
-       p('#241523',[x-i*3,y+4,x+i*3,y+4,ex+i*3,ey-1,ex+2*i,ey+3,ex-i,ey+4,ex-i*4,ey]);
-       p('#684150',[x-i*2,y+5,x+i*2,y+5,ex+i*2,ey-1,ex+1*i,ey+3,ex-i*3,ey]);
-       l('#975e50',[x+i*3,y+4,ex+i*2,ey-1,ex+i,ey+2]);
-       l('#c38569',[x-i*1,y+4,x-i*1,y+8]);
+   function hand(g,t){
+     const {line:l,dot:d,poly:p}=tools(g);
+     const {x,y}=swipe(t);
+     const tap=R(3*(ease(t,5.28,5.57)-ease(t,5.57,5.63)));
+     const ink='#240f1d',pink='#bd7656',shade='#713b3a';
+     // 指先を置いたまま、手の甲を一度だけ浮かせる。
+     const ax=R((x+77)*.5),ay=y+20;
+     p(ink,[x-5,y+4,x+4,y+3,ax+5,ay,80,113,72,114,ax-5,ay+2]);
+     p(shade,[x-3,y+3,x+3,y+3,ax+4,ay,78,112,73,113,ax-4,ay]);
+     p(pink,[x+1,y+6,x+3,y+5,ax+4,ay,78,112,75,113,ax,ay]);
+     g.save();g.translate(x,y);g.scale(-1,1);
+     p(ink,[-5,-2,4,-3,5,2,3,7,-2,8,-5,4]);
+     for(const [u,v,w,z] of [[-4,1,-5,-4],[-2,0,-3,-7],[0,-1,0,-8],[2,0,4,-6],[3,3,7,-1]]){
+       const finger=[u,v,w,z+tap];
+       l(ink,finger,3);l('#a15f4d',finger,2);d('#e19a6f',w,z+tap,1,2)
      }
-     g.save();g.translate(x,y);g.scale(i,1);
-     if(!memory){
-       g.globalAlpha=1;
-       o('#211521',0,1,5,6);o('#a97761',0,1,4,6);
-       o(hit>.58?'#eac29b':'#b58976',0,0,4,5);
-       d('#965558',-1,4,3,1);d('#633947',-1,1,2,1);
-     }
-     const spread=hit>.5?1:0;
-     for(let j=0;j<5;j++){
-       const a=[-3,-3,-1,1,3][j],b=[2,-2,-3,-3,-2][j];
-       const c=[-6,-4,-1,1+spread,4+spread][j],e=[-2,-8-spread,-10-spread,-9,-6][j];
-       if(!memory){
-         l('#281422',[a+1,b,c+1,e],2);l('#804650',[a,b,c,e],2);
-         l(hit>.34?pale:bone,[a,b,c,e]);
-         if(hit>.65)d('#fff1bd',c,e,1,1)
-       }else{
-         l('#ffdec060',[a,b,c,e],2);
-         d('#ffebb773',c,e,2,1);l('#ffc77937',[c,e,c-1,b+4])
-       }
-     }
-     if(memory)o('#ffd68d42',0,0,4,4);
+     p('#a15949',[-4,-2,3,-2,4,2,2,7,-2,7,-4,3]);
+     p('#cc8061',[-4,-2,3,-2,3,1,1,2,0,5,-3,4]);
+     l(shade,[0,3,1,1,3,0]);d('#ea9966',3,3,1,2);
      g.restore()
    }
    function behind(t){
-     const g=pane,shift=ease(t,4.05,4.54)*(1-ease(t,4.83,5.33));
-     const move=ease(t,1.84,2.98),emerge=ease(t,2.05,3.04),stop=ease(t,6.34,6.64);
-     const strikes=knocks.map(k=>rhythm(t,k));
-     const after=Math.max(...knocks.map(k=>rhythm(t,k,.07)));
-     const light=ease(t,6.31,6.69),breathe=R(S(t*3)*1.05);
-     const headX=R(56-18*(1-move)+3*shift+.75*S(5*t)),headY=R(77+63*(1-emerge)+3*shift-3*after-3*light+smoothFall(t)+breathe);
-     function smoothFall(t){return 4*ease(t,6.36,6.53)*(1-ease(t,6.53,6.85))}
-     g.drawImage(room.canvas,0,0);
-     g.save();g.globalAlpha=.3+.7*move;
-     if(emerge>0)figure(g,t,headX,headY,shift,after,light);
-     g.restore();
-     // 最初の二打は左手だけ。暗くて姿は見えない。
-     for(let i of [-1,1]){
-       const k=i===-1?[0,1,2,4,6,7]:[3,5,7];
-       const hit=Math.max(...k.map(j=>strikes[j]));
-       const enter=i===1?ease(t,3,3.55):Math.max(ease(t,.34,.59)*(1-ease(t,1.4,1.83)),ease(t,2.73,3.24));
-       const press=Math.max(hit,stop*(i===1?.9:.74));
-       let low=R(58*(1-enter)+8*ease(t,1.1,1.66)*(1-emerge)+(i===1?11:18)*shift+stop*(i===-1?33*ease(t,6.77,7.77):15*ease(t,7.18,8)));
-       if(enter>0)hand(g,t,i,headX+R(19*(1-move)),R(78+(i===1?-3:2)+breathe*.6),press,low,false)
+     pane.drawImage(room.canvas,0,0);
+     const slide=R(ease(t,3.37,4.55)),rise=R(2*(1-ease(t,3.05,4.24)));
+     pane.drawImage(portrait.canvas,slide,rise);
+     const {line:l,dot:d}=tools(pane);
+     for(let x of [51,62]){
+       const a=x+slide,b=78+rise;
+       l('#58252b',[a-2,b-3,a+1,b-4]);
+       d('#2e1823',a-2,b,5);
+       d('#1b111d',a-1,b,3,5);
+       d('#281623',a-1,b+4,3);d('#f7c28f',a,b+1);
      }
-     if(emerge>.95){
-       g.save();
-       g.globalAlpha=.56*ease(t,3.61,4.15)*(1-ease(t,4.34,5.04))+.37*light;
-       glow(g,headX,headY+11,13,'#fae7cf62',.89);
-       g.restore()
-     }
-     g.drawImage(surface.canvas,0,0);
-     if(stop>0){
-       const {line:l}=tools(g);
-       for(let j of [-1,1]){
-         let y=R(j===-1?33*ease(t,6.77,7.77):15*ease(t,7.18,8));
-         if(y<2)continue;
-         for(let x of [56+j*29-4,56+j*29,56+j*29+3]){
-           const h=70+R(C(x)*2);
-           l('#f1b99747',[x,h,x+1,h+y-3,x+1,h+y])
-         }
-       }
-     }
-     // 先ほどの手の跡だけが残る。
-     for(let [j,k] of knocks.entries()){
-       const dt=t-k;if(dt<0||dt>2)continue;
-       const m=j===7?[-1,1]:[j===3||j===5?1:-1];
-       for(let i of m){
-          const a=1-ease(dt,.04,1.45);
-          g.save();g.globalAlpha=a*.47;
-          hand(g,k,i,56,78+(i===1?-3:2),1,0,true);
-          g.restore()
-       }
-     }
-     if(light>0){
-       g.save();g.globalAlpha=light;
-       glow(g,47,68,12,'#ff593023');g.restore()
-     }
+     hand(pane,t);
+     glass(breath,t);
+     pane.drawImage(breath.canvas,0,0);
+     pane.drawImage(surface.canvas,0,0)
    }
    // 画面の明るさは日射と影で分け、窓ガラスにだけ遅れて光を残す。
    const dusk=make(1024,858);
@@ -325,23 +293,21 @@ const Finale=(()=>{
    shade.addColorStop(0,'#17102200');shade.addColorStop(.62,'#0f0b2016');shade.addColorStop(1,'#080719a7');
    // 遠景を保ったまま、破風の窓へ寄る。
    const west=make(1024,858);
-   west.drawImage(dusk.canvas,0,0);
-   west.save();west.globalCompositeOperation='multiply';blend(west,'#c4abc2',0,0,1024,858);west.restore();
-   blend(west,'#1a10272c',0,0,1024,858);glow(west,513,320,258,'#fe804935');
+   west.drawImage(img.garden,0,0);
+   west.save();west.globalCompositeOperation='multiply';blend(west,'#b1b3c9',0,0,1024,858);west.restore();
+   blend(west,'#1a142e2a',0,0,1024,858);
    const rim=v.createRadialGradient(208,151,21,208,153,241);
    rim.addColorStop(0,'#130e1700');rim.addColorStop(.52,'#0f0a1539');rim.addColorStop(1,'#04050cd8');
    function witness(t){
-     const k=ease(t,.25,6.45),w=966*Math.pow(.502,k);
-     const scale=W/w,fx=509-9*k,fy=384-64*k,dx=W/2-scale*fx,dy=H/2-scale*fy;
+     const k=ease(t,.25,6.45),w=966*Math.pow(.385,k);
+     const scale=W/w,fx=509-14*k,fy=384-64*k,dx=W/2-scale*fx,dy=H/2-scale*fy;
      v.imageSmoothingEnabled=true;
      v.drawImage(west.canvas,dx,dy,1024*scale,858*scale);
      v.imageSmoothingEnabled=false;
      behind(t);
      const a=R(dx+438*scale),b=R(dy+257*scale),rw=R(dx+581*scale)-a,rh=R(dy+377*scale)-b;
      v.drawImage(pane.canvas,a,b,rw,rh);
-     const strength=Math.max(...knocks.map(q=>rhythm(t,q,.007)));
-     glow(v,dx+509*scale,dy+311*scale,90*scale,'#ff713e28');
-     if(strength>.2)glow(v,dx+506*scale,dy+325*scale,66*scale,'#ffbea013');
+     glow(v,dx+509*scale,dy+311*scale,100*scale,'#ff713e14');
      v.save();v.globalAlpha=.32;dust(v,t);v.restore();
      blend(v,rim)
    }
@@ -407,38 +373,27 @@ const Finale=(()=>{
      }
      return substitute
    }
-   function link(a,b,cam){
-     const {line:l,dot:d}=tools(v);
-     const x=R(a.x)-cam.x+5,y=R(a.y)-cam.y-11,z=R(b.x)-cam.x-5,w=R(b.y)-cam.y-11;
-     const mx=R((x+z)/2),my=R((y+w)/2)+1;
-     l('#301d23',[x,y,mx,my,z,w],4);
-     l('#cf9163',[x,y,mx,my,z,w],2);d('#f4bd87',mx-1,my-1,3,2);
-   }
-   function path(t,bright,bad){
-     let kids=[];
+   function path(t,bad){
+     const kids=[];
      for(let id=0;id<2;id++){
-       const start=.68+id*.32,end=5.19+id*.36;
-       const q=sat((t-start)/(end-start));
-       const walk=q<.78?q/.89:1-((1-q)**2)/.3916;
-       const y=273+walk*(283+id*7),sgn=id===1?1:-1;
-       const side=sgn*(7+ease(q,.04,.2)*5+ease(q,.7,.94)*(bad?6:-3));
-       let dir=q<1?'down':id?(t>5.98?'left':'down'):t>6.28?'right':'down';
-       const p=child(id,y,side,dir,q>0&&q<1,y-269+(id?5:0));if(id&&!bad)p.x=kids[0].x+18;p.alpha=ease(t,start-.05,start+.12);
-       kids.push(p)
+       const start=.68+id*.26,end=6.22+id*.08;
+       // 照だけが足を止め、音がしたほうに振り返る。明莉は同じ足取りで先へ行く。
+       const stop=id===1&&bad,sec=stop?Math.min(t,4.45):t;
+       const q=sat((sec-start)/(end-start));
+       const walk=q<.86?q/.93:1-((1-q)**2)/.2604;
+       const y=273+walk*(283-id*4);
+       const side=(id?1:-1)*(7+ease(q,.04,.2)*4+id*ease(q,.65,.95)*2);
+       const dir=bad
+         ? !id||t<4.58?'down':t<4.86?'left':'up'
+         : id?t<6.32?'down':'left':t<6.64?'down':'right';
+       const p=child(id,y,side,dir,q>0&&q<1&&(!stop||t<4.45),y-269+(id?5:0));
+       p.alpha=ease(t,start-.05,start+.12);kids.push(p)
      }
      const door=ease(t,.22,.64)-ease(t,1.36,1.79);
-     const x=320+(kids[0].x+kids[1].x-640)*.42,y=236+315*ease(t,.45,5.85);
-     const art=cast(bad),camera=field({x,y},kids,door,t,art);
-     if(!bad&&t>5.49)link(kids[0],kids[1],camera);
-     treeLights(v,t,camera,bright);
-     // 木立の陰と逆光のなかでも、背中を追ってきた緑の帽子がはっきりわかるように。
-     v.save();
-     for(const a of kids){
-       const col=a.go?[0,1,2,1][Math.floor(a.distance/7)%4]:1,row={down:0,left:1,right:2}[a.dir];
-       v.globalAlpha=a.alpha*(bright?.18:.67);
-       v.drawImage(a.id?art.teru:art.akari,col*32,row*32,32,32,R(a.x)-camera.x-16,R(a.y)-camera.y-31,32,32)
-     }
-     v.restore()
+     const x=320+(kids[0].x+kids[1].x-640)*.42;
+     const y=(kids[0].y+kids[1].y)/2-37*(1-ease(t,.45,3.55));
+     const camera=field({x,y},kids,door,t,cast(bad));
+     treeLights(v,t,camera,true)
    }
    function bird(g,t,x,y){
      const {dot:d,poly:p}=tools(g);
@@ -458,28 +413,25 @@ const Finale=(()=>{
      g.restore()
    }
    function home(t){
-     const k=sat(t/3.26),arrive=ease(t,2.95,6.16),exit=ease(t,6.16,6.96);
-     const y=616+112*(1-(1-k)**1.5);
-     let a=child(0,y,-9,'down',t<3.19,y-580);
-     let b=child(1,y+4,9,t>6.65?'left':'down',t<3.19,y-571);
-     b.x=a.x+18;
-     let n=child(2,952-184*arrive,-4+4*exit,'up',t>=3.06&&t<6.08,183*arrive);
-     let kids=[a,b];if(t>2.6)kids.push(n);
-     const camera=field({x:Field.path(y+22),y:y+11+18*ease(t,2,6)},kids,0,t);
-
-     link(a,b,camera);
+     const k=sat(t/3.26),arrive=ease(t,3.05,6.18);
+     const y=616+112*(1-(1-k)**1.5),z=y-6+12*ease(t,1.3,3.24);
+     const a=child(0,y,-11,'down',t<3.19,y-580);
+     const b=child(1,z,13,t>=3.24&&t<4.16?'left':'down',t<3.19,z-571);
+     const n=child(2,952-186*arrive,2+14*arrive,'up',t>=3.24&&t<6.14,186*arrive);
+     const kids=t>2.6?[a,b,n]:[a,b];
+     const camera=field({x:Field.path(y+16),y:y+8+17*ease(t,2,6)},kids,0,t);
      bird(v,t,Field.path(733)+83-camera.x,733-11-camera.y);
      treeLights(v,t,camera,true)
    }
    return (ctx,s)=>{
      const {cut,u,ending}=s.cine;
-     if(!uncovered)uncovered={...img,teru:img.bareTeru||img.teru};
+     if(!uncovered||uncovered.teru!==(img.bareTeru||img.teru))uncovered={...img,teru:img.bareTeru||img.teru};
      baseArt=s.dusk?.rescued&&!s.dusk?.returned?uncovered:img;
      const light=ending==='true'||ending==='special';
      const t=s.t||0;
      v.save();v.setTransform(1,0,0,1,0,0);
      if(cut==='window')witness(8*sat(u));
-     else if(cut==='path')path(7*sat(u),light,ending==='bad');
+     else if(cut==='path')path(7*sat(u),ending==='bad');
      else if(cut==='home')home(8*sat(u));
      else house(t,light);
      v.restore();
@@ -492,3 +444,4 @@ const Finale=(()=>{
  }
  return {paint}
 })();
+

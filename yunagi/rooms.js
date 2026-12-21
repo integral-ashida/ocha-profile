@@ -83,7 +83,7 @@ const House=(()=>{
  const down=(x,h,to)=>obj('down',x,h,23,0,'下り階段','down',{exit:true,to,stair:true});
  for(const k of 'cap passWall nightWall flagstone parquet littleKey'.split(' '))assets[k]='house/'+k+'.png';
  // １階。短い通路を抜けると食堂、階段室、応接間の扉を一度に見渡せる。
- other('passage','石の通路',222,359,'#242238',[
+ other('passage','鏡の奥の廊下',222,359,'#242238',[
     go(163,'atrium','奥の扉'),light(123),
     back(57,359,'foyer','玄関へ')
  ],[[108,96,222,245],[0,172,222,245],[0,172,114,359]]);
@@ -91,7 +91,7 @@ const House=(()=>{
     go(50,'supper','食堂'),light(119),go(186,'pantry','階段室'),light(253),go(320,'parlor','応接間'),
     obj('cap',162,118,10,7,'緑の帽子','cap',{flat:true}),
     obj('pew',64,178,29,11,'長椅子','pew'),notebook(310,175),
-    back(186,231,'passage','石の通路へ')
+    back(186,231,'passage','鏡の奥の廊下へ')
  ]);
  other('parlor','１階　応接間',254,221,'#442738',[
     light(51),wall('portrait',126,72,19,'portrait','肖像画'),win(205),
@@ -116,7 +116,7 @@ const House=(()=>{
  other('upper','２階　踊り場',382,217,'#222339',[
     down(51,217,'pantry'),light(44),
     wall('wardrobe',112,96,25,'veil','クローゼット'),
-    wall('land',193,64,22,'landscape','風景画'),light(265),go(328,'east','渡り廊下'),
+    {key:'curtain26',id:'curtain26',x:203,y:97,w:29,d:0,h:81,wall:true,name:'カーテン'},light(265),go(328,'east','渡り廊下'),
     back(325,217,'vest','３階へ続く扉')
  ]);
  other('vest','２階　階段室',175,208,'#372e37',[
@@ -153,55 +153,115 @@ const House=(()=>{
  other('rose','３階　西の大窓',416,277,'#262337',[
     light(107),art('westRose',198,98,128,90,0,'ステンドグラス'),light(289),
     go(53,'basin25','水の音がする部屋'),up(359,'court'),
-    side(0,192,'toys25','おもちゃの部屋'), side(416,178,'time25','時計の部屋'),
+    side(0,192,'toys25','星の仕立て部屋'), side(416,178,'time25','時計の部屋'),
     notebook(93,165),down(296,277,'spine')
  ],[[0,96,416,231],[236,184,356,277]]);
- other('toys25','３階　おもちゃの部屋',348,264,'#482637',[
-    light(45),art('toySong',159,87,138,56,0,'汽車の絵'),light(282),
-    art('rockHorse',61,157,58,50,18,'木馬'),art('sailBoat',257,206,48,39,17,'帆船'),
-    art('toyDrum',88,237,28,24,14,'太鼓'),art('skyBox',190,145,50,38,16,'星のオルゴール'),
-    side(348,192,'rose','大窓へ')
- ]);
- other('time25','３階　時計の部屋',252,243,'#3a2936',[
-    light(48),art('brassSun',130,116,43,86,16,'振り子時計'),light(199),
-    side(0,178,'rose','大窓へ'),obj('pew',195,201,29,11,'長椅子','pew')
- ]);
  other('basin25','３階　水盤の間',283,231,'#152944',[
     light(47),win(121),light(201),
     art('wellMoon',120,149,80,52,17,'水盤'),side(283,155,'watch25','水道管の続く廊下'),
     back(61,231,'rose','大窓へ')
  ]);
- const panes=(n,offset,gap)=>Array.from({length:n},(_,i)=>art('eyePane'+i,offset+i*gap,94,74,84,0,'窓'));
- other('watch25','３階　水道の廊下',766,202,'#1a2036',[
-    side(0,155,'basin25','水盤の間'),...panes(5,113,131),art('grate',705,147,36,38,12,'水抜きのハンドル')
+ other('watch25','３階　水道の廊下',901,211,'#20283e',[
+    side(0,155,'basin25','水盤の間'),
+    ...[126,306,486,666].map((x,i)=>art('moonEye'+i,x,94,72,88,0,'丸窓')),
+    art('moonTap1',216,124,36,38,10,'赤いバルブ'),art('moonTap2',576,124,36,38,10,'赤いバルブ'),
+    art('moonRed',764,132,54,72,15,'だるま'),go(843,'moonPump','排水室')
  ]);
- // 四階　窓の裏手に回る。雨戸の奥の隠し部屋は先に見てもいい。
- other('court','４階　夕映えの回廊',448,282,'#422636',[
-    side(0,162,'twins25','鏡の扉'),win(66),light(123),
+ other('moonPump','３階　排水室',288,241,'#243044',[
+    light(42),light(247),art('moonPanel',144,114,104,90,10,'排水管'),
+    back(144,241,'watch25','廊下へ')
+ ]);
+
+ // 星の仕立て部屋。両端の織機から、中央の刺繍枠へ。
+ other('toys25','３階　星の仕立て部屋',376,274,'#32223e',[
+   side(376,189,'rose','大窓へ'),side(0,157,'starSilk','金糸の小部屋'),
+   light(43),art('starHoop',164,99,96,88,0,'刺繍枠'),go(290,'starNeedle','銀糸の小部屋'),
+   light(338),art('starBridal',79,238,41,63,19,'赤い糸の人形'),back(237,274,'starVault','衣装部屋へ')
+ ],[[0,96,376,213],[43,169,131,274],[183,185,291,274]]);
+ other('starSilk','３階　金糸の小部屋',240,201,'#5b3622',[
+   side(240,151,'toys25','仕立て部屋へ'),light(48),light(188),art('starSilkMill',118,126,70,87,18,'金の織機')
+ ]);
+ other('starNeedle','３階　銀糸の小部屋',262,257,'#162d44',[
+   back(202,257,'toys25','仕立て部屋へ'),light(42),light(197),art('starNeedleMill',117,126,70,87,18,'銀の織機')
+ ],[[0,96,262,197],[152,171,262,257]]);
+ other('starVault','３階　衣装部屋',250,228,'#35182c',[
+   go(124,'toys25','仕立て部屋へ'),art('starDress1',52,121,42,61,15,'仕立てた服'),
+   art('starDress2',196,121,42,61,15,'仕立てた服'),art('starBrooch',124,184,38,37,20,'星のブローチ')
+ ]);
+
+ // 影時計。奥に温室、東に鳥小屋。来た扉から引き返せる。
+ other('time25','３階　影時計の間',357,234,'#3e2431',[
+   go(59,'sunGarden','花の温室'),light(118),
+   art('sunCase',181,117,43,86,16,'影時計'),light(238),
+   art('sunCuckoo',298,86,39,63,0,'鳩時計'),
+   side(0,178,'rose','大窓へ'),side(357,155,'sunBird','鳥小屋')
+ ]);
+ other('sunGarden','３階　花の温室',303,230,'#263a35',[
+   light(44),art('sunFlower',151,97,130,89,0,'花の窓'),light(253),
+   art('sunPlant',230,169,46,57,14,'鉢植えの花'),
+   back(69,230,'time25','影時計の間')
+ ]);
+ other('sunBird','３階　鳥小屋',332,226,'#33263b',[
+   light(47),art('sunWing',166,98,157,89,0,'鳥の窓'),light(280),
+   art('sunBirdcage',273,176,43,59,14,'小鳥の籠'),
+   side(0,155,'time25','影時計の間')
+ ]);
+
+ // ４階。西は鏡が作られた日の屋敷。東は、きょうの朝。
+ other('court','４階　子供部屋の前',448,282,'#422636',[
+    side(0,162,'cot26','子供部屋'),win(66),light(123),
     art('lockWindow',215,97,124,90,0,'庭に面した窓'),light(304),
-    side(448,161,'run25','玄関へ'),notebook(364,145),
+    side(448,161,'lane26','東の廊下'),notebook(364,145),
     down(359,282,'rose')
  ],[[0,96,448,216],[284,189,416,282]]);
- other('twins25','４階　鏡の扉',270,228,'#302239',[
-    light(49),art('twins',133,97,86,80,0,'双子の扉'),light(216),
-    side(270,162,'court','回廊へ')
+ const diary=(id,x,y)=>art(id,x,y,46,41,18,'日記');
+ other('cot26','４階　子供部屋',356,253,'#4c3440',[
+   side(356,182,'court','窓の前へ'),art('blind26',65,93,66,76,0,'壁の窓'),
+   obj('bed',65,172,25,65,'小さな寝台','cotBed'),light(124),
+   diary('summerBook',166,151),go(275,'desk26','書斎'),
+   art('rabbit26',105,205,21,28,10,'ぬいぐるみ'),obj('gram',219,117,14,13,'蓄音機','music26')
+ ],[[0,96,356,214],[0,165,225,253]]);
+ other('desk26','４階　父の書斎',368,252,'#242533',[
+   back(275,252,'cot26','子供部屋へ'),side(0,163,'bay26','工作室'),
+   obj('shelf',53,106,27,10,'本棚','archive26'),light(104),art('family26',164,76,59,56,0,'額縁'),
+   art('mouth26',112,194,42,34,16,'黒い本'),art('bureau26',247,136,83,56,25,'机の引き出し'),
+   obj('clock',325,112,14,12,'柱時計','fatherClock')
  ]);
- other('run25','４階　ガラスの廊下',1192,210,'#231c32',[
-    side(0,160,'court','回廊へ'),...panes(8,80,148),side(1192,160,'porch25','玄関へ'),
-    obj('chest',418,145,22,15,'棚','broken1'),obj('chest',759,201,22,17,'棚','broken2')
+ other('bay26','４階　工作室',274,236,'#292e36',[
+   side(274,157,'desk26','書斎へ'),light(34),art('blueprint26',116,82,75,62,0,'断面図'),
+   art('case26',121,159,67,40,24,'窓金具の箱'),obj('chest',223,119,21,17,'道具箱','wood26')
  ]);
- other('porch25','４階　もうひとつの玄関',352,252,'#352432',[
-   side(0,160,'run25','ガラスの廊下へ'),light(32),
-   art('lastGlass',116,96,112,90,0,'大きな姿見'),light(212),go(280,'outside25','玄関の扉'),
-   back(98,252,'dressing25','鏡台のある部屋へ')
+ // 東廊下の底から北へ折れ、庭を見下ろす。来たときと同じ朝のほうへ。
+ other('lane26','４階　東の廊下',639,369,'#28253a',[
+    side(0,161,'court','窓の前へ'),art('glassA',78,96,74,83,0,'窓'),light(150),
+    art('glassB',229,96,74,83,0,'窓'),light(300),art('glassC',377,96,74,83,0,'窓'),
+    art('glassD',503,96,74,83,0,'窓'),light(589),
+    side(639,308,'loft26','屋根裏へ'),art('redCord',597,218,17,66,9,'赤い紐')
+ ],[[0,96,639,216],[477,186,639,369]]);
+ other('loft26','４階　屋根裏',375,265,'#312932',[
+    side(0,174,'lane26','東の廊下'),side(375,178,'watchRoom26','のぞき窓の部屋'),
+    go(277,'porch25','風の吹く方へ'),light(221),
+    art('ward26',81,116,59,82,15,'青い服の入った洋服だんす'),
+    art('pin26',149,177,37,30,20,'裁縫箱'),art('shoe26',327,132,38,26,15,'外履き')
  ]);
- // 玄関の扉は外へのイベント専用。通常の部屋接続から外す。
- const exit25=rooms.porch25.items.find(o=>o.id==='outside25');
- delete exit25.to;exit25.threshold=true;
- other('dressing25','４階　鏡台のある部屋',246,224,'#3c2844',[
-   go(98,'porch25','玄関へ'),light(43),art('etching25',164,81,60,55,0,'銅版画'),
-   art('handGlass',213,147,38,30,14,'手鏡'),obj('pew',55,193,29,11,'長椅子','pew')
+ other('watchRoom26','４階　のぞき窓の部屋',302,225,'#362c48',[
+    side(0,162,'loft26','屋根裏へ'),art('peephole',147,98,97,85,0,'庭を見下ろす窓'),light(64),
+    diary('lastBook',78,157),art('chalk26',234,125,41,52,14,'落書き')
  ]);
+ other('porch25','４階　風の吹く部屋',394,268,'#362536',[
+   back(247,268,'loft26','屋根裏へ'),light(36),
+   art('lastGlass',134,96,112,90,0,'大きな姿見'),light(222),go(307,'arch26','庭へ続く廊下'),
+   back(105,268,'dressing25','鏡台のある部屋へ'),notebook(317,200)
+ ]);
+ other('dressing25','４階　鏡台の部屋',272,228,'#3c2844',[
+   go(105,'porch25','風の吹く部屋へ'),light(42),art('etching25',183,81,60,55,0,'銅版画'),
+   art('handGlass',227,142,38,30,14,'手鏡'),obj('pew',53,195,27,12,'長椅子','pew')
+ ]);
+ other('arch26','４階　窓廊下',720,245,'#40272b',[
+   back(87,245,'porch25','姿見へ'),light(35),go(646,'outside25','玄関の扉'),
+   art('rail26',350,96,418,83,0,'長い窓'),light(584)
+ ],[[0,96,720,187],[0,151,156,245]]);
+ const exit26=rooms.arch26.items.find(o=>o.id==='outside25');delete exit26.to;exit26.threshold=true;
 
  for(const r of Object.values(rooms))r.floor={'２':2,'３':3,'４':4}[r.name[0]]||1;
  function active(o,s){
@@ -270,6 +330,7 @@ const House=(()=>{
      if(o.id==='floorKey')return Math.abs(o.x-x)<=17&&Math.abs(o.y-6-y)<=15;
      if(o.id==='uniform')return Math.abs(x-o.x)<=41&&y>=9&&y<97;
      if(o.id==='menuCard')return Math.abs(x-o.x)<=24&&y>=24&&y<76;
+     if(o.id==='curtain26')return Math.abs(x-o.x)<=33&&y>=15&&y<=100;
      if(o.id==='veil')return Math.abs(x-o.x)<=29&&y>=24&&y<100;
      const im=images[o.key],h=o.exit?32:im.height,w=o.exit?o.w:im.width/2;
      const bottom=o.y-(o.lift||0)+(o.flat?17:0);

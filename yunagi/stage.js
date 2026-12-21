@@ -136,13 +136,8 @@ function stageRenderer(canvas,images,create,layer=null){
      word('突然の物音や光、流血の表現があります。',C,476,35,'#d3c7bd','center',400);
      rule(C,539,425);
      word('アイテムは自動で使用されません。',C,626,40,'#f0cf9b','center',400);
-     if(s.prologueOnly){
-       word('この端末では序章まで遊べます。',C,706,37,cream);
-       word('持ち物を使う本編はＰＣでお楽しみください。',C,763,34,cream)
-     }else{
-       word('使いたい場所の前に立ち、Ｅキーで持ち物を開きます。',C,705,36,cream,'center',400);
-       word('品物を選んで　Ｓｐａｃｅキーで使います。',C,760,36,cream,'center',400)
-     }
+     word('使いたい場所の前に立ち、Ｅキーで持ち物を開きます。',C,705,36,cream,'center',400);
+     word('品物を選んで　Ｓｐａｃｅキーで使います。',C,760,36,cream,'center',400);
      word(s.prologueOnly?'タップで進む':'Space　進む',C,879,31,'#ffffff');
      ctx.restore();return
    }
@@ -150,7 +145,7 @@ function stageRenderer(canvas,images,create,layer=null){
      ctx.save();Finale.paint(ctx,images,create,s);ctx.restore();
      camera={x:0,y:0};
    }else camera=scene(s,s.t);
-   ctx.save();Afterlight.board(ctx,images,s,s.t);ctx.restore();
+   for(const v of [Afterlight,Star26,Sun26,Moon26,Fourth26,Peril26]){ctx.save();v.board(ctx,images,s,s.t);ctx.restore()}
    title(s);
    if(s.blackout)fill(0,0,1248,936,'rgba(8,9,8,'+s.blackout+')');
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
@@ -219,15 +214,15 @@ function stageRenderer(canvas,images,create,layer=null){
      word(old.slice(0,Math.ceil(u*52)),89,780,45,'#fffaf0','left',400);
      const end=ctx.measureText(old).width;
      for(let pass=0;pass<2;pass++){
-       const p=Math.max(0,Math.min(1,(u-.29-pass*.082)/.052));
+       const p=Math.max(0,Math.min(1,(u-.305)/.047));
        if(p<=0)continue;
        ctx.save();ctx.beginPath();
        for(let j=0;j<=Math.ceil(96*p);j++){
-         const f=Math.min(j/96,p),k=pass?1-f:f;
-         const x=78+(end+24)*k,y=759-6*k+pass*12+Math.sin(k*8+pass)*.65+Math.sin(j*4.13)*.34;
+         const k=Math.min(j/96,p);
+         const x=78+(end+24)*k,y=759-5*k+pass*13+Math.sin(k*8+pass)*.65+Math.sin(j*4.13)*.34;
          if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
        }
-       ctx.strokeStyle=pass?'#e62d31':'#d42329';ctx.lineWidth=pass?5:6;ctx.lineCap='round';ctx.stroke();ctx.restore()
+       ctx.strokeStyle=pass?'#ef282e':'#e91c25';ctx.lineWidth=pass?6:7;ctx.lineCap='round';ctx.stroke();ctx.restore()
      }
      word(next.slice(0,Math.max(0,Math.floor((u-.55)*43))),89,851,45,'#fffaf0','left',400);
      if(s.mode==='goal'){ctx.fillStyle='#fffae6';ctx.beginPath();let y=880+3*Math.sin(s.t*5);ctx.moveTo(1147,y-7);ctx.lineTo(1162,y+6);ctx.lineTo(1177,y-7);ctx.fill()}
@@ -288,7 +283,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v25',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v26',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);

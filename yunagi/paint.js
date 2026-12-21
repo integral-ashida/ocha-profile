@@ -69,20 +69,6 @@ const Afterlight=(()=>{
        }else halo(359,112,57,'#f5ac4e73');
        if(k==='invite25'||k==='inlay')halo(k==='invite25'?198:198+({sun:0,luna:-39,star:39}[s.fx.piece]),67,48+u*13,'rgba(255,221,149,'+Math.sin(u*PI)*.58+')')
     }
-    if(m.key==='toys25'){
-       for(let i=0;i<4;i++){
-          const lit=(d.notes||0)>i;
-          const x=176+i*9;box(x-2,136,5,4,'#21121c');box(x-1,136,3,3,lit?'#ffe8a5':s.missUntil>t?'#ee4937':'#765e40');
-          if(lit)halo(x,137,7,'#ff803854')
-       }
-       if(d.song&&!d.star){ToyRoom.icon(g,'star',190,119,17);spark(g,194,114,t)}
-       if(s.hitToy&&t-s.hitToy.at<.65){
-          const o=m.items.find(o=>o.id===s.hitToy.id),f=1-(t-s.hitToy.at)/.65;
-          if(o){halo(o.x,o.y-21,40,'rgba(247,191,116,'+f*.45+')');box(o.x+10,o.y-o.h-18+R(14*f),4,3,'#ffeab1');box(o.x+13,o.y-o.h-25+R(14*f),1,9,'#ffeab1')}
-       }
-    }
-    if(m.key==='basin25'&&d.drain&&!d.luna&&!s.peekRoom)spark(g,119,122,t);
-    if(m.key==='watch25'&&!d.drain)spark(g,705,117,t);
     if(m.key==='court'){
        const light=d.rescued?'#977c971c':'#ef894747';
        halo(211,123,100,light);
@@ -97,16 +83,12 @@ const Afterlight=(()=>{
  }
  function board(ctx,img,s,t){
    const k=s.fx?.kind,b=s.board?.type,u=s.fx?.u||0;
-   if(b==='echo')return Echo.paint(ctx,img,s,t);
-   if(k==='time'||k==='unlockSun'){
-     if(s.fx.shake&&t-s.fx.shake<.27)ctx.translate(R(6*Math.sin(88*t)),0);
-     Eclipse.board(ctx,img,s,t)
-   }else if(k==='window25')WindowArt.board(ctx,img,s,t);
+   if(k==='window25')WindowArt.board(ctx,img,s,t);
    else if(k==='again25'){
      WindowArt.board(ctx,img,{...s,fx:{u:0}},t);
      Watcher.peek(ctx,img,u)
    }else if(k==='song')ToyRoom.board(ctx,img,s,t);
-   else if(['open25','swap25','seal25','etching25'].includes(k))Sunset.board(ctx,img,s,t)
+   else if(['open25','seal25','etching25'].includes(k))Sunset.board(ctx,img,s,t)
  }
  return {prop,cross,over,board}
 })();

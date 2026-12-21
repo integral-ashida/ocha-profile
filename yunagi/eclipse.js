@@ -337,5 +337,5 @@ const Eclipse=(()=>{
    }
    g.restore();return true
  }
- return {prop,board}
+ return {prop,board,dial,bob,cage}
 })();
