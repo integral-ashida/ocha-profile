@@ -170,8 +170,8 @@ const SPECIES=[
   imageLocation:'',
   imageDate:'',
   galleryTitles:{
-    'images/web/shapugenmo_s1.webp':'',
-    'images/web/shapugenmo_h1.webp':'',
+    'images/web/shapugenmo_h1.webp':'背側',
+    'images/web/shapugenmo_hb.webp':'腹側',
     'images/web/shapugenmo_k1.webp':'雄交尾器',
     'images/web/shapugenmo_k2.webp':'雄交尾器'
   },
