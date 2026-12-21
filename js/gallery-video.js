@@ -2,8 +2,7 @@
 (() => {
   const gallery = document.querySelector('#species-gallery');
   if (!gallery) return;
-  const id = new URLSearchParams(location.search).get('id')
-    || document.documentElement.dataset.speciesId;
+  const id = document.documentElement.dataset.speciesId || new URLSearchParams(location.search).get('id');
   const entries = window.OCHA_SPECIES_MEDIA?.[id] || [];
   function youtubeId(raw) {
     try {
@@ -42,6 +41,7 @@
   }
   if (added) {
     const heading = document.querySelector('.gallery-title');
-    if (heading) heading.textContent = '写真・動画';
+    gallery.hidden=false;
+    if(heading){heading.hidden=false;heading.textContent=gallery.querySelector('img')?'写真・動画':'動画'}
   }
 })();

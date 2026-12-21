@@ -1,4 +1,20 @@
-const params=new URLSearchParams(location.search),selected=SPECIES.find(s=>s.id===params.get('id'))||SPECIES[0],title=document.querySelector('#species-name'),latin=document.querySelector('#species-latin'),hero=document.querySelector('#species-hero'),description=document.querySelector('#species-description'),gallery=document.querySelector('#species-gallery'),indexList=document.querySelector('#species-index-list'),indexSearch=document.querySelector('#species-index-search');document.title=`${selected.name}｜日本の主なゲンゴロウ`;title.textContent=selected.name;latin.textContent=selected.latin;latin.hidden=!selected.latin;hero.src=selected.image;hero.alt=selected.name;description.textContent=selected.description||'編集中、もうしばらくお待ちください';renderSpeciesPhotos(selected);function renderIndex(q=''){const term=normalizeSpeciesSearch(q);indexList.innerHTML=SPECIES.filter(s => matchesSpeciesSearch(s, term)).map(s=>`<a href="species-${s.id}.html" class="${s.id===selected.id?'current':''}">${s.name}</a>`).join('')||'<p>該当する種はありません</p>'}indexSearch.addEventListener('input',e=>renderIndex(e.target.value));renderIndex();
+// 旧URLは既存のブックマーク用。静的ページではファイルの種を優先。
+const params=new URLSearchParams(location.search);
+const selected=SPECIES.find(s=>s.id===(document.documentElement.dataset.speciesId || params.get('id')));
+if(!selected) {
+  location.replace('db.html');
+} else if (!document.documentElement.dataset.speciesId) {
+  location.replace('species-'+selected.id+'.html'+location.hash);
+} else {
+const title=document.querySelector('#species-name'),latin=document.querySelector('#species-latin'),hero=document.querySelector('#species-hero'),description=document.querySelector('#species-description'),gallery=document.querySelector('#species-gallery'),indexList=document.querySelector('#species-index-list'),indexSearch=document.querySelector('#species-index-search');title.textContent=selected.name;latin.textContent=selected.latin;latin.hidden=!selected.latin;if(selected.image && hero){
+  if(hero.getAttribute('src')!==selected.image)hero.src=selected.image;
+  hero.alt=selected.name;hero.hidden=false;
+} else {
+  if(hero) {hero.removeAttribute('src');hero.hidden=true;}
+}
+document.querySelector('.species-hero').classList.toggle('text-record', !selected.image);
+document.querySelector('.species-hero').hidden=!selected.image&&!selected.imageLocation&&!selected.imageDate;
+description.textContent=selected.description||'';renderSpeciesPhotos(selected);function renderIndex(q=''){const term=normalizeSpeciesSearch(q);indexList.innerHTML=SPECIES.filter(s => matchesSpeciesSearch(s, term)).map(s=>`<a href="species-${s.id}.html" class="${s.id===selected.id?'current':''}">${s.name}</a>`).join('')||'<p>該当する種はありません</p>'}indexSearch.addEventListener('input',e=>renderIndex(e.target.value));renderIndex();
 
 
 // 基本情報：すべて textContent で表示するため、HTMLを書く必要はありません。
@@ -62,10 +78,13 @@ function renderSpeciesPhotos(species) {
       line.textContent = value;
       label.append(line);
     }
-    hero.closest('figure').append(label);
+    document.querySelector('.species-hero').append(label);
   }
   gallery.replaceChildren();
-  (species.gallery || []).forEach((src, i) => {
+  const pictures=(species.gallery || []).filter(src => clean(src));
+  gallery.hidden = !pictures.length;
+  document.querySelector('.gallery-title').hidden = !pictures.length;
+  pictures.forEach((src, i) => {
     const photoTitle = clean(species.galleryTitles?.[src]);
     const figure = document.createElement('figure');
     figure.className = 'species-photo';
@@ -119,4 +138,6 @@ if (description) {
       description.append(part);
     }
   });
+}
+
 }

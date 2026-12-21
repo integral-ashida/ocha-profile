@@ -2,9 +2,12 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1265325926040161"
-     crossorigin="anonymous"></script>
+   
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  {% unless page.archive %}
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1265325926040161"
+     crossorigin="anonymous"></script>
+  {% endunless %}
   {% assign summary = page.description | default: content | strip_html | normalize_whitespace | truncate: 110 %}
   <title>{{ page.title | escape }}｜お茶。</title>
   <meta name="description" content="{{ summary | escape }}">
@@ -15,6 +18,9 @@
   <meta property="og:description" content="{{ summary | escape }}">
   <meta name="twitter:card" content="summary">
   {% assign cover = page.image | default: '' | strip %}
+  {% if cover == 'images/blog/auction.webp' or cover == 'images/blog/my_world.webp' or cover == 'images/blog/small_space.webp' %}
+    {% assign cover = cover | replace_first: 'images/blog/', 'images/compatible/blog/' %}
+  {% endif %}
   {% if cover != '' %}
   <meta property="og:image" content="{{ cover | absolute_url | escape }}">
   {% endif %}
@@ -74,6 +80,7 @@
   gtag('config', 'G-3XXVHW8Y2G');
 </script>
 
+<link rel="icon" href="images/compatible/icon.png" type="image/png">
 </head>
 
 <body data-section="blog">

@@ -14,6 +14,7 @@ const catalogReleases = [
   if (latest) setDate(latest, catalogReleases[0].date);
   const list = document.querySelector('#releases');
   if (!list) return;
+  list.replaceChildren();
   for (const entry of catalogReleases) {
     const row = document.createElement('article');
     const heading = document.createElement('h2');

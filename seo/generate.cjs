@@ -1,85 +1,87 @@
-/**
- * Search-indexable species pages for ocha-profile.
- * Uses existing templates, CSS, media, and species data without modifying them.
- * Run: node seo/generate.cjs
- */
+/** 図鑑の生成。リポジトリの中で node seo/generate.cjs を実行。 */
 'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const ROOT = path.resolve(__dirname, '..');
-const SITE = 'https://integral-ashida.github.io/ocha-profile/';
-const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const write = (rel, body) => {
-  const dest = path.join(ROOT, rel);
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, body, 'utf8');
-};
-const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const attr = esc;
-const data = read('js/species-data.js');
-const context = vm.createContext(Object.create(null));
-const species = vm.runInContext(`${data}\nSPECIES`, context, {timeout: 1500});
-if (!Array.isArray(species) || !species.length) throw new Error('SPECIES was not found.');
-const template = read('species.html');
-const script = read('js/species.js');
-const oldSelect = "params.get('id')";
-if (!script.includes(oldSelect)) throw new Error('species.js species selection changed; revise generator before deployment.');
-const seoScript = script.replace(oldSelect, `(params.get('id') || document.documentElement.dataset.speciesId)`);
-write('js/species-seo.js', '// Automatically generated. Do not edit.\n' + seoScript);
-const oldTag = /<script\s+src=["']js\/species\.js(?:\?[^"']*)?["']><\/script>/;
-if (!oldTag.test(template)) throw new Error('species.html no longer loads js/species.js as expected.');
-const ids = new Set();
-for (const item of species) {
-  if (!item.id || !/^[a-z0-9-]+$/.test(item.id)) throw new Error(`Unsafe species ID: ${item.id}`);
-  if (ids.has(item.id)) throw new Error(`Duplicate species ID: ${item.id}`);
-  ids.add(item.id);
-  const file = `species-${item.id}.html`;
-  const url = SITE + file;
-  const name = String(item.name || '');
-  const latin = String(item.latin || '');
-  const facts = [item.bodyLength && `体長：${item.bodyLength}`, item.habitat && `分布：${item.habitat}`].filter(Boolean);
-  const summary = `${name}${latin ? `（${latin}）` : ''}の標本写真、特徴、${facts.join('、')}を紹介。日本の主なゲンゴロウ。`;
-  let html = template;
-  html = html.replace(/<html\b([^>]*)>/, (_, tail) => `<html${tail} data-species-id="${attr(item.id)}">`);
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(name)}${latin ? `（${esc(latin)}）` : ''}｜日本の主なゲンゴロウ</title>`);
-  html = html.replace(/<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?\s*>/,
-    `<meta name="description" content="${attr(summary)}">`);
-  const headAddon = `\n<link rel="canonical" href="${attr(url)}">\n<meta property="og:type" content="article">\n<meta property="og:title" content="${attr(name)}｜日本の主なゲンゴロウ">\n<meta property="og:description" content="${attr(summary)}">\n<meta property="og:url" content="${attr(url)}">\n`;
-  html = html.replace('</head>', headAddon + '</head>');
-  html = html.replace('<h1 id="species-name"></h1>', `<h1 id="species-name">${esc(name)}</h1>`);
-  html = html.replace('<p id="species-latin" class="latin"></p>', `<p id="species-latin" class="latin"${latin ? '' : ' hidden'}>${esc(latin)}</p>`);
-  html = html.replace('<img id="species-hero" src="" alt="">', `<img id="species-hero" src="${attr(item.image || '')}" alt="${attr(name)}">`);
-  // 写真ラベルとタイトルも静的ページに含める。クライアント側で同じ内容を再構築。
-  const cleanText = value => typeof value === 'string' ? value.trim() : '';
-  const photoLabel = [cleanText(item.imageLocation), cleanText(item.imageDate)].filter(Boolean);
-  if (photoLabel.length) {
-    const label = `<figcaption id="species-photo-label" class="species-photo-label">${photoLabel.map(value => `<span>${esc(value)}</span>`).join('')}</figcaption>`;
-    html = html.replace('</figure><section class="species-description">', `${label}</figure><section class="species-description">`);
-  }
-  const photos = (item.gallery || []).map((src, i) => {
-    const title = cleanText(item.galleryTitles?.[src]);
-    return `<figure class="species-photo"><img src="${attr(src)}" alt="${attr(title || `${name}の写真 ${i + 1}`)}" loading="lazy">${title ? `<figcaption>${esc(title)}</figcaption>` : ''}</figure>`;
-  }).join('');
-  html = html.replace('<div id="species-gallery" class="species-gallery"></div>', `<div id="species-gallery" class="species-gallery">${photos}</div>`);
-  html = html.replace('<p id="species-description"></p>', `<p id="species-description">${esc(item.description || '編集中、もうしばらくお待ちください')}</p>`);
-  // Match the same facts DOM that species.js inserts on the client, for no-JS readers/crawlers.
-  // Client JS removes this node and regenerates the identical one.
-  const displayFacts = [['大きさ',item.bodyLength],['生息地',item.habitat],['環境省カテゴリー',item.redList]]
-    .filter(([,v]) => typeof v === 'string' && v.trim());
-  if (displayFacts.length) {
-    const section = `<section id="species-facts" class="species-facts" aria-label="基本情報"><dl>${displayFacts.map(([k,v]) => `<div class="species-facts-row"><dt>${esc(k)}</dt><dd>${esc(v.trim())}</dd></div>`).join('')}</dl></section>`;
-    html = html.replace('</figure><section class="species-description">', `</figure>${section}<section class="species-description">`);
-  }
-  html = html.replace('<nav id="species-index-list" class="species-index-list" aria-label="種一覧"></nav>',
-    `<nav id="species-index-list" class="species-index-list" aria-label="種一覧">${species.map(s => `<a href="species-${attr(s.id)}.html"${s.id === item.id ? ' class="current"' : ''}>${esc(s.name)}</a>`).join('')}</nav>`);
-  html = html.replace(oldTag, '<script src="js/species-seo.js?v=20261203"></script>');
-  write(file, '<!-- Generated by seo/generate.cjs; do not edit directly. -->\n' + html + '\n');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const base = 'https://integral-ashida.github.io/ocha-profile/';
+const file = p => path.resolve(__dirname, '..', p);
+const read = p => fs.readFileSync(file(p), 'utf8');
+const write = (p,s) => fs.writeFileSync(file(p), s, 'utf8');
+const evaluate = (p, name, ctx={}) => vm.runInNewContext(read(p)+'\n'+name,ctx,{timeout:2000});
+const esc = x => String(x ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+function replace(s,re,t) {
+  let n=0;
+  const out=s.replace(re,()=>{n++;return t;});
+  if(n!==1)throw new Error('テンプレートに必要な箇所がありません '+re);
+  return out;
 }
-const xmlEsc = esc;
-const urls = ['db.html', ...species.map(s => `species-${s.id}.html`)];
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${xmlEsc(SITE + u)}</loc></url>`).join('\n')}\n</urlset>\n`);
-// The public catalog can retain legacy URLs without harming visitors. For Google,
-// sitemap + links on generated pages provide discovery paths.
-console.log(`Generated ${species.length} static species pages, species-seo.js, and sitemap.xml.`);
+const list=evaluate('js/species-data.js','SPECIES');
+const groups=evaluate('js/catalog.js','catalogGroups');
+const news=evaluate('js/catalog-releases.js','catalogReleases',{document:{querySelector:()=>null}});
+const ids=new Set();
+if(!list.length || !news.length)throw new Error('図鑑か更新履歴のデータが空です');
+for(const a of list){
+  if(!a.id || !/^[a-z0-9-]+$/.test(a.id)||ids.has(a.id)||!a.name)throw new Error('種のIDか和名を確認してください '+a.id);
+  ids.add(a.id);
+}
+const stamp=d=>`<time datetime="${esc(d)}">${d.split('-').map(Number).join('/')}</time>`;
+const archive=news.map(row=>{
+  const text=row.text.map(t=>{
+    if(typeof t==='string')return esc(t);
+    if(!ids.has(t.id))throw new Error('更新履歴に未登録の種 '+t.id);
+    return `<a href="species-${t.id}.html">${esc(t.name)}</a>`;
+  }).join('');
+  return `<article><h2>${stamp(row.date)}</h2><p>${text}</p></article>`;
+}).join('\n');
+let db=replace(read('db.html'),/<!-- catalog:start -->[\s\S]*?<!-- catalog:end -->/,'<!-- catalog:start -->'+groups(list)+'<!-- catalog:end -->');
+db=replace(db,/<div class="result-count" aria-live="polite">[^<]*<\/div>/,`<div class="result-count" aria-live="polite">全${list.length}種</div>`);
+db=replace(db,/<time datetime="[^"]+">[^<]*<\/time>/,stamp(news[0].date));
+write('db.html',db);
+write('catalog-history.html',replace(read('catalog-history.html'),/<!-- updates:start -->[\s\S]*?<!-- updates:end -->/,'<!-- updates:start -->'+archive+'<!-- updates:end -->'));
+write('js/species-seo.js','// Generated by seo/generate.cjs from js/species.js\n'+read('js/species.js'));
+const template=read('species.html');
+const ad=read('index.html').match(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/[^>]*><\/script>/)?.[0] || '';
+// 観察の経緯や飼育記録など、特に読み物の多いページで広告を使用する。
+// 短い記録や新規ページは、内容を確認してからこの一覧に追加する。
+const features=new Set(['nami','shapu','hime','kogatano','monji','usuiroshima','fuchitori','kosesuji','nachisesuji','mesusuji','kayahashikurohime','hikosansesuji','todasesuji','haiiro','marukogatano','suji','shima','onigirimarukeshi','kiberikurohime']);
+const clean=v=>typeof v==='string'?v.trim():'';
+for(const s of list){
+  const page='species-'+s.id+'.html', url=base+page;
+  const title=s.name+(s.latin?'（'+s.latin+'）':'')+'｜日本の主なゲンゴロウ';
+  const summary=s.name+'の'+(s.image?'写真と':'')+'観察記録。'+[s.bodyLength&&'体長 '+s.bodyLength,s.habitat&&'分布 '+s.habitat].filter(Boolean).join('、')+'。'+String(s.description||'').split('。')[0].slice(0,65);
+  const head=[
+    '<link rel="canonical" href="'+url+'">',
+    '<meta property="og:type" content="article">',
+    '<meta property="og:title" content="'+esc(title)+'">',
+    '<meta property="og:description" content="'+esc(summary)+'">',
+    '<meta property="og:url" content="'+url+'">',
+    s.image?'<meta property="og:image" content="'+esc(base+s.image)+'">':'',
+    features.has(s.id) && clean(s.description)?ad:''
+  ].filter(Boolean).join('\n');
+  let h=replace(template,'<html lang="ja">','<html lang="ja" data-species-id="'+s.id+'">');
+  h=replace(h,'<title>日本の主なゲンゴロウ</title>','<title>'+esc(title)+'</title>');
+  h=replace(h,'<meta name="description" content="日本の主なゲンゴロウ">','<meta name="description" content="'+esc(summary)+'">');
+  h=replace(h,'<meta name="robots" content="noindex,follow">',head);
+  h=replace(h,/<noscript id="legacy-nonjs">[\s\S]*?<\/noscript>/,'');
+  h=replace(h,'<h1 id="species-name"></h1>','<h1 id="species-name">'+esc(s.name)+'</h1>');
+  h=replace(h,'<p id="species-latin" class="latin"></p>','<p id="species-latin" class="latin"'+(s.latin?'':' hidden')+'>'+esc(s.latin)+'</p>');
+  const label=[s.imageLocation,s.imageDate].map(clean).filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join('');
+  const photo=s.image?'<img id="species-hero" src="'+esc(s.image)+'" alt="'+esc(s.name)+'">':'';
+  const hero='<figure class="species-hero'+(photo?'':' text-record')+'"'+(photo||label?'':' hidden')+'>'+photo+(label?'<figcaption id="species-photo-label" class="species-photo-label">'+label+'</figcaption>':'')+'</figure>';
+  const facts=[['大きさ',s.bodyLength],['生息地',s.habitat],['環境省カテゴリー',s.redList]].filter(([,v])=>clean(v)).map(([k,v])=>'<div class="species-facts-row"><dt>'+k+'</dt><dd>'+esc(clean(v))+'</dd></div>').join('');
+  h=replace(h,/<figure class="species-hero">.*?<\/figure>/,hero+(facts?'<section id="species-facts" class="species-facts" aria-label="基本情報"><dl>'+facts+'</dl></section>':''));
+  const photos=(s.gallery||[]).filter(clean).map((src,i)=>{
+    const t=clean(s.galleryTitles?.[src]);
+    return `<figure class="species-photo"><img src="${esc(src)}" alt="${esc(t||s.name+'の写真 '+(i+1))}" loading="lazy">${t?'<figcaption>'+esc(t)+'</figcaption>':''}</figure>`;
+  }).join('');
+  const hide=photos?'':' hidden';
+  h=replace(h,'<h2 class="gallery-title">写真</h2><div id="species-gallery" class="species-gallery"></div>',`<h2 class="gallery-title"${hide}>写真</h2><div id="species-gallery" class="species-gallery"${hide}>${photos}</div>`);
+  const body=(s.description||'').split(/(https?:\/\/[^\s。、）「」『』<>]+)/g).map((v,i)=>i%2?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(s.linkTitles?.[v]||v)}</a>`:esc(v)).join('');
+  h=replace(h,'<p id="species-description"></p>','<p id="species-description">'+body+'</p>');
+  const links=list.map(a=>'<a href="species-'+a.id+'.html"'+(s.id===a.id?' class="current"':'')+'>'+esc(a.name)+'</a>').join('');
+  const nav='<nav id="species-index-list" class="species-index-list" aria-label="種一覧">';
+  h=replace(h,nav+'</nav>',nav+links+'</nav>');
+  h=replace(h,'src="js/species.js?', 'src="js/species-seo.js?');
+  write(page,'<!-- Generated by seo/generate.cjs; do not edit directly. -->\n'+h.trimEnd()+'\n');
+}
+const paths=['','db.html','catalog-history.html','about.html','privacy.html','quiz.html','pk.html','play.html','zatsu.html',...list.map(i=>'species-'+i.id+'.html')];
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(p=>'  <url><loc>'+esc(base+p)+'</loc></url>').join('\n')+'\n</urlset>\n');
+console.log('図鑑 '+list.length+'種、更新履歴 '+news.length+'件、サイトマップ '+paths.length+'件');

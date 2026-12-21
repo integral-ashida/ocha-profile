@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const clean = value => typeof value === 'string' ? value.trim() : '';
-  const id = new URLSearchParams(window.location.search).get('id') || document.documentElement.dataset.speciesId;
+  const id = document.documentElement.dataset.speciesId || new URLSearchParams(location.search).get('id');
   if (typeof SPECIES === 'undefined') return;
   const species = SPECIES.find(item => item.id === id) || SPECIES[0];
   const label = document.getElementById('species-photo-label');

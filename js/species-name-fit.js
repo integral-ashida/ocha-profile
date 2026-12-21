@@ -19,7 +19,7 @@
   function showMarks() {
     if (!rareIds.size) return;
     for (const card of document.querySelectorAll('.species-card')) {
-      const id = new URL(card.href).searchParams.get('id');
+      const id = card.dataset.speciesId || new URL(card.href).searchParams.get('id');
       markHeading(card.querySelector('h3'), id);
     }
   }
