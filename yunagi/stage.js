@@ -119,7 +119,14 @@ function stageRenderer(canvas,images,create,layer=null){
    boxes=[];
    if(s.mode==='over'){
       if(layer&&lastOpacity!==0){layer.style.opacity=0;lastOpacity=0}
-      Emulsion.over(ctx,s);return
+      const age=s.t-s.overAt;
+      ctx.save();fill(0,0,1248,936,'#000');
+      ctx.globalAlpha=Math.max(0,Math.min(1,(age-.15)/.52,(2.68-age)/.27));
+      ctx.font='400 56px "Times New Roman", "Noto Serif", serif';
+      ctx.fillStyle='#e9e2d9';ctx.textAlign='center';ctx.textBaseline='middle';
+      if('letterSpacing' in ctx)ctx.letterSpacing='10px';
+      ctx.fillText('GAME OVER',C,468);
+      ctx.restore();return
    }
    if(s.mode==='notice'){
      ctx.save();title(s);
@@ -149,7 +156,7 @@ function stageRenderer(canvas,images,create,layer=null){
      ctx.save();Finale.paint(ctx,images,create,s);ctx.restore();
      camera={x:0,y:0};
    }else camera=scene(s,s.t);
-   for(const v of [Afterlight,Star26,Sun26,Moon26,Fourth26,Peril26]){ctx.save();v.board(ctx,images,s,s.t);ctx.restore()}
+   for(const v of [August28,Afterlight,Star26,Sun26,Moon26,Fourth26,Peril26]){ctx.save();v.board(ctx,images,s,s.t);ctx.restore()}
    title(s);
    if(s.blackout)fill(0,0,1248,936,'rgba(8,9,8,'+s.blackout+')');
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
@@ -279,7 +286,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v27',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v28',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);

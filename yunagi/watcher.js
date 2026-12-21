@@ -295,7 +295,8 @@ const Watcher=(()=>{
        g.globalAlpha=1;
     }
     g.save();g.beginPath();g.rect(-28,23,57,55);g.clip();
-    if(e){
+    const closest28=118+Math.max(0,Math.min(4,Math.round(((e?.target28??e?.rabbit??s.kids[0].x)-118)/126)))*126;
+    if(e&&(s.room!=='watch25'||o.x===closest28)){
        if(look){
           g.drawImage(base(g,'face',press),-37,0);
           gaze(g,0,0,Math.max(-2,Math.min(2,R((s.kids[0].x-x)/51))));

@@ -4,33 +4,6 @@ const Star26=(()=>{
  const {round:R,abs,sin,cos,PI}=Math,pen=WindowArt.pen,boardTile=WindowArt.tile;
  const gold='#ffce6e',ice='#bfeeff',dark='#120f21',silk='#fee6b4';
  const clamp=n=>Math.max(0,Math.min(1,n));
- const move=(n,i,d)=>{
-    const x=i%n+[0,1,0,-1][d],y=Math.floor(i/n)+[-1,0,1,0][d];
-    return x<0||y<0||x>=n||y>=n?-1:y*n+x
- };
- function grid(n,path,stars,initial){
-   const dirs=Array.from({length:n*n},(_,i)=>{
-     const j=path.indexOf(i);
-     if(j<0)return [3,i%2?0:1];
-     return [j===0?3:[-n,1,n,-1].indexOf(path[j-1]-i),j===path.length-1?1:[-n,1,n,-1].indexOf(path[j+1]-i)]
-   });
-   return {n,path,stars,dirs,initial:Array.from(initial,Number)}
- }
- const grids=[
-   grid(4,[4,0,1,5,6,2,3,7,11,10,9,13,14,15],[0,3,9,15],'0313102301223130'),
-   grid(5,[20,15,10,11,16,21,22,23,18,17,12,7,6,5,0,1,2,3,8,13,14,9,4],[10,21,18,5,3,14],'1301213312301332102101331')
- ];
- function trace(p,turns){
-    let i=p.path[0],d=3,reached=new Set(),exit=false;
-    while(i>=0&&!reached.has(i)){
-       const pair=p.dirs[i].map(a=>(a+turns[i])%4);
-       if(!pair.includes(d))break;
-       reached.add(i);const dir=pair[0]===d?pair[1]:pair[0];
-       if(i===p.path[p.path.length-1]&&dir===1){exit=true;break}
-       i=move(p.n,i,dir);d=(dir+2)%4
-    }
-    return {reached,exit,won:exit&&p.stars.every(z=>reached.has(z))}
- }
  const pts=[[0,3],[2,3],[4,3],[6,3],[8,3],[10,3],[2,1],[4,1],[6,1],[8,1],[2,6],[4,5],[6,5],[8,6]];
  const edges=[[0,1],[1,2],[2,3],[3,4],[4,5],[1,6],[6,7],[7,2],[3,8],[8,9],[9,4],[1,10],[10,13],[13,4],[2,11],[11,12],[12,3]];
  function used(path,a,b){
@@ -52,12 +25,10 @@ const Star26=(()=>{
  const place=i=>[63+29*pts[i][0],53+28*pts[i][1]];
  function hit(s,x,y){
    const b=s.board;x/=3;y/=3;
-   if(b.type==='starStitch'){
+   {
      const [a,c]=place(b.path[b.path.length-1]),dx=x-a,dy=y-c;
      return Math.hypot(dx,dy)<14||y>=249?'ok':abs(dx)>abs(dy)?dx<0?'left':'right':dy<0?'up':'down'
    }
-   const h=b.n===4?51:42,xi=Math.floor((x-208)/h+b.n/2),yi=Math.floor((y-153)/h+b.n/2);
-   return xi>=0&&xi<b.n&&yi>=0&&yi<b.n?yi*b.n+xi+1:null
  }
  function frame(g,x,y,w,h,i){
    const {box,gradient,fill,rand}=pen(g);
@@ -90,55 +61,10 @@ const Star26=(()=>{
     for(const z of [-12,10]){box(-8,z,17,4,'#170d17');box(-7,z,15,3,'#855035');box(-6,z,13,1,'#ebad63')}
     g.restore()
  }
- function silkBoard(g,s,t,b){
-    const {box,gradient,line,halo,fill,oval,disc,edge}=pen(g);
-    const p=grids[b.i],{reached,exit}=trace(p,b.turns),c=b.i?ice:gold,n=b.n,h=n===4?51:42;
-    const x0=208-R(h*n/2),y0=153-R(h*n/2),cy=i=>y0+Math.floor(i/n)*h+Math.floor(h/2);
-    const start=cy(p.path[0]),end=cy(p.path[p.path.length-1]);
-    frame(g,x0-3,y0-3,h*n+6,h*n+6,b.i);
-    spool(g,x0-46,start,c,1.47);thread(g,x0-38,start,x0,start,c,2);
-    const right=x0+h*n;
-    thread(g,right,end,right+43,end,exit?c:'#724d55',2);
-    const xx=right+42;
-    oval(xx,end,6,10,'#685140');oval(xx,end,5,9,silk);oval(xx,end,3,6,'#120c1d');
-    fill([xx-4,end+6,xx+4,end+6,xx,end+39],silk);line(xx-3,end+8,xx,end+37,'#be8870');
-    if(exit)halo(xx,end,23,c+'83');
-    for(let k=0;k<p.dirs.length;k++){
-      const x=x0+k%n*h,y=y0+Math.floor(k/n)*h,a=x+Math.floor(h/2),l=cy(k),on=reached.has(k),prize=p.stars.includes(k);
-      box(x,y,h,h,'#090914');box(x+1,y+1,h-2,h-2,gradient(0,y,0,y+h,on?['#593344','#231925']:['#37304a','#1c182b']));
-      box(x+1,y+1,h-2,1,on?'#a36a4c':'#605068');box(x+1,y+2,1,h-4,'#84718a65');
-      for(let i=3;i<h-3;i+=4)box(x+3,y+i,h-6,1,'#a583b017');
-      const arms=p.dirs[k].map(d=>(d+b.turns[k])%4);
-      for(const d of arms){
-        const X=[a,x+h,a,x][d],Y=[y,l,y+h,l][d];
-        for(let i=-3;i<=3;i++){
-           const u=d%2?0:i,v=d%2?i:0;
-           line(a+u,l+v,X+u,Y+v,abs(i)>=3?'#120d20':on?abs(i)===2?'#c87254':c:abs(i)===2?'#4b4158':'#a097ad')
-        }
-        if(on)line(a,l,X,Y,'#fff4c3')
-      }
-      if(prize){
-        disc(a,l,12,'#180f22');disc(a,l,11,on?c:'#ad7951');disc(a,l,10,'#321c27');star(g,a,l,7,c,on)
-      }else{
-        disc(a,l,3,on?c:'#a097ad');
-        if(on)box(a,l,1,1,'#fff8d9')
-      }
-      if(k===b.pos&&!b.ended){
-         for(const dx of [1,-1])for(const dy of [1,-1]){
-            const X=x+(dx>0?3:h-4),Y=y+(dy>0?3:h-4);
-            for(let z=0;z<2;z++)edge([X+dx*8,Y+dy*z,X+dx*z,Y+dy*z,X+dx*z,Y+dy*8],'#fff7d6')
-         }
-         if(t-b.flash<.17)halo(a,l,24,c+'53')
-      }
-    }
-    for(const [j,k] of p.stars.entries()){
-       const x=208+(j-(p.stars.length-1)/2)*21;star(g,x,284,6,c,reached.has(k))
-    }
-    if(exit&&!b.ended)halo(208,284,50,'#ff763012')
- }
  function weaveBoard(g,s,t,b){
     const {box,line,edge,fill,disc,halo}=pen(g);
     frame(g,37,44,342,214,0);
+    August28.cloth(g,b,t);
     spool(g,39,137,gold);spool(g,377,137,ice);
     thread(g,44,137,63,137,gold,2);thread(g,353,137,371,137,ice,2);
     for(const [a,c] of edges){
@@ -167,10 +93,10 @@ const Star26=(()=>{
     for(let i=0;i<edges.length;i++)box(108+i*12,277,8,2,b.path.length>i+1?silk:'#54404a')
  }
  function board(ctx,img,s,t){
-    const b=s.board;if(!b||!['starLoom','starStitch'].includes(b.type))return;
+    const b=s.board;if(b?.type!=='starStitch')return;
     ctx.save();ctx.scale(ctx.canvas.width/416,ctx.canvas.height/312);ctx.imageSmoothingEnabled=false;
     const {box,halo}=pen(ctx);box(0,0,416,312,'#0b0813f9');halo(208,151,215,'#512a3778');
-    if(b.type==='starLoom')silkBoard(ctx,s,t,b);else weaveBoard(ctx,s,t,b);
+    weaveBoard(ctx,s,t,b);
     if(b.ended){const v=clamp((t-b.finish)*1.4);halo(208,154,136+v*110,'#fcd47b'+R(sin(v*PI)*98).toString(16).padStart(2,'0'))}
     ctx.restore()
  }
@@ -191,31 +117,11 @@ const Star26=(()=>{
    else{
      for(const [a,b] of edges){
        let [x,y]=pts[a],[X,Y]=pts[b];
-       line(x*5-25,y*5-58,X*5-25,Y*5-58,on?'#aab6bd':'#59455c')
+       if((x+X<=10?d.starGold:d.starSilver))line(x*5-25,y*5-58,X*5-25,Y*5-58,on?'#d8d4dd':'#b89c84')
      }
-     for(const [x,y] of pts)box(x*5-26,y*5-59,3,3,on?silk:'#93785b')
+     for(const [x,y] of pts)if(x<5?d.starGold:d.starSilver)box(x*5-26,y*5-59,3,3,on?silk:'#d4ae89')
    }
    if(on)halo(0,-43,59+6*sin(t*3),u?'#ffe49c85':'#ebb76d2c')
- }
- function mill(g,i,on,t){
-    const {box,edge,line,gradient,disc,halo}=pen(g),c=i?ice:gold;
-    for(let x of [-25,21]){
-       box(x,-20,6,20,dark);box(x+1,-18,3,17,'#82432f');box(x,-4,5,2,'#c48b51')
-    }
-    frame(g,-25,-77,50,49,i);
-    const p=grids[i],h=i?8:10;
-    for(let z=0;z<p.dirs.length;z++){
-       let x=(z%p.n)*h-20,y=Math.floor(z/p.n)*h-73;
-       box(x,y,h-1,h-1,i?'#404563':'#694448');
-       for(let a of p.dirs[z]){
-          const j=(a+(on?0:p.initial[z]))%4;
-          line(x+h/2-1,y+h/2-1,x+[h/2-1,h-1,h/2-1,0][j],y+[0,h/2-1,h-1,h/2-1][j],on&&p.path.includes(z)?c:'#aa8992')
-       }
-       if(p.stars.includes(z))box(x+h/2-2,y+h/2-2,3,3,c)
-    }
-    box(-33,-25,66,10,dark);box(-32,-24,64,5,'#965538');box(-32,-24,64,1,'#e5ac5a');
-    for(let v=-1;v<=1;v++)spool(g,v*18,-23,c,.66);
-    if(!on)halo(0,-22,25+3*sin(t*4),c+'66');else halo(0,-52,65,c+'59')
  }
  function dress(g,i,empty){
    const {box,line,edge,fill,oval}=pen(g);const c=i?'#a9c2d9':'#a3464f';
@@ -257,13 +163,11 @@ const Star26=(()=>{
     }
  }
  function prop(g,img,s,t,o){
-    if(!['starHoop','starSilkMill','starNeedleMill','starBridal','starDress1','starDress2','starBrooch'].includes(o.id))return false;
+    if(!['starHoop','starBridal','starDress1','starDress2','starBrooch'].includes(o.id))return false;
     const d=s.dusk,k=s.fx?.kind,u=s.fx?.u||0;
     g.save();g.translate(o.x,o.y);
     if(o.id==='starHoop')hoop(g,d,t,k==='starGlow');
-    else if(o.id==='starSilkMill'||o.id==='starNeedleMill'){
-       const i=+(o.id==='starNeedleMill');mill(g,i,i?d.starSilver:d.starGold,t)
-    }else if(o.id==='starBridal'){
+    else if(o.id==='starBridal'){
        if(k==='starBite'&&u>.44){g.restore();return true}
        if(k==='starStir')g.rotate(.13*sin(u*PI*4)*(1-u));
        doll(g,d.starLoose,k==='starBite'?clamp((u-.16)*5):0)
@@ -285,9 +189,9 @@ const Star26=(()=>{
        for(const [i,on] of [d.starGold,d.starSilver].entries()){
           const c=i?ice:gold;
           if(on){
-             edge(i?[201,55,227,65,258,66,272,55]:[127,55,113,66,79,76,24,84,9,133],c);
+             edge(i?[222,56,230,61,243,61,252,55]:[148,56,140,61,127,61,118,55],c);
              halo(i?226:90,63,31,c+'43')
-          }else edge(i?[201,55,212,62,217,68,216,78]:[127,55,115,69,116,79],'#c27363')
+          }
        }
        if(!d.starWoven||k==='starCut'){
           const q=k==='starCut'?clamp((u-.28)*2.4):0;
@@ -303,7 +207,7 @@ const Star26=(()=>{
           box(x,y,416,312,'rgba(18,2,9,'+z+')');
        }
     }
-    if(k==='starSend')halo(m.key==='starSilk'?118:117,89,41,'#ffd99564');
+    
     if(k==='starDress'){
        for(let i=0;i<2;i++){
          const X=i?196:52,q=clamp((u-(i?.58:.27))/.42);
@@ -311,6 +215,6 @@ const Star26=(()=>{
        }
     }
  }
- return {grids,move,edges,trace,next,prop,board,over,hit}
+ return {edges,next,prop,board,over,hit}
 })();
 

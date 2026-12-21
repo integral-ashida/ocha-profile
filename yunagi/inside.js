@@ -186,16 +186,28 @@ function interior(images,create,person){
      box(0,96,w,h,'#14101e50');
      glow(g,79,251,111,'#66513828')
    }
+   if(key==='paddock27'){
+      const {rand,line,dot}=WindowArt.pen(g);
+      for(const [x,y,r,n] of [[65,117,40,45],[117,198,42,40],[97,157,16,7],[196,118,17,6]]){
+        for(let j=0;j<n;j++){
+          const a=rand()*6.28,l=r*(.52+.57*rand()),X=x+Math.sin(a)*l,Y=y+Math.cos(a)*l*.51;
+          line(X+1,Y+1,X+(j%6-1),Y+3,'#170d1770');
+          line(X,Y,X+(j%6-2),Y+2,j%2?'#8d6f4185':'#967c5296');
+          if(j%4===0)dot(X,Y,'#a4814396')
+        }
+      }
+   }
    for(let o of m.solid){
-     if(o.key==='stairs'||o.seat!=null)continue;
+     if(o.key==='stairs'||o.key==='lala27'||o.seat!=null)continue;
      let w=o.w;
      for(let n=0;n<3;n++){
        g.fillStyle='#05041241';g.beginPath();g.ellipse(o.x+2,o.y-o.d*.34,w+6-n*2,o.d*.59+6-n*2,0,0,Math.PI*2);g.fill()
      }
    }
    g.restore();
-   // 正面の壁
-   g.save();g.beginPath();g.rect(L,0,R-L,98);g.clip();
+   // 正面の壁と曲がり角には同じ材料を使う。
+   function facingWall(L,R,topY){
+   g.save();g.translate(0,topY);g.beginPath();g.rect(L,0,R-L,98);g.clip();
    for(let x=L;x<R;x+=64)g.drawImage(images[brick?'passWall':'nightWall'],x,1);
    box(L,0,R-L,98,m.tone+'57');
    for(const [t,k,clr] of [[0,5,'#16151f'],[1,1,'#58464c'],[6,2,'#0c0918'],[9,1,'#49343d'],[95,3,'#170f18'],[95,1,'#755453']])box(L,t,R-L,k,clr);
@@ -203,6 +215,9 @@ function interior(images,create,person){
      box(x,0,8,98,'#201924');box(x+1,0,1,98,'#584347');box(x+6,1,1,96,'#43313a')
    }
    g.restore();
+   }
+   facingWall(L,R,0);
+   if(key==='spine')facingWall(0,L,171);
    for(const o of m.items.filter(k=>k.exit)){
      const x=o.x,b=o.w;
      if(key==='passage')continue;
@@ -302,7 +317,7 @@ function interior(images,create,person){
    const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,m.shadow?'#040409':'#08080c');g.drawImage(floor,0,0);
    // 鏡を降りた直後に見えるのは、母屋の階段と同じ踏み板。戻る時は板張りの床だけになる。
-   if(m.key==='passage'&&!s.dusk?.crossed&&s.fx?.kind!=='void26'){
+   if(m.key==='passage'&&!s.dusk?.crossed){
      const o=m.items.find(it=>it.to==='foyer');
      if(o){
        const a=images.stairs;
@@ -312,7 +327,7 @@ function interior(images,create,person){
    if(m.key==='spine')Afterlight.cross(g,images,s,t);
 
    Thresholds.under(g,images,s,t,m);
-   let personStack=s.fx?.kind==='poison'||['fifthMeal','void26','crush26'].includes(s.fx?.kind)?[]:[...s.kids];
+   let personStack=s.fx?.kind==='poison'||['fifthMeal','crush26'].includes(s.fx?.kind)?[]:[...s.kids];
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
    const floorY=o=>o.stair||o.flat?0:o.y;
    const sorted=m.items.filter(o=>!o.exit&&House.active(o,s)).concat(personStack).sort((a,b)=>floorY(a)-floorY(b));
@@ -321,7 +336,7 @@ function interior(images,create,person){
      if(!o.key){
        if(o.id===0&&((s.fx?.kind==='oil27'&&s.fx.u>.49)||(s.fx?.kind==='pinch27'&&s.fx.u>.516)))continue;
        if(o.id===0&&s.fx?.kind==='worm26'&&s.fx.u>=.34)continue;
-       if(o.id===0&&s.fx?.kind==='maw27'&&s.fx.u>.41)continue;
+       if(o.id===0&&s.fx?.kind==='maw27')continue;
        if(o.id===0&&s.fx?.kind==='blackGlass27'&&s.fx.u>.385)continue;
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
@@ -334,7 +349,7 @@ function interior(images,create,person){
         if(WinterGarden27.prop(g,images,s,t,o))continue;
         g.save();
         if(s.hitToy?.id===o.id&&t-s.hitToy.at<.32)g.translate(0,-Math.round(4*Math.sin(Math.PI*(t-s.hitToy.at)/.32)));
-        for(const artist of [Dawn27,Pearl27,Star26,Sun26,Moon26,Fourth26,WindowArt,Eclipse,Sunset,Afterlight]){
+        for(const artist of [August28,Dawn27,Pearl27,Star26,Sun26,Moon26,Fourth26,WindowArt,Eclipse,Sunset,Afterlight]){
           if(artist.prop(g,images,s,t,o))break
         }
         g.restore();continue
@@ -361,6 +376,14 @@ function interior(images,create,person){
        const w=Math.round(img.width*ratio),h=Math.round(img.height*ratio);
        g.drawImage(img,o.x-(w>>1),o.y-h,w,h);
      }else g.drawImage(img,sx,sy);
+     // 父の書斎だけ、散歩に出た五時半で止まった針。玄関は元の時計。
+     if(o.id==='fatherClock'){
+        rect(g,sx+17,sy+19,1,5,'#d6c3a6');
+        rect(g,sx+18,sy+22,3,2,'#d5c6ac');
+        rect(g,sx+17,sy+24,1,6,'#282033');
+        rect(g,sx+18,sy+25,1,3,'#6d3126');
+        rect(g,sx+17,sy+24,1,1,'#77482c')
+     }
      if(o.id==='sick'&&s.fx?.kind==='follow')Hallway.door(g,images,s,t);
      
      if(m.shadow&&o.key==='oakDoor'){
@@ -444,6 +467,7 @@ function interior(images,create,person){
    g.save();Worm26.over(g,images,s,t,m,x,y);g.restore();g.save();Peril26.over(g,images,s,t,m,x,y);g.restore();
    if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
+   g.save();August28.over(g,images,s,t,m,x,y);g.restore();
    g.save();Dawn27.over(g,images,s,t,m,x,y);g.restore();
    if(s.notice>0){
       // 床・人物と同じドット幅。最初だけ数ドット跳ねて、頭の上で静止。

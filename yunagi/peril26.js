@@ -36,61 +36,6 @@ const Peril26=(()=>{
    }
    g.restore()
  }
- function fissure(g,img,u,p,X,Y){
-   const {box,dot,fill,edge,line,rand}=WindowArt.pen(g);
-   const x=R(p.x),y=R(p.y)-1,v=ramp(u,.205,.402),f=q(u,.33,.813),eye=ramp(u,.24,.7);
-   dark(g,X,Y,.44*ramp(u,.08,.29));
-   g.save();g.translate(x,y);
-   for(let j=0;j<11;j++){
-     const open=q(u,.013+j*.012,.15+j*.012),a=j*.571,steps=5+R(rand()*3);
-     let xx=0,yy=0;
-     for(let i=0;i<steps;i++){
-       const r=(5+rand()*2)*(i+1),dx=R(r*cos(a)+rand()*5-3),dy=R((r*sin(a)+rand()*5-3)*.76);
-       if(i>=steps*open){if(i===3)rand();continue}
-       line(xx,yy,dx,dy,'#08060e');line(xx,yy+1,dx,dy+1,'#674837');
-       if(i===3)line(dx,dy,dx+rand()*9-5,dy-6,'#08060e');
-       xx=dx;yy=dy
-     }
-   }
-   // 側壁を斜め下に延ばし、砕けた踏み板の後ろに縦穴が残る。
-   if(v>0){
-     let hull=[];
-     for(let i=0;i<18;i++){
-       const a=i*PI/9,r=(36+rand()*9)*v;
-       hull.push(R(cos(a)*r),R(sin(a)*r*.56))
-     }
-     fill(hull,'#07060b','#735340');
-     for(let j=0;j<18;j++){
-       let x0=hull[2*j],y0=hull[2*j+1],x1=hull[(2*j+2)%36],y1=hull[(2*j+3)%36];
-       if(y0<0){
-         const d=R((13+rand()*12)*v);
-         fill([x0,y0,x1,y1,x1*.57,y1+d,x0*.57,y0+d],j&1?'#2d201e':'#161219','#0d0b16');
-         line(x0+1,y0+1,x1-1,y1+1,'#77533c')
-       }
-     }
-     const grad=g.createRadialGradient(0,2,1,0,2,36);
-     grad.addColorStop(0,'#000003');grad.addColorStop(1,'#00000300');box(-38,-36,76,76,grad);
-   }
-   for(let j=0;j<23;j++){
-     const a=j*2.4,w=2+rand()*5,vv=q(u,.189+.16*rand(),.52+.16*rand()),r=R((17+rand()*17)*(1-vv**2));
-     if(!vv||vv>=1)continue;
-     const h=w*(1-vv),z=R(cos(a)*r),b=R(sin(a)*r*.51-40*vv+52*vv*vv);
-     alpha(g,1-vv**2,()=>{
-       const tilt=sin(a)*h*.6;
-       fill([z-h*1.3,b-tilt,z+h*1.4,b+tilt,z+h*.6,b+tilt+h*.62,z-h*1.1,b-tilt+h*.52],'#553525','#130f17');
-       line(z-h*1.3,b-tilt,z+h*1.4,b+tilt,'#a27954')
-     })
-   }
-   // 縁が迫り、周囲の明かりが消えていく。人物だけが深く落ちる。
-   dark(g,X-x,Y-y,eye*.89);
-   const size=Math.max(2,R(32*(1-f**1.35))),air=R(3*sin(PI*q(u,.25,.42)));
-   if(f<1){
-     g.save();g.translate(0,R(6*q(u,.18,.32)+15*f-air));g.scale(size/32,size/32);
-     alpha(g,1-ramp(f,.48,1),()=>girl(g,img,0,0,f));g.restore()
-   }
-   if(f>.08){alpha(g,1-ramp(u,.62,.83),()=>pin(g,R(-5-22*f+31*f*f),R(-20-20*f+51*f*f),f*11))}
-   g.restore();dark(g,X,Y,ramp(u,.67,.86))
- }
  // 旧い石の壁。二枚の金具が合わさる瞬間だけ継ぎ目がずれる。
  function slab(g){
    const {box,line,edge,fill,dot,rand,gradient}=WindowArt.pen(g);
@@ -312,9 +257,9 @@ const Peril26=(()=>{
  }
  function over(g,images,s,t,m,x,y){
    const k=s.fx?.kind,u=s.fx?.u;
-   if(k!=='void26'&&k!=='crush26')return;
+   if(k!=='crush26')return;
    g.save();g.imageSmoothingEnabled=false;
-   (k==='void26'?fissure:crush)(g,images,u,s.kids[0],x,y);
+   crush(g,images,u,s.kids[0],x,y);
    g.restore()
  }
  function board(g,images,s,t){
