@@ -25,7 +25,7 @@ const Hallway=(()=>{
     const u=f.u,jump=ease(u,.22,.405),drag=ease(u,.546,.84);
     // 逃げ降りた明莉を背後から捉えて、段の上の暗がりへ引きずり戻す。
     if(u>.145){
-       const x=51+4*jump,y=45+96*jump-94*drag;
+       const x=51,y=45+96*jump-94*drag;
        let feet=Math.max(0,y-50);
        if(feet>1){
           g.save();g.beginPath();g.rect(29,50,46,138);g.clip();
@@ -61,7 +61,7 @@ const Hallway=(()=>{
         rect(g,84-9*k,135+4*k,3,1,'#f88752')
       }
    }
-   const x=151-36*jump,y=134-3*jump;
+   const x=151-36*jump,y=132;
    if(u<.402)Hunter.girl(g,img,x,y,t,3);
    else if(u<.54)Hunter.girl(g,img,x,y,t);
    else if(u<.614)Hunter.run(g,img,x,y,36*jump,t);
@@ -71,11 +71,11 @@ const Hallway=(()=>{
  function depart(g,img,s,t){
    const u=s.fx.u;
    // こちらを振り返る。鍵はそのあと右手の出口で使う。
-   const k=ease(u,.245,.711),q=ease(u,.698,.965);
-   const x=112+213*k,y=110+31*ease(u,.18,.31)+88*q;
+   const k=ease(u,.266,.702),q=ease(u,.72,.965);
+   const x=112+213*k,y=110+31*ease(u,.162,.254)+88*q;
    g.save();g.globalAlpha=1-ease(u,.9,.974);
    if(u<.15)Hunter.girl(g,img,112,110,t,3);
-   else if(u<.245)Hunter.girl(g,img,112,y,t,0);
+   else if(u<.266)Hunter.girl(g,img,112,y,t,0,y-110);
    else if(k<1)Hunter.run(g,img,x,y,k*213,t,1);
    else Hunter.girl(g,img,325,y,t,0,q*88);
    g.restore();
@@ -147,12 +147,13 @@ const Hallway=(()=>{
  function atCurtain(g,img,f,t){
     const u=f.u,c=f.cx;
     if(u>=.052&&u<.763){
-       const step=sat((u-.052)/.30),reach=ease(u,.642,.693);
-       const x=328-(328-c+39)*step+39*reach,y=102+31*ease(u,.055,.143)-25*reach;
+       const step=sat((u-.12)/.232),reach=ease(u,.620,.66);
+       const x=328-(328-c+39)*step+39*reach,y=102+31*ease(u,.055,.109)-25*ease(u,.673,.696);
        g.save();g.globalAlpha=ease(u,.052,.085)*(1-ease(u,.725,.763));
-       if(u<.352)Hunter.run(g,img,x,y,step*164,t,-1);
+       if(u<.12)Hunter.girl(g,img,x,y,t,0,y-102);
+       else if(u<.352)Hunter.run(g,img,x,y,step*164,t,-1);
        else if(u<.504)Hunter.girl(g,img,x,y,t,0);
-       else if(u<.677)Hunter.girl(g,img,x,y,t,2,reach*39);
+       else if(u<.663)Hunter.girl(g,img,x,y,t,2,reach*39);
        else Hunter.girl(g,img,x,y,t,3);
        g.restore()
     }
@@ -171,7 +172,8 @@ const Hallway=(()=>{
    if(s.room==='vest')return;
    if(f?.kind==='seized'){
       const u=f.u,a=f.jump,dir=f.x>p.x?-1:1;
-      const x=f.x+(p.x-dir*5-f.x)*a,y=f.y+(p.y-f.y)*a;
+      const X=p.x-dir*5,dx=Math.abs(X-f.x),dy=Math.abs(p.y-f.y),d=a*(dx+dy);
+      const x=f.x+Math.sign(X-f.x)*Math.min(dx,d),y=f.y+Math.sign(p.y-f.y)*Math.max(0,d-dx);
       if(u>.08){
         // 衝撃を受けた足元を軸にその場で倒れる。立ち姿はこの間だけ非表示。
         const side=p.x<40?1:p.x>340&&upper?-1:dir;
@@ -196,7 +198,8 @@ const Hallway=(()=>{
            rect(g,dx+side*(27+6*b),dy-6+Math.cos(b*3)*5,3,1,'#f97c55')
         }
         Hunter.girl(g,img,x,y,t)
-      }else Hunter.run(g,img,x,y,Math.min(1,a)*Math.hypot(p.x-f.x,p.y-f.y),t,dir);
+      }else if(d>=dx&&d<dx+dy)Hunter.girl(g,img,x,y,t,f.y>p.y?3:0,d);
+      else Hunter.run(g,img,x,y,d,t,dir);
       return
    }
    if(s.room==='east'){
@@ -204,7 +207,7 @@ const Hallway=(()=>{
       if(s.chase){
          const h=s.chase;
          if(!h.stride)Hunter.girl(g,img,h.x,h.y,t);
-         else Hunter.run(g,img,h.x,h.y,h.stride,t,-1)
+         else Hunter.girl(g,img,h.x,h.y,t,h.facing??1,h.stride)
       }
       return
    }

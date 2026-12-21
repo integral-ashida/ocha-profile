@@ -144,17 +144,17 @@ const House=(()=>{
  ]);
  // 庭側の渡り廊下。上端の階段を昇るまで二階のまま。
  // 三階には三つの色ガラス。どの部屋から回ってもよい。
- rooms.vest.items[0].to='spine';
- rooms.vest.items[0].name='渡り廊下';
+ rooms.vest.items[0].to='orangery27';
+ rooms.vest.items[0].name='冬庭';
  const art=(id,x,y,w,h,d,name)=>({key:id,id,x,y,w:w/2,h,d,art:true,name,wall:!d});
  other('spine','２階　渡り廊下の奥',352,524,'#182136',[
-    up(296,'rose'),back(55,524,'vest','階段室へ')
+    go(296,'kiln27','ガラス工房'),back(55,524,'wheel27','バラの温室へ')
  ],[[240,96,352,358],[0,269,352,358],[0,269,110,524]]);
  other('rose','３階　西の大窓',416,277,'#262337',[
     light(107),art('westRose',198,98,128,90,0,'ステンドグラス'),light(289),
     go(53,'basin25','水の音がする部屋'),up(359,'court'),
     side(0,192,'toys25','星の仕立て部屋'), side(416,178,'time25','時計の部屋'),
-    notebook(93,165),down(296,277,'spine')
+    notebook(198,198),down(296,277,'kiln27')
  ],[[0,96,416,231],[236,184,356,277]]);
  other('basin25','３階　水盤の間',283,231,'#152944',[
     light(47),win(121),light(201),
@@ -211,7 +211,7 @@ const House=(()=>{
  other('court','４階　子供部屋の前',448,282,'#422636',[
     side(0,162,'cot26','子供部屋'),win(66),light(123),
     art('lockWindow',215,97,124,90,0,'庭に面した窓'),light(304),
-    side(448,161,'lane26','東の廊下'),notebook(364,145),
+    side(448,161,'lane26','東の廊下'),notebook(265,179),
     down(359,282,'rose')
  ],[[0,96,448,216],[284,189,416,282]]);
  const diary=(id,x,y)=>art(id,x,y,46,41,18,'日記');
@@ -263,8 +263,93 @@ const House=(()=>{
  ],[[0,96,720,187],[0,151,156,245]]);
  const exit26=rooms.arch26.items.find(o=>o.id==='outside25');delete exit26.to;exit26.threshold=true;
 
+ // ２階の冬庭。建物の外へ出る窓はどこにもない。
+ other('orangery27','２階　冬庭',362,275,'#16352e',[
+    back(173,275,'vest','階段室へ'),side(0,169,'fireBook27','園丁の読書室'),
+    side(362,167,'paddock27','飼育小屋'),go(185,'wheel27','バラの温室'),
+    art('coldL27',69,96,94,85,0,'樹影の窓'),art('coldR27',297,96,92,85,0,'樹影の窓'),
+    light(129),light(239),notebook(106,194),
+    art('planter27',292,205,60,47,21,'苗床')
+ ],[[0,96,362,228],[66,171,250,275]]);
+ other('fireBook27','２階　園丁の読書室',277,232,'#452e30',[
+    art('shelf27',72,113,92,88,13,'園丁の本棚'),light(147),
+    art('press27',216,81,55,58,0,'押し花の額'),
+    art('matchbox27',177,177,63,41,22,'書き物机'),
+    side(277,169,'orangery27','冬庭へ')
+ ]);
+ other('paddock27','２階　飼育小屋',326,236,'#45352a',[
+    art('hay27',62,118,65,61,15,'干し草'),light(118),
+    art('fence27',205,97,136,81,0,'板戸'),light(295),
+    art('lala27',201,167,55,58,21,'アルパカ'),
+    art('trough27',113,210,56,22,17,'空のえさ箱'),
+    side(0,167,'orangery27','冬庭へ')
+ ]);
+ other('wheel27','２階　バラの温室',322,245,'#392135',[
+    back(164,245,'orangery27','冬庭へ'),
+    art('briar27',83,113,74,86,12,'茎で編まれたハンドル'),light(143),
+    go(218,'spine','奥の渡り廊下'),light(286),
+    side(322,165,'tool27','剪定室へ')
+ ],[[0,96,322,203],[56,161,272,245]]);
+ other('tool27','２階　剪定室',246,223,'#233635',[
+    side(0,165,'wheel27','バラの温室へ'),
+    art('peg27',75,93,90,73,0,'園芸道具'),light(147),
+    art('cut27',197,125,54,86,16,'切り花のバケツ'),
+    art('crate27',158,196,84,42,21,'苗木の箱')
+ ]);
+
+
+ // 大窓が開くと同じ階の小劇場に出る。入口には記録帳をひとつ。
+ rooms.rose.items.push({...art('pearlHall27',198,98,126,86,0,'大窓の奥'),to:'pearlHall27',w:24});
+ other('pearlHall27','３階　緞帳の廊下',346,258,'#482638',[
+    side(0,160,'pearlSalon27','額のある部屋'),light(102),
+    art('pearlFrame27',54,81,39,52,0,'小さな額'),go(167,'pearlDesk27','絵描きの部屋'),
+    light(235),art('pearlShoes27',291,84,38,63,0,'踊り靴'),
+    side(346,160,'pearlBox27','オルゴールの間'),notebook(235,187),
+    back(166,258,'rose','大窓へ')
+ ],[[0,96,346,211],[110,180,282,258]]);
+ other('pearlDesk27','３階　絵描きの部屋',303,232,'#2c3641',[
+    light(36),art('pearlStill27',101,100,71,83,0,'描きかけの絵'),
+    art('pearlPalette27',214,136,70,47,20,'絵描きの手控え'),light(261),
+    side(0,172,'pearlSalon27','額のある部屋'),back(157,232,'pearlHall27','廊下へ')
+ ]);
+ other('pearlSalon27','３階　額のある部屋',320,240,'#312039',[
+    go(271,'pearlDesk27','絵描きの部屋'),side(320,185,'pearlHall27','廊下へ'),
+    art('pearlLady27',140,96,82,92,0,'女性の肖像画'),light(67),light(211),
+    art('pearlVase27',51,176,38,55,13,'白い花')
+ ],[[0,96,320,208],[57,188,217,240]]);
+ other('pearlBox27','３階　オルゴールの間',317,234,'#392938',[
+    side(0,159,'pearlHall27','廊下へ'),light(43),light(267),
+    art('pearlKeeper27',158,141,84,106,25,'オルゴールの踊り子'),
+    art('pearlScore27',259,180,49,46,17,'楽譜')
+ ]);
+
+ // ガラス工房。奥に行くほど硝子の色がなくなる。
+ other('kiln27','２階　ガラス工房',568,304,'#29273a',[
+    back(75,304,'spine','渡り廊下へ'),notebook(121,214),
+    art('furnace27',69,109,81,93,11,'消えた窯'),light(137),
+    art('lamp27',183,96,43,83,0,'吊りランプ'),
+    art('lampB27',330,96,43,83,0,'吊りランプ'),
+    art('bench27',257,201,75,52,27,'ガラス細工の作業台'),
+    art('mould27',426,142,52,44,20,'小さな型'),light(401),
+    up(513,'rose')
+ ],[[0,96,568,247],[0,184,170,304],[338,203,568,284]]);
+ // 窓廊下と、かつて鏡の角度を調整した場所。床の上下を見せてから帰り道を開く。
+ const archGate=rooms.arch26.items.find(a=>a.id==='outside25');
+ Object.assign(archGate,{id:'lantern27',to:'lantern27',name:'採光室',threshold:false});
+ const shut=rooms.court.items.find(o=>o.id==='mist66');
+ Object.assign(shut,{key:'oakDoor',id:'lantern27',to:'lantern27',name:'採光室',wall:false,x:66,y:98,d:3,w:20});
+ other('lantern27','４階　採光室',382,286,'#30263c',[
+    back(307,286,'arch26','窓廊下へ'),back(66,286,'court','子供部屋の前へ'),
+    light(36),light(232),art('shutter27',151,109,132,100,12,'天窓の鎧戸'),
+    art('plan27',307,98,83,75,0,'断面図'),art('scope27',152,188,81,66,27,'傾いた鏡'),
+    notebook(302,181)
+ ],[[0,96,382,233],[0,168,125,286],[244,173,382,286]]);
+
+
  for(const r of Object.values(rooms))r.floor={'２':2,'３':3,'４':4}[r.name[0]]||1;
  function active(o,s){
+   if(o.id==='pearlHall27'&&o.room==='rose')return !!s?.dusk?.unlatched;
+   if(o.id==='westRose'&&s?.dusk?.unlatched)return false;
    if(o.id==='cap'&&s)return !s.dusk?.cap;
    if(o.id==='floorKey'&&s)return !!s.dusk?.turned&&!s.dusk.key&&!s.dusk.gone;
    return true

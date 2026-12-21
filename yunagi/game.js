@@ -93,6 +93,7 @@
    if(author.hidden===credit)author.hidden=!credit;
    if(credit&&author.style.opacity!==String(s.menuAlpha))author.style.opacity=String(s.menuAlpha);
    if(s.menu?.title&&s.menuAlpha<.45)info='';
+   else if(prologueOnly&&s.menu?.title)info='タップ　決定｜スマホ版は序章まで';
    else if(prologueOnly&&s.mode==='threshold')info=s.t-s.thresholdAt>=1.35?'タップ　タイトルに戻る':'';
    else if(prologueOnly&&s.mode==='play'&&!s.menu)info='タップ　移動・調べる｜明莉をタップ　メニュー';
    else if(s.mode==='notice')info=touch?'タップ　進む':'Space　進む｜X　戻る';
@@ -111,7 +112,7 @@
    else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
    else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
    else if(s.rush&&s.mode==='play')info=touch?(s.autoRun?'タップ　走る':'明莉をタップ　設定から常時ダッシュ'):(s.autoRun?'↑↓←→　走る':'Shift ＋ ↑↓←→　走る')+'｜X　メニュー';
-   else if(s.chase)info=touch?(s.autoRun?'左側をタップ　走って逃げる':'明莉をタップ　設定から常時ダッシュ'):(s.autoRun?'←　走って逃げる':'Shift ＋ ←　走って逃げる')+'｜X　メニュー';
+   else if(s.chase)info=touch?'タップ　移動':(s.autoRun?'↑↓←→　移動':'↑↓←→　移動｜+Shift　走る');
    else if(s.mode==='ring')info=touch?'タップ　電話に出る':'Space　電話に出る';
    else if(s.room==='supper'&&s.mode==='play'&&s.dusk.pick!=null)
       info=touch?'座らせる椅子をタップ':'↑↓←→　移動｜Space　座らせる｜X　元に戻す';
@@ -120,6 +121,7 @@
    else if(s.mode==='count'&&!s.countDone)info='';
    else if(s.line||s.mode==='end'||s.mode==='threshold'||s.mode==='goal')info=touch?'タップ　進む':'Space　進む';
    info=info.replace(/｜/g,'　｜　');
+   if(s.mode==='play'&&!s.menu&&!s.line&&s.cue?.kind==='notebook'&&!s.searching&&!s.chase)info=info.replace('調べる','セーブ');
    const pack=el('pocket');
    if(pack)pack.hidden=prologueOnly||!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
    const cue=s.mode==='notice'?'この物語はフィクションです。突然の音や光、流血表現を含みます。アイテムは自動で使用されません。':s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
@@ -171,6 +173,10 @@
  }
  const bagButton=el('pocket');
  if(bagButton)bagButton.onclick=()=>{Sound.unlock();clearMoves();game.inventory();renderer.paint(s);update()};
+ display.addEventListener('wheel',e=>{
+    if(s.menu?.layout!=='bag'||s.menu.items.length<=13||!e.deltaY)return;
+    e.preventDefault();Pocket.scroll(s.menu,e.deltaY);renderer.paint(s);update()
+ },{passive:false});
  display.onpointermove=e=>{
     if(!s.menu||(s.menu.title&&s.menuAlpha<.45)||e.pointerType!=='mouse')return;
     let i=renderer.hit(...point(e));if(i>=0&&!s.menu.rows[i]?.[2])s.menu.index=i

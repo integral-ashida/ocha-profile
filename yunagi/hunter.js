@@ -78,8 +78,9 @@ const Hunter=(()=>{
       g.restore();return
     }
     if(f.kind==='slam'){
-       const d=ease(f.u,.17,.96);
-       girl(g,img,x-22*d,y+(p.y-y)*d,t,d>0?1:0,22*d);return
+       const delta=p.y-y,v=ease(f.u,.12,.50),d=ease(f.u,.54,.94);
+       if(v<1)girl(g,img,x,y+delta*v,t,delta<-2?3:0,Math.abs(delta)*v);
+       else girl(g,img,x-22*d,p.y,t,d>0?1:0,22*d);return
     }
  }
  function run(g,img,x,y,d,t,dir=-1){

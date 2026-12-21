@@ -109,7 +109,6 @@ function interior(images,create,person){
        let xx=ex+side*k-5;
        box(xx,h-15,10,30,'#23171a');box(xx+1,h-14,8,8,'#865537');box(xx+2,h-13,6,1,'#d3a375')
      }
-     for(let n=0;n<3;n++)box(ex-6+n*2,h+2+n*2,12-4*n,2,'#f4d793')
    }else{
      im('landing',ex-images.landing.width/2,h+24-images.landing.height)
    }
@@ -216,7 +215,6 @@ function interior(images,create,person){
      for(let a of [-1,1]){
        box(x+b*a-3,h-11,7,29,'#1d141d');box(x+b*a-3,h-12,7,9,'#603b2b');box(x+b*a-2,h-12,5,1,'#e0b27b')
      }
-     for(let k=0;k<3;k++)box(x-5+2*k,h+1+2*k,10-4*k,2,'#ecd598')
    }
    // 柔らかい色調の環境光
    const lightmap=create(w,h+28),a=lightmap.getContext('2d');
@@ -321,7 +319,10 @@ function interior(images,create,person){
    for(const o of sorted){
      if(Math.abs(o.x-(x+W/2))>W/2+Math.max(90,o.w||0)+10)continue;
      if(!o.key){
+       if(o.id===0&&((s.fx?.kind==='oil27'&&s.fx.u>.49)||(s.fx?.kind==='pinch27'&&s.fx.u>.516)))continue;
        if(o.id===0&&s.fx?.kind==='worm26'&&s.fx.u>=.34)continue;
+       if(o.id===0&&s.fx?.kind==='maw27'&&s.fx.u>.41)continue;
+       if(o.id===0&&s.fx?.kind==='blackGlass27'&&s.fx.u>.385)continue;
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
        person(g,o.id===0&&s.dusk?.changed?{...o,noPin26:true}:o,o.id===1&&s.dusk.rescued&&!s.dusk.returned);
@@ -330,9 +331,10 @@ function interior(images,create,person){
      }
      if(o.side||o.id==="wetPane"||o.id==="filmRack")continue;
      if(o.art){
+        if(WinterGarden27.prop(g,images,s,t,o))continue;
         g.save();
         if(s.hitToy?.id===o.id&&t-s.hitToy.at<.32)g.translate(0,-Math.round(4*Math.sin(Math.PI*(t-s.hitToy.at)/.32)));
-        for(const artist of [Star26,Sun26,Moon26,Fourth26,WindowArt,Eclipse,Sunset,Afterlight]){
+        for(const artist of [Dawn27,Pearl27,Star26,Sun26,Moon26,Fourth26,WindowArt,Eclipse,Sunset,Afterlight]){
           if(artist.prop(g,images,s,t,o))break
         }
         g.restore();continue
@@ -354,10 +356,7 @@ function interior(images,create,person){
      if(o.key==='stairs')rect(g,sx,0,img.width,sy,'#08070b');
      if(o.id==='menuCard')SupperArt.card(g,o.x,50,!!s.dusk.gone,s);
      else if(o.id==='uniform')NightDuty.draw(g,images,s,t,o);
-     else if(o.key==='notebook'){
-       // 台の天板を明莉の腰あたりにそろえる。
-       g.drawImage(img,o.x-15,o.y-26,30,26)
-     }else if(m.shadow&&['shelf','sofa','pew','gram','chest','stool'].includes(o.key)){
+     else if(o.key==='notebook'){Pocket.journal(g,o,t,s.cue?.id===o.id)}else if(m.shadow&&['shelf','sofa','pew','gram','chest','stool'].includes(o.key)){
        const ratio={shelf:.83,sofa:.79,pew:.72,gram:.74,chest:.79,stool:.78}[o.key];
        const w=Math.round(img.width*ratio),h=Math.round(img.height*ratio);
        g.drawImage(img,o.x-(w>>1),o.y-h,w,h);
@@ -365,6 +364,7 @@ function interior(images,create,person){
      if(o.id==='sick'&&s.fx?.kind==='follow')Hallway.door(g,images,s,t);
      
      if(m.shadow&&o.key==='oakDoor'){
+        if(m.key==='orangery27'||m.key==='wheel27')WinterGarden27.gate(g,s,t,o);
         const state=s.fx?.kind;
         // 扉に小さな七宝のプレート。食堂はフォークとナイフ、応接間は肘掛け椅子。
         if(o.id==='supper'||o.id==='parlor'){
@@ -410,11 +410,7 @@ function interior(images,create,person){
 
      if(o.key==="floorlamp"&&seen%2)glow(g,o.x,o.y-43,68,"#ffcf7099");
      if(o.key==='lamp'&&!(seen%2))glow(g,o.x,o.y-42,63,'#ffce707e');
-     if(o.key==='notebook'){
-       glow(g,o.x-3,o.y-18,27,'#ffe1a33e');
-       const pulse=(Math.sin(t*2.1)+1)*.5;
-       g.globalAlpha=.55*pulse;rect(g,o.x+6,o.y-25,1,7,'#fff8ca');rect(g,o.x+4,o.y-22,5,1,'#fff8ca');g.globalAlpha=1
-     }
+     // 自由帳の光は羽根ペンと同時に描く。
      if(o.key==='tv'&&seen%2){
        g.drawImage(snow[Math.floor(t*17)%snow.length],sx+30,sy+6);
        glow(g,o.x+5,o.y-39,31,'#c6e8ff22')
@@ -433,6 +429,7 @@ function interior(images,create,person){
    if(s.room==='east'||s.room==='upper'||s.room==='vest'||s.room==='pantry')Hallway.floor(g,images,s,t);
    g.drawImage(lightmap,0,0);
    if(m.shadow)nightLight(g,s,t,m,x,y);
+   if(m.floor===2)WinterGarden27.over(g,images,s,t,m);
    if(m.key==='foyer'&&s.fx?.kind==='sunken'){
      const v=g.createRadialGradient(104,73,21,104,73,172);
      v.addColorStop(0,'#0a040700');v.addColorStop(.32,'#130b1a68');v.addColorStop(1,'#06050bf2');
@@ -443,10 +440,11 @@ function interior(images,create,person){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
-   if(m.floor>=3)for(const v of [Star26,Sun26,Moon26,Fourth26]){g.save();v.over(g,images,s,t,m,x,y);g.restore()}
+   if(m.floor>=3)for(const v of [Pearl27,Star26,Sun26,Moon26,Fourth26]){g.save();v.over(g,images,s,t,m,x,y);g.restore()}
    g.save();Worm26.over(g,images,s,t,m,x,y);g.restore();g.save();Peril26.over(g,images,s,t,m,x,y);g.restore();
    if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
+   g.save();Dawn27.over(g,images,s,t,m,x,y);g.restore();
    if(s.notice>0){
       // 床・人物と同じドット幅。最初だけ数ドット跳ねて、頭の上で静止。
       const a=s.kids[0],cx=Math.round(a.x),cy=Math.round(a.y)-50+

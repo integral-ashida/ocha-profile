@@ -31,8 +31,6 @@ const Thresholds=(()=>{
        p(-13,y,18,1,'#967352');p(-13,y+4,18,1,'#311a16');
        p(-14,y-2,6,9,'#23151c');p(-13,y-1,4,7,'#8b5944');p(-12,y,2,3,'#c99b65')
     }
-    for(let z=0;z<4;z++)p(-31+z*2,-6+z*2,2,13-z*4>0?13-z*4:1,hue+'a8');
-    p(-31,-4,2,9,'#211726');
     if(red){
        glow(g,-9,-21,29,'#ff2211ed');
        p(-18,-31,13,4,'#301926');p(-16,-27,9,8,'#a11624');p(-15,-27,7,6,'#fe341a');p(-14,-26,5,4,'#ffd0a7');p(-16,-20,9,2,'#19091e');
@@ -69,7 +67,7 @@ const Thresholds=(()=>{
     glow(g,164,180,59,'#ffc77331')
  }
  function under(g,img,s,t,m){
-    if(m.floor>=3)for(const o of m.items)if(o.side)gate(g,o,s,t)
+    if(m.floor>=2)for(const o of m.items)if(o.side)gate(g,o,s,t)
  }
  return {under}
 })();

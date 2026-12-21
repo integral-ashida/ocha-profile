@@ -75,7 +75,7 @@ function stageRenderer(canvas,images,create,layer=null){
       const y=272+127*i,sel=i===m.index,col=off?'#928c83':sel?'#ffe2a3':cream;
       boxes.push([167,y,914,i===3?120:123]);
       if(i===3){const pad=Math.max(94,Array.from(label).length*20+28);if(sel){diamond(C-pad,y+66,7,gold);diamond(C+pad,y+66,7,gold)}word(label,C,y+80,40,col);return}
-      if(sel){fill(171,y,906,120,'#f6d68e12');diamond(209,y+60,8,gold)}
+      if(sel){fill(171,y,906,120,'#73d4c315');Pocket.record(ctx,209,y+60)}
       word('記録　'+['一','二','三'][i],248,y+73,34,col,'left',400);
       fill(403,y+24,1,72,'#dac7985a');
       const f=m.files[i];
@@ -117,6 +117,10 @@ function stageRenderer(canvas,images,create,layer=null){
  // 鉛筆の線は印画紙の余白に残る。文字は書き順に一画ずつ。
  function paint(s){
    boxes=[];
+   if(s.mode==='over'){
+      if(layer&&lastOpacity!==0){layer.style.opacity=0;lastOpacity=0}
+      Emulsion.over(ctx,s);return
+   }
    if(s.mode==='notice'){
      ctx.save();title(s);
      const dim=ctx.createRadialGradient(C,225,0,C,225,650);
@@ -149,7 +153,6 @@ function stageRenderer(canvas,images,create,layer=null){
    title(s);
    if(s.blackout)fill(0,0,1248,936,'rgba(8,9,8,'+s.blackout+')');
    if(s.fade)fill(0,0,1248,936,'rgba(8,9,8,'+s.fade+')');
-   if(s.mode==='over'){Emulsion.over(ctx,s);return}
    if(s.room&&s.mode!=='film'&&!s.line&&!s.menu&&s.labelUntil>s.t&&s.fade<.8&&!s.finish){
       ctx.save();ctx.globalAlpha=(1-s.fade)*Math.min(1,(s.labelUntil-s.t)*2);
       fill(36,32,126,58,'#0b1015d9');fill(36,32,2,58,gold);word(s.roomLabel,99,73,31);ctx.restore()
@@ -161,7 +164,7 @@ function stageRenderer(canvas,images,create,layer=null){
      word('続きはＰＣでプレイ',C,679,57,'#fff0ce', 'center',600);
      if(s.t-s.thresholdAt>=1.35)word('タップでタイトルに戻る',C,814,36,'#fff4dd');
      ctx.restore()
-   }else if(s.mode==='threshold'){ctx.save();ctx.globalAlpha=.85;word('　▷　',C,834,39);ctx.restore()}
+   }
    // 電話は決定を待つ。応答後も通話中の名前欄は通常と同じ大きさ・太さ。
    const fx=s.fx;
 
@@ -263,13 +266,6 @@ function stageRenderer(canvas,images,create,layer=null){
      const t=Yoi.人形[s.dusk.seats[s.dusk.pick]]+'を抱いている';
      fill(412,824,424,70,'#0b1015e6');word(t,C,870,33,'#f6e3bf','center',400)
    }
-   if(s.chase&&!s.menu){
-     const n=Math.max(0,1-s.chase.time*.53);
-     if(n>0){
-       ctx.save();ctx.globalAlpha=n;
-       word('←',98,665,67,'#e0d4bc','center',400);ctx.restore()
-     }
-   }
    if(s.line){
      let [i,str]=s.line,a=s.visible.split('\n'),y=685;
      const twoLines=str.includes('\n');
@@ -283,14 +279,10 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v26',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v27',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);
-     if(s.prologueOnly&&s.menu.title){
-       ctx.shadowBlur=6;ctx.shadowColor='#080606';
-       word('この端末では序章を遊べます',C,785,36,'#fff0ce')
-     }
      ctx.restore()
    }
    if(s.hint&&s.hintEnd>s.t&&!s.menu){
