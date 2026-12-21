@@ -104,11 +104,12 @@
    else if(s.board){
      const b=s.board.type;
      info=b==='august26'?'←→　窓を移る　｜　Space　調べる　｜　X　閉じる':b==='diary26'?'←　前の頁　｜　Space　次の頁　｜　X　閉じる':
-          b==='starStitch'?'↑↓←→　縫う　｜　Space　ひと針戻す　｜　X　戻る':
-          b==='sunClock'?(s.board.clear?'':'←→　針を回す｜Space　決定｜X　戻る'):'Space　戻る';
+          'Space　戻る';
+
    }
    else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
    else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
+   else if(s.tag31&&s.mode==='play')info=touch?'タップ　移動・調べる':'↑↓←→　移動｜Space　調べる'+(s.autoRun?'':'｜+Shift　走る')+'｜E　持ち物｜X　メニュー';
    else if(s.rush&&s.mode==='play')info=touch?(s.autoRun?'タップ　走る':'明莉をタップ　設定から常時ダッシュ'):(s.autoRun?'↑↓←→　走る':'Shift ＋ ↑↓←→　走る')+'｜X　メニュー';
    else if(s.chase)info=touch?'タップ　移動':(s.autoRun?'↑↓←→　移動':'↑↓←→　移動｜+Shift　走る');
    else if(s.mode==='ring')info=touch?'タップ　電話に出る':'Space　電話に出る';
@@ -131,7 +132,7 @@
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
  }
  // 出現の演出中に押された方向キーも、離されていなければ逃走の一歩目に使える。
- const buffering=()=>['slam','race25'].includes(s.fx?.kind);
+ const buffering=()=>['slam','race25','ready31'].includes(s.fx?.kind);
  function clearMoves(){
    for(const code of held)if(!code.startsWith('Shift'))held.delete(code)
  }
@@ -162,8 +163,8 @@
       game.tick(dt,x,y,!!axis('ShiftLeft','ShiftRight'));
       const tv=s.room==='playroom'&&s.examined['playroom/tv']%2===1;
       // 保存や持ち物の間も演奏は続く。追跡中のポーズだけ追跡音を止める。
-      const pauseChase=!!(s.menu&&(s.chase||s.rush||s.searching));
-      Sound.tick(dt,pauseChase,tv);renderer.paint(s);update()
+      const pauseChase=!!(s.menu&&(s.chase||s.rush||s.searching||s.tag31));
+      Sound.tick(dt,pauseChase,tv,s);renderer.paint(s);update()
     }
     requestAnimationFrame(run)
  }
@@ -189,11 +190,8 @@
 
    else if(s.board){
      let b=s.board;
-     if(b.type.startsWith('star'))game.boardKey(Star26.hit(s,...pt));
-     else if(b.type==='august26')game.boardKey(pt[0]<269?'left':b.i===2?'ok':'right');
+     if(b.type==='august26')game.boardKey(pt[0]<269?'left':b.i===2?'ok':'right');
      else if(b.type==='diary26')game.boardKey(pt[0]<364?'left':'ok');
-     else if(b.type==='sunSketch')game.boardKey('ok');
-     else if(b.type==='sunClock')game.boardKey(pt[0]<542?'left':pt[0]>706?'right':'ok');
      else game.boardKey('ok')
    }
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}

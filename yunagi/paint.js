@@ -58,6 +58,7 @@ const Afterlight=(()=>{
     const d=s.dusk,k=s.fx?.kind,u=s.fx?.u||0;
     const {halo,box,line}=WindowArt.pen(g);
     if(m.key==='rose'){
+       g.save();g.translate(380,0);
        const a=k==='lift28'?Math.min(1,Math.max(0,(u-.12)*1.38)):d.unlatched?1:0;
        if(a<1){
          const bottom=115-R(79*a);box(337,36,45,6,'#291b1a');
@@ -74,6 +75,7 @@ const Afterlight=(()=>{
        }else halo(359,112,57,'#f5ac4e73');
 
        if(k==='invite25'||k==='inlay')halo(k==='invite25'?198:198+({sun:0,luna:-39,star:39}[s.fx.piece]),67,48+u*13,'rgba(255,221,149,'+Math.sin(u*PI)*.58+')')
+       g.restore();
     }
     if(m.key==='court'){
        const light=d.rescued?'#977c971c':'#ef894747';
@@ -90,9 +92,11 @@ const Afterlight=(()=>{
  function board(ctx,img,s,t){
    const k=s.fx?.kind,b=s.board?.type,u=s.fx?.u||0;
    if(k==='window25')WindowArt.board(ctx,img,s,t);
-   else if(k==='again25'){
+   else if(k==='breath31'){
+     WindowArt.board(ctx,img,s,t);Watcher.breath(ctx,img,u,s)
+   }else if(k==='again25'){
      WindowArt.board(ctx,img,{...s,fx:{u:0}},t);
-     Watcher.peek(ctx,img,u)
+     Watcher.peek(ctx,img,u,s)
    }else if(k==='song')ToyRoom.board(ctx,img,s,t);
    else if(['open25','seal25','etching25'].includes(k))Sunset.board(ctx,img,s,t)
  }

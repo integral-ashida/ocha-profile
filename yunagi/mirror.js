@@ -1,72 +1,67 @@
 'use strict';
-// 玄関と同じ木の色。手前の踏み板の角だけに光が残り、下の段ほど暗がりに溶ける。
+// 鏡の縁の奥。玄関の階段と同じ木目を一段ごとに切り出して、上へ行くほど段鼻を短くする。
 const mirrorSurfaces=new WeakMap();
 function drawMirrorDepth(g,images,s,t,o,sx,sy){
- let c=mirrorSurfaces.get(images);
- if(!c){
+ let panel=mirrorSurfaces.get(images);
+ if(!panel){
    const {width:w,height:h}=images.glass;
-   c=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(w,h);
-   c.width=w;c.height=h;
-   const f=c.getContext('2d');
-   const box=(x,y,a,b,color)=>{f.fillStyle=color;f.fillRect(x,y,a,b)};
-   const both=draw=>{
-     draw();
-     f.save();f.translate(w,0);f.scale(-1,1);draw();f.restore()
-   };
-   box(0,0,w,h,'#030307');
-   // 隅柱・梁。奥の一間は天井も見えない。
-   for(let i=0;i<3;i++){
-     const x=[10,14,17][i],beam=[11,18,23][i];
-     const timber=['#301f1b','#21161a','#100e12'][i],rim=['#533a29','#322221','#191318'][i];
-     box(x,beam,48-2*x,3,timber);box(x,beam+2,48-2*x,1,'#100b0f');
-     box(x+2,beam,41-2*x,1,rim);
-     both(()=>{
-       box(x,beam,3,53-beam,timber);box(x+2,beam+2,1,52-beam,rim);
-       box(x+1,beam+8,1,34-beam,'#110c1066');
-       box(x,beam+2,4,2,'#0f0a10');box(x,beam+2,4,1,rim)
-     })
+   panel=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(w,h);
+   panel.width=w;panel.height=h;
+   const c=panel.getContext('2d');c.imageSmoothingEnabled=false;
+   const fill=(x,y,a,b,color)=>{c.fillStyle=color;c.fillRect(x,y,a,b)};
+   const sym=fn=>{fn(false);c.save();c.translate(w,0);c.scale(-1,1);fn(true);c.restore()};
+   fill(0,0,w,h,'#06060d');
+   // 踊り場の脇から、青い夕方の光が一筋だけ入る。
+   fill(15,8,18,15,'#10101a');
+   fill(17,8,13,14,'#070710');
+   fill(19,10,10,10,'#0d0c15');
+   fill(26,9,3,11,'#364058');
+   fill(27,10,1,9,'#6a7790');fill(26,13,3,1,'#13141e');fill(26,16,3,1,'#1a1924');
+   fill(17,20,14,1,'#343042');fill(24,20,5,1,'#746879');
+   fill(17,21,14,1,'#17141f');fill(17,22,14,1,'#25202c');
+   // 蹴込みを真正面から。棚のような逆向きの影を作らず、踏み板の上辺に細い明かりを残す。
+   const y=[23,26,30,34,39,45,52,60,69];
+   const lip=['#665353','#755b50','#806252','#936f5b','#ab8569','#bf926d','#c49267','#d6a16f'];
+   for(let i=0;i<y.length-1;i++){
+     const x=16-Math.floor(i*.82),b=w-x*2,h=y[i+1]-y[i],t=y[i];
+     c.drawImage(images.stairs,4,15+i*9,38,9,x,t,b,h);
+     fill(x,t,b,h,'#22101a5d');
+     fill(x,t,b,1,lip[i]);
+     fill(x,t+1,b,1,'#170f14a8');
+     fill(x,t+h-1,b,1,'#100a10cb');
+     fill(x,t,3,h,'#10081176');fill(w-x-4,t,4,h,'#1008118c');
+     if(h>=5){
+       fill(x+5+i%3*3,t+2,4,1,'#b5774840');
+       fill(x+3,t+h-2,b-6,1,'#321a0e5e');
+       fill(x+4+i%4,t,2,1,'#5d433180');
+     }
    }
-   // 踏み板は一枚ずつ横木目。蹴込みと手すりは玄関の階段の意匠。
-   const ys=[32,34,36,39,43,48,54,61,69];
-   const edge=['#130f12','#201719','#39251e','#4d3326','#6c4c35','#8d6243','#ab7950','#c6935c'];
-   const board=['#08080b','#0e0b0f','#1f1413','#281916','#402820','#543623','#6e462d','#845633'];
-   for(let i=0;i<8;i++){
-     const y=ys[i],l=19-i,r=48-l,n=ys[i+1]-y;
-     box(l,y,r-l,n,'#0c080c');
-     box(l,y+1,r-l,n-1,board[i]);
-     if(n>2)box(l,y+1,r-l,1,'#0b080e67');
-     box(l,y+n-1,r-l,1,edge[i]);
-     if(n>4){
-       box(l+2,y+2,n+1,1,'#ecbc861e');
-       box(r-n,y+3,n-3,1,'#2e180e68');
-       box(l+1,y+n-2,n-1,1,'#c1875026');
-       box(23+i%4,y+n-2,6,1,'#170e132e')
+   // 鏡の左右に立つ低い親柱から、あがり口の上まで手摺を伸ばす。
+   sym(right=>{
+     for(let i=0;i<7;i++){
+       const x=10+i,y=46-5*i;
+       if(i%2===0){
+          const h=[19,0,15,0,12,0,8][i];
+          fill(x,y,2,h,'#281719');fill(x+1,y,1,h,right?'#815c41':'#6b4c38');
+          fill(x,y+h-2,2,1,'#311d1a')
+       }
+       fill(x-1,y,3,5,'#1b1117');
+       fill(x,y,1,5,right?'#9f7555':'#84583b');fill(x,y,1,1,'#b38a65')
      }
-     both(()=>{
-       box(l,y,2,n,'#130e12aa');
-       if(n>4)box(l+3,y+n-2,1,1,'#251915')
-     })
-   }
-   // 手すりは頭の位置よりも低くなる。親柱で鏡の手前を縁取る。
-   both(()=>{
-     for(let i=0;i<5;i++){
-       const x=10+i*2,y=27+i*2,b=[65,53,43,38,36][i];
-       if(b>y){box(x,y,2,b-y,'#291816');box(x+1,y,1,b-y,['#805335','#623f2c','#40291f','#2a1d19','#1b1314'][i])}
+     fill(15,13,2,9,'#483234');fill(16,13,1,9,'#635359');
+     fill(15,14,2,1,'#2a1920');fill(15,12,2,1,'#a08778');
+     fill(10,45,4,22,'#2a181b');fill(11,46,2,20,'#714329');fill(11,48,1,16,'#936035');
+     fill(10,41,3,4,'#57301f');fill(11,40,1,1,'#c38b55');fill(11,41,2,2,'#a77547');
+     for(let y of [45,50,63]){
+       fill(10,y,5,3,'#39221d');fill(10,y,5,1,'#ae7c4b');
+       fill(11,y,2,1,'#d09752')
      }
-     for(let j=0;j<10;j++){
-       const y=26+j;
-       box(10+j,y,2,3,'#140d12');
-       box(10+j,y,2,1,['#895b3f','#774e30','#6c432a','#503526','#472f20','#37251d','#2e1d19','#211717','#1a1214','#110d10'][j])
-     }
-     box(10,28,3,36,'#3d281f');box(11,37,1,23,'#71472d');box(12,31,1,31,'#241719');
-     for(const y of [25,31,58]){
-       box(10,y,4,3,'#492c1f');box(10,y,4,1,'#926339');
-       box(10,y+2,4,1,'#221514')
-     }
-     box(10,23,3,2,'#6d4326');box(11,23,2,1,'#ad7950');
    });
-   f.globalCompositeOperation='destination-in';f.drawImage(images.glass,0,0);
-   mirrorSurfaces.set(images,c)
+   const shadow=c.createLinearGradient(0,10,0,65);
+   shadow.addColorStop(0,'#0a08174a');shadow.addColorStop(.49,'#0a061524');shadow.addColorStop(1,'#29131a00');
+   fill(0,0,w,h,shadow);
+   c.globalCompositeOperation='destination-in';c.drawImage(images.glass,0,0);
+   mirrorSurfaces.set(images,panel)
  }
- g.drawImage(c,sx,sy)
+ g.drawImage(panel,sx,sy)
 }

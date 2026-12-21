@@ -87,17 +87,92 @@ function stageRenderer(canvas,images,create,layer=null){
    })
  }
 
+ // ひとやすみの見開き。見たことのある扉にだけ部屋の名前を添える。
+ function bearings29(s){
+   const m=House.rooms[s.room],p=s.kids[0],entry=s.dusk.entry29;
+   if(!m||!p)return;
+   const L=82,H=223+s.menu.rows.length*79,T=Math.round((936-H)/2),W=530,c=L+W/2;
+   panel(L,T,W,H);
+   word(m.name,c,T+76,[...m.name].length>12?31:36,gold);rule(c,T+106,194);
+   const zones=m.zones||[[0,96,m.w,m.h]],scale=Math.min(404/m.w,210/(m.h-96),1.50);
+   const x0=Math.round(c-scale*m.w/2),y0=Math.round((T+H/2)-scale*(m.h-96)/2);
+   ctx.save();ctx.translate(x0,y0);ctx.scale(scale,scale);ctx.translate(0,-96);
+   ctx.beginPath();
+   for(const [x,y,r,b] of zones)ctx.rect(x,y,r-x,b-y);
+   ctx.lineWidth=3/scale;ctx.strokeStyle='#a38a68';ctx.stroke();
+   ctx.fillStyle='#202128';ctx.fill();ctx.clip();
+   // 輪郭と床材。隣の部屋、アイテム、未確認の通り道のマークは描かない。
+   for(let i=0;i<m.w+m.h;i+=8/scale){
+     ctx.beginPath();ctx.strokeStyle='#ccb38916';ctx.lineWidth=1/scale;
+     ctx.moveTo(i,96);ctx.lineTo(i-m.h,m.h+96);ctx.stroke()
+   }
+   const obstacle=(x,y,w,h)=>fill(x,y,w,h,'#0e0f14');
+   ctx.restore();
+   const X=u=>x0+u*scale,Y=v=>y0+(v-96)*scale;
+   const previous=entry?.room===s.room&&House.rooms[entry.from];
+   function pin(x,y){
+      ctx.save();ctx.beginPath();ctx.arc(x,y,11,0,2*Math.PI);
+      ctx.lineWidth=2;ctx.strokeStyle='#ffc09a';ctx.stroke();ctx.fillStyle='#8e3836';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fillStyle='#fff0cb';ctx.fill();ctx.restore()
+   }
+   const exits=m.items.filter(o=>o.to);
+   const previousGate=previous&&exits.filter(o=>o.to===entry.from)
+      .sort((a,b)=>Math.hypot(a.x-entry.x,a.y-entry.y)-Math.hypot(b.x-entry.x,b.y-entry.y))[0];
+   const tags=[], abbrev={foyer:'玄関',passage:'鏡の廊下',spine:'渡り廊下',rose:'回廊',basin25:'子守部屋',watch25:'寝室',
+      time25:'雨の昇降口',sunPorch31:'迎え廊下',court:'子供部屋前',lane26:'東廊下',watchRoom26:'のぞき窓',porch25:'風の間',dressing25:'鏡台',arch26:'窓廊下',duty:'小部屋',kiln27:'工房'};
+   for(const o of exits){
+      if(o!==previousGate&&!s.dusk.doors30?.[s.room+'/'+o.to+'/'+(o.pair||'')])continue;
+      const dst=House.rooms[o.to],name=abbrev[o.to]||dst.name.split('　').pop();
+      const label=o.pair?name+'・'+(o.pair==='west'?'西':'東'):dst.floor!==m.floor&&dst.name.includes('　')?dst.name.slice(0,2)+' '+name:name;
+      const x=X(o.x), y=Y(o.side?o.y:o.exit?m.h:96);
+      const bottom=o.exit||o.side&&(o.side==='right'?m.key!=='lane26':m.key==='court'||m.key==='time25');
+      const width=26*[...label].length+16;
+      tags.push({label,x,y,width,bottom:!!bottom,here:o===previousGate});
+   }
+   ctx.save();ctx.lineWidth=1.5;
+   for(const bottom of [true,false]){
+      const labels=tags.filter(tag=>tag.bottom===bottom).sort((a,b)=>a.x-b.x);
+      const base=bottom?Y(m.h)+46:Y(96)-28;
+      let edge=L+23;
+      for(const tag of labels){
+         tag.cx=Math.max(edge+tag.width/2,tag.x);edge=tag.cx+tag.width/2;
+      }
+      edge=L+W-23;
+      for(let j=labels.length-1;j>=0;j--){
+         const tag=labels[j];
+         tag.cx=Math.min(edge-tag.width/2,tag.cx);edge=tag.cx-tag.width/2;
+      }
+      for(const {label,x,y,cx,here} of labels){
+         const ink=here?'#9ddbee':'#dfcba2';
+         ctx.strokeStyle=ink;ctx.beginPath();ctx.moveTo(x,y);
+         const bend=bottom?Y(m.h)+9:Y(96)-9;
+         ctx.lineTo(x,bend);ctx.lineTo(cx,bottom?base-25:base+8);ctx.stroke();
+         diamond(x,y,6,ink);word(label,cx,base,26,ink);
+      }
+   }
+   ctx.restore();
+   if(previous&&!previousGate)diamond(X(entry.x),Y(entry.y),8,'#8fcfdd');
+   pin(X(p.x),Y(p.y));fill(L+50,T+H-122,W-100,1,'#a7956d69');
+   pin(L+76,T+H-85);word('現在地',L+103,T+H-76,27,cream,'left');
+   if(previous){diamond(L+76,T+H-41,8,'#8fcfdd');word(previous.name.split('　').pop()+'から',L+103,T+H-32,26,'#c6d3da','left')}
+ }
+
+
  function menu(s){
    if(s.menu.layout==='bag')return Pocket.paint(ctx,images,create,s,boxes);
    if(s.menu.layout==='records')return records(s);
    let m=s.menu,top=590,step=80;
    if(m.title&&m.rows.length===6){top=539;step=56}
    const rest=m.layout==='rest',gap=rest?48:0;
+   const guide=rest&&s.room&&s.dusk&&!s.chase&&!s.searching&&!s.rush;
+   const ctr=guide?901:C;
    if(!m.title){
      fill(0,0,1248,936,rest?'#07081299':'#0c0e135f');
      step=rest?79:76;
      const h=175+m.rows.length*step+gap,y=Math.round((936-h)/2),w=rest?550:754;
-     panel(C-w/2,y,w,h);word(m.name,C,y+74,42,gold);rule(C,y+106,w/2-65);
+     if(guide)bearings29(s);
+     const span=guide?530:w;
+     panel(ctr-span/2,y,span,h);word(m.name,ctr,y+74,42,gold);rule(ctr,y+106,span/2-65);
      top=y+183;
    }
    ctx.save();ctx.shadowBlur=7;ctx.shadowColor='#050504';ctx.shadowOffsetY=3;
@@ -105,12 +180,12 @@ function stageRenderer(canvas,images,create,layer=null){
      // 余白を行として扱わない。クリック判定も文字と同じ位置にずらす。
      let y=top+step*i+(i?gap:0),sel=i===m.index,size=m.title?46:([...name].length>14?31:39);
      const bw=m.title?462:rest?500:718;
-     boxes.push([C-bw/2,y-53,bw,step-2]);
+     boxes.push([ctr-bw/2,y-53,bw,step-2]);
      if(sel){
        const rr=(m.title?161:rest?192:303)+Math.sin(s.t*3)*3;
-       diamond(C-rr,y-14,7,gold);diamond(C+rr,y-14,7,gold)
+       diamond(ctr-rr,y-14,7,gold);diamond(ctr+rr,y-14,7,gold)
      }
-     word(name,C,y,size,off?'#ac9f938e':sel?'#ffe4aa':cream)
+     word(name,ctr,y,size,off?'#ac9f938e':sel?'#ffe4aa':cream)
    });ctx.restore()
  }
  const names=['あかり','てる','さな'];
@@ -286,7 +361,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v28',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v31',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);

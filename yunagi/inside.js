@@ -45,18 +45,21 @@ function interior(images,create,person){
    rect(h,10,10,1,55,'#26202dbb');rect(h,37,10,1,55,'#26202dbb')
  }
  function reflect(g,s,sx,sy,o,floor){
-   const p=s.kids[0],plane=o.y-6,cx=Math.round(p.x)-sx,base=2*plane-Math.round(p.y)-sy;
+   const plane=o.y-6;
    v.clearRect(0,0,lens.width,lens.height);
    v.save();v.translate(-sx,2*plane-sy);v.scale(1,-1);v.drawImage(floor,0,0);v.restore();
    rect(v,0,0,48,80,'#26303f60');
-   if(p.y>plane&&cx>-6&&cx<54&&base>7){
-     const row={up:0,down:3,left:2,right:1}[p.dir];
-     const col=p.go?[0,1,2,1][Math.floor(p.distance/7)%4]:1;
-     rect(v,cx-8,base-2,16,4,'#100d1750');rect(v,cx-5,base-1,10,2,'#150f187f');
-     v.save();v.globalAlpha=.93;v.translate(cx,base);
-     v.scale(-1,1);
-     v.drawImage(images.akari,col*32,row*32,32,32,-16,-31,32,32);
-     v.restore()
+   for(const p of s.kids.slice().sort((a,b)=>b.y-a.y)){
+      const cx=Math.round(p.x)-sx,base=2*plane-Math.round(p.y)-sy;
+      if(p.y<=plane||cx<=-6||cx>=54||base<=7||!p.alpha)continue;
+      const row={up:0,down:3,left:2,right:1}[p.dir];
+      const col=p.go?[0,1,2,1][Math.floor(p.distance/7)%4]:1;
+      const sheet=p.id===1?(s.dusk?.returned?images.teru:images.bareTeru):(s.dusk?.changed?images.noPin26:images.akari);
+      v.save();v.globalAlpha=.93*p.alpha;
+      rect(v,cx-8,base-2,16,4,'#100d1750');rect(v,cx-5,base-1,10,2,'#150f187f');
+      v.translate(cx,base);v.scale(-1,1);
+      v.drawImage(sheet,col*32,row*32,32,32,-16,-31,32,32);
+      v.restore()
    }
    v.drawImage(silver,0,0);
    v.save();v.globalCompositeOperation='destination-in';v.drawImage(images.glass,0,0);v.restore();
@@ -186,7 +189,7 @@ function interior(images,create,person){
      box(0,96,w,h,'#14101e50');
      glow(g,79,251,111,'#66513828')
    }
-   if(key==='paddock27'){
+   if(key==='orangery27'){
       const {rand,line,dot}=WindowArt.pen(g);
       for(const [x,y,r,n] of [[65,117,40,45],[117,198,42,40],[97,157,16,7],[196,118,17,6]]){
         for(let j=0;j<n;j++){
@@ -217,7 +220,11 @@ function interior(images,create,person){
    g.restore();
    }
    facingWall(L,R,0);
+   if(key==='desk26'){
+      facingWall(0,228,0);facingWall(228,314,72)
+   }
    if(key==='spine')facingWall(0,L,171);
+   if(key==='orangery27')facingWall(448,733,0);
    for(const o of m.items.filter(k=>k.exit)){
      const x=o.x,b=o.w;
      if(key==='passage')continue;
@@ -231,6 +238,7 @@ function interior(images,create,person){
        box(x+b*a-3,h-11,7,29,'#1d141d');box(x+b*a-3,h-12,7,9,'#603b2b');box(x+b*a-2,h-12,5,1,'#e0b27b')
      }
    }
+   if(key==='rose'||key==='desk26')Gallery29.build(g,images,m);
    // 柔らかい色調の環境光
    const lightmap=create(w,h+28),a=lightmap.getContext('2d');
    let vertical=a.createLinearGradient(0,0,0,h+28);
@@ -240,6 +248,7 @@ function interior(images,create,person){
      let sh=a.createRadialGradient(w*.5,h*.49,w*.18,w*.5,h*.49,Math.hypot(w,h)*.56);
      sh.addColorStop(0,'#0a102000');sh.addColorStop(1,'#0804148b');rect(a,0,0,w,h+28,sh)
    }
+   if(key==='court'||key==='arch26')Passage31.room(g,images,m,a);
    return {floor:c,lightmap}
  }
  function spark(g,x,y,t){
@@ -306,34 +315,68 @@ function interior(images,create,person){
      rect(g,x-w,y+j,2*w,1,'rgba(183,205,251,'+((36-j)*.009)+')')
    }
  }
+ function latch31(g,o,s){
+   const fx=s.fx?.kind==='replyDoor31',u=fx?s.fx.u:s.dusk.eastOpen?1:0;
+   const phase=(a,b)=>clamp((u-a)/(b-a),0,1);
+   const peak=phase(.19,.203)*(1-phase(.203,.26)),open=phase(.455,.591);
+   const tilt=Math.round(peak*2),x=o.x+tilt,y=o.y;
+   if(peak)glow(g,x-12,y-35,19,'#ffcb9467');
+   if(peak)g.drawImage(images.oakDoor,x-23,y-82);
+   if(!open)return;
+   g.save();g.globalAlpha=open;
+   // 戸の隙間から漏れる明かりが伸びる。向こうにいる子の両足が一瞬だけ光を遮る。
+   const width=Math.round(4*open);
+   rect(g,x-16,y-71,width,68,'#ffcb8599');
+   rect(g,x-16,y-71,1,68,'#fff5c9');
+   rect(g,x-16,y-3,32,2,'#efbc77');
+   const foot=phase(.59,.82);
+   for(let j=0;j<34*open;j++){
+      const light=.56*(1-j/34)**2;
+      rect(g,x-16-j*.38,y-1+j,32+Math.round(j*.32),1,'rgba(253,194,115,'+light+')');
+      if(foot<1)for(let i of [-1,1]){
+         const start=i>0?Math.max(foot-.18,0):foot;
+         const dx=Math.round((5+j*.12)*i-start*42-j*.22);
+         if(dx> -15-j*.38)rect(g,x+dx-2,y-1+j,5+Math.round(j*.08),1,'rgba(10,6,15,'+light+')')
+      }
+   }
+   glow(g,x-13,y-16,38,'#ffca8039');g.restore()
+ }
  function render(g,s,t){
-   if(s.peekRoom)s={...s,room:'basin25',kids:[],cam:{x:120,y:133},peekRoom:false};
+   if(s.fx?.kind==='replyDoor31')s={...s,room:'loft26',kids:[],cam:{x:277,y:130}};
+   
    const m=House.rooms[s.room];
    if(!cache.has(m.key))cache.set(m.key,build(m));
    const {floor,lightmap}=cache.get(m.key);
    // 廊下を左へ戻るときも玄関ホールと同じ位置でカメラを止める。
    const left=m.key==='hall'?(House.rooms.foyer.w-W)/2:-9;
    const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,left,m.w-W+9));
-   const y=m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
+   const y=m.key==='court'?Math.round(clamp((s.cam.y-175)*.32,-7,36)):m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,m.shadow?'#040409':'#08080c');g.drawImage(floor,0,0);
-   // 鏡を降りた直後に見えるのは、母屋の階段と同じ踏み板。戻る時は板張りの床だけになる。
+   // 鏡の階段を上りきると、背後の段が陰に溶けていく。
    if(m.key==='passage'&&!s.dusk?.crossed){
      const o=m.items.find(it=>it.to==='foyer');
      if(o){
-       const a=images.stairs;
-       g.drawImage(a,0,a.height-29,a.width,29,o.x-23,o.y-7,46,29)
+       g.save();
+       if(s.fx?.kind==='landing29')g.globalAlpha=1-clamp((s.fx.u-.54)/.44,0,1);
+       g.drawImage(images.landing,o.x-23,o.y-22);
+       g.restore()
      }
    }
    if(m.key==='spine')Afterlight.cross(g,images,s,t);
 
+   if(m.key==='arch26'||m.key==='court')Passage31.under(g,s,t,m,x,y);
+   if(m.key==='rose')Gallery29.under(g,s,t,m,images);
+   Moon26.under(g,images,s,t,m);
    Thresholds.under(g,images,s,t,m);
-   let personStack=s.fx?.kind==='poison'||['fifthMeal','crush26'].includes(s.fx?.kind)?[]:[...s.kids];
+   let personStack=s.fx?.kind==='caught31'&&s.fx.u>.37||s.fx?.kind==='poison'||['fifthMeal','crush26'].includes(s.fx?.kind)?[]:[...s.kids];
+   if(m.key==='arch26'&&s.trace31?.echo)personStack.push(s.trace31.echo);
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
-   const floorY=o=>o.stair||o.flat?0:o.y;
+   const floorY=o=>o.stair||o.flat||o.id==='mirror'&&s.fx?.kind==='climb29'?0:o.y;
    const sorted=m.items.filter(o=>!o.exit&&House.active(o,s)).concat(personStack).sort((a,b)=>floorY(a)-floorY(b));
    for(const o of sorted){
      if(Math.abs(o.x-(x+W/2))>W/2+Math.max(90,o.w||0)+10)continue;
      if(!o.key){
+       if(o.reflection31){Passage31.figure(g,images,o);continue}
        if(o.id===0&&((s.fx?.kind==='oil27'&&s.fx.u>.49)||(s.fx?.kind==='pinch27'&&s.fx.u>.516)))continue;
        if(o.id===0&&s.fx?.kind==='worm26'&&s.fx.u>=.34)continue;
        if(o.id===0&&s.fx?.kind==='maw27')continue;
@@ -348,13 +391,14 @@ function interior(images,create,person){
      if(o.art){
         if(WinterGarden27.prop(g,images,s,t,o))continue;
         g.save();
+        if(Passage31.object(g,s,t,o,images)){g.restore();continue}
         if(s.hitToy?.id===o.id&&t-s.hitToy.at<.32)g.translate(0,-Math.round(4*Math.sin(Math.PI*(t-s.hitToy.at)/.32)));
-        for(const artist of [August28,Dawn27,Pearl27,Star26,Sun26,Moon26,Fourth26,WindowArt,Eclipse,Sunset,Afterlight]){
+        for(const artist of [Gallery29,August28,Dawn27,Star26,Sun26,Moon26,Fourth26,WindowArt,Eclipse,Sunset,Afterlight]){
           if(artist.prop(g,images,s,t,o))break
         }
         g.restore();continue
      }
-     if(m.key==='east'&&o.id==='portrait'&&s.dusk.callDone){Atelier.prop(g,images,s,t,{...o,id:'missingWoman'});continue}
+     if(m.key==='east'&&o.id==='portrait'&&s.dusk.callDone){Atelier.prop(g,images,s,t,o);continue}
      if(o.seat!=null){SupperArt.seat(g,images,s,t,o);continue}
      if(o.plate!=null)continue;
      if(o.id==='cap'){
@@ -375,6 +419,8 @@ function interior(images,create,person){
        const ratio={shelf:.83,sofa:.79,pew:.72,gram:.74,chest:.79,stool:.78}[o.key];
        const w=Math.round(img.width*ratio),h=Math.round(img.height*ratio);
        g.drawImage(img,o.x-(w>>1),o.y-h,w,h);
+     }else if(m.key==='arch26'&&o.x>=572){
+        g.save();g.translate(sx+img.width,sy);g.scale(-1,1);g.drawImage(img,0,0);g.restore()
      }else g.drawImage(img,sx,sy);
      // 父の書斎だけ、散歩に出た五時半で止まった針。玄関は元の時計。
      if(o.id==='fatherClock'){
@@ -387,7 +433,8 @@ function interior(images,create,person){
      if(o.id==='sick'&&s.fx?.kind==='follow')Hallway.door(g,images,s,t);
      
      if(m.shadow&&o.key==='oakDoor'){
-        if(m.key==='orangery27'||m.key==='wheel27')WinterGarden27.gate(g,s,t,o);
+        if(m.key==='orangery27')WinterGarden27.gate(g,s,t,o);
+        if(m.key==='loft26'&&o.to==='porch25')latch31(g,o,s);
         const state=s.fx?.kind;
         // 扉に小さな七宝のプレート。食堂はフォークとナイフ、応接間は肘掛け椅子。
         if(o.id==='supper'||o.id==='parlor'){
@@ -426,9 +473,14 @@ function interior(images,create,person){
        g.drawImage(images.hem,o.x-6,o.y-15)
      }
      if(o.key==='mirror'&&key==='mirror'){
+       if(o.id==='mirror31'){
+          const q=s.trace31?.mirror;
+          reflect(g,q?{...s,kids:[q],dusk:{}}:s,sx,sy,o,floor);
+          continue
+       }
        reflect(g,s,sx,sy,o,floor);
        if(s.dusk?.open)drawMirrorDepth(g,images,s,t,o,sx,sy);
-       else if(s.dusk?.called)spark(g,o.x+5,o.y-21,t)
+       else if(s.dusk?.called&&!s.dusk.escaped27)spark(g,o.x+5,o.y-21,t)
      }
 
      if(o.key==="floorlamp"&&seen%2)glow(g,o.x,o.y-43,68,"#ffcf7099");
@@ -451,24 +503,26 @@ function interior(images,create,person){
    }
    if(s.room==='east'||s.room==='upper'||s.room==='vest'||s.room==='pantry')Hallway.floor(g,images,s,t);
    g.drawImage(lightmap,0,0);
-   if(m.shadow)nightLight(g,s,t,m,x,y);
+   if(m.shadow&&m.key!=='arch26')nightLight(g,s,t,m,x,y);
    if(m.floor===2)WinterGarden27.over(g,images,s,t,m);
-   if(m.key==='foyer'&&s.fx?.kind==='sunken'){
+   if(m.key==='foyer'&&['sunken','climb29'].includes(s.fx?.kind)){
      const v=g.createRadialGradient(104,73,21,104,73,172);
      v.addColorStop(0,'#0a040700');v.addColorStop(.32,'#130b1a68');v.addColorStop(1,'#06050bf2');
-     g.save();g.globalAlpha=1-s.fx.u;rect(g,x,y,W,H,v);g.restore()
+     g.save();g.globalAlpha=s.fx.kind==='climb29'?s.fx.u:1-s.fx.u;rect(g,x,y,W,H,v);g.restore()
    }
    if(m.floor>=3)Afterlight.over(g,images,s,t,m,spark);
    if(!m.shadow)for(let i=0;i<11;i++){
       const px=(i*131+t*3)%m.w,py=(i*23+Math.cos(t*.6+i)*6)%m.h;
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
-   if(m.floor>=3)for(const v of [Pearl27,Star26,Sun26,Moon26,Fourth26]){g.save();v.over(g,images,s,t,m,x,y);g.restore()}
+   if(m.floor>=3)for(const v of [Star26,Sun26,Moon26,Fourth26]){g.save();v.over(g,images,s,t,m,x,y);g.restore()}
    g.save();Worm26.over(g,images,s,t,m,x,y);g.restore();g.save();Peril26.over(g,images,s,t,m,x,y);g.restore();
    if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
+   if(m.key==='rose')Gallery29.over(g,s,t,m);
    g.save();August28.over(g,images,s,t,m,x,y);g.restore();
    g.save();Dawn27.over(g,images,s,t,m,x,y);g.restore();
+   if(m.key==='arch26'||m.key==='court')Passage31.over(g,s,t,m,x,y);
    if(s.notice>0){
       // 床・人物と同じドット幅。最初だけ数ドット跳ねて、頭の上で静止。
       const a=s.kids[0],cx=Math.round(a.x),cy=Math.round(a.y)-50+
@@ -484,3 +538,128 @@ function interior(images,create,person){
  }
  return render
 }
+
+
+// 三階の回廊。吹き抜けを囲む床と、その下の小さな窓。
+const Gallery29=(()=>{
+ const {pen,tile}=WindowArt,{sin,cos,round:R,PI}=Math;
+ const ink='#0b0916',warm='#e5b980';
+ const ease=(t,a,b)=>{const p=Math.min(1,Math.max(0,(t-a)/(b-a)));return p*p*(3-2*p)};
+ function post(g,x,y,h,lit=false){
+    const {box,line,dot,disc}=pen(g);
+    for(let [k,c] of [[-2,ink],[-1,lit?'#b08053':'#705553'],[0,'#4a3331'],[1,'#211722'],[2,ink]]){
+      box(x+k,y-h,1,h,c);if(k===-1)box(x+k,y-h+3,1,2,warm)
+    }
+    for(let v of [y-3,y-h+4]){box(x-3,v,7,3,ink);line(x-2,v+1,x+1,v+1,'#765340')}
+    if(lit){disc(x,y-h-3,4,ink);disc(x,y-h-3,3,'#ae7442');disc(x+1,y-h-2,2,'#613328');dot(x-1,y-h-4,'#f8de95')}
+ }
+ function rail(g,l,r,y){
+    const {box,line}=pen(g);
+    for(let i=l;i<=r;i+=9)post(g,i,y,18,false);
+    box(l-3,y-21,r-l+7,6,ink);box(l-2,y-20,r-l+5,3,'#633d30');
+    line(l-2,y-20,r+2,y-20,'#ab815a');box(l-2,y-1,r-l+4,3,'#221623');
+    for(let x=l;x<=r;x+=72)post(g,x,y+1,24,true)
+ }
+ function carpet(g){
+   const {box,line,rand}=pen(g);
+   g.save();g.beginPath();for(const [x,y,w,h] of [[46,143,53,186],[46,278,606,51],[589,159,62,182]])g.rect(x,y,w,h);g.clip();
+   box(0,120,662,225,'#220e2055');
+   box(47,143,51,150,'#432036');box(47,279,604,48,'#432036');box(590,159,60,182,'#432036');
+   for(let [d,c] of [[0,'#160e1e'],[2,'#70433d'],[4,'#332033'],[6,'#a56f476f'],[7,'#a56f4744']]){
+     line(46+d,146,46+d,327-d,c);line(97-d,146,97-d,279+d,c);
+     line(46+d,327-d,590+d,327-d,c);line(97-d,279+d,650-d,279+d,c);
+     line(590+d,327-d,590+d,341,c);line(650-d,159+d,650-d,341,c);line(590+d,159+d,590+d,279+d,c);
+     line(590+d,159+d,650-d,159+d,c);line(46+d,143+d,97-d,143+d,c)
+   }
+   for(let j=0;j<10500;j++)box(rand()*652,139+rand()*204,1+rand()*3,1,j%2?'#c0835a1c':'#10061b31');
+   for(const [x,y,W] of [[46,144,51],[590,160,60]])for(let j=x+1;j<x+W;j+=2)line(j,y,j,y+1+rand()*3,'#c7917287');
+   g.restore()
+ }
+ function build(g,img,m){
+    const {rand,box,fill,edge,line,oval,disc,dot,gradient,halo}=pen(g);
+    if(m.key==='desk26'){
+        halo(147,112,107,'#655b493d');
+        for(let j=0;j<193;j++){
+           const x=155+rand()*92-46,y=124+rand()*89;
+           if((x-154)**2+(y-160)**2<1890)line(x,y,x+rand()*4,y+rand()*3-1,j%3?'#b18d5d4e':'#13111e75')
+        }
+        for(let x of [226,310]){
+          box(x-3,4,7,96,'#130e19');box(x-2,7,4,87,'#5a3f33');line(x-2,7,x-2,94,'#92684d')
+        }
+        return
+    }
+    carpet(g);
+    // 吹き抜けの下の階だけが、ひと足先に夜になっている。
+    g.save();g.beginPath();g.rect(146,204,289,61);g.rect(310,186,125,79);g.clip();
+    box(146,182,290,91,gradient(0,199,0,270,['#060413','#10142c','#171b33','#030410']));
+    for(let i=0;i<260;i++){
+       let x=148+rand()*288,y=190+rand()*68;box(x,y,4+rand()*22,1,rand()>.5?'#adaad90d':'#0000182e')
+    }
+    for(let i=0;i<5;i++){
+       const x=167+i*62;box(x-3,196,45,54,'#070718');
+       for(let a=0;a<3;a++){let xx=x+13*a;
+         box(xx,201,11,43,gradient(0,200,0,240,['#364773','#151b40','#1b2345']));
+         for(let b of [213,228,235])line(xx,b,xx+10,b,'#09091c')
+       }
+       fill([x,249,x+34,249,x+9,269,x-16,269],'#4d578338');
+       for(let j=0;j<19;j++)box(x+rand()*37,234-rand()*12,3,8,'#08091a6b')
+    }
+    g.restore();
+    rail(g,149,310,202);rail(g,311,430,183);
+    post(g,310,199,33,true);
+    for(let x of [145,434]){
+        for(let y=196;y<267;y+=12)post(g,x,y,14);
+        box(x-2,184,5,83,ink);box(x-1,185,2,80,'#876449')
+    }
+    for(let x of [332,409,441,497]){
+      box(x-3,5,7,92,ink);box(x-2,6,5,88,'#443042');line(x-2,7,x-2,93,'#7a5850')
+    }
+    // 東に落ちる光。窓のない部屋へはすき間から届く。
+    for(let j=0;j<75;j++)box(789-j,159-j*.21,1,28+j*.36,'rgba(255,174,68,'+(.19*(1-j/75))+')');
+    for(let y of [142,204])post(g,780,y,17,true);
+ }
+ function prop(g,img,s,t,o){return o.id==='balcony29'}
+ function under(g,s,t,m,images){
+   const {edge,line,oval,box,halo,fill,dot,rand,gradient}=pen(g),d=s.dusk;
+   const a=s.below30,p=s.kids[0];
+   if(!d.star&&!d.spill31&&!(d.sunSet&&d.lunaSet)&&p.y>255&&p.x>=136&&p.x<=450){
+      const xx=R(Math.min(418,Math.max(162,a?.x??p.x))),yy=259;
+      const row=d.rail29?0:({left:1,right:2,down:0}[a?.dir]??0),col=row?[0,1,2,1][Math.floor((a.step||0)/6)%4]:1;
+      g.save();g.imageSmoothingEnabled=false;
+      g.globalAlpha=(d.rail29?.92:.69)*Math.min(1,(p.x-136)/25,(450-p.x)/25);
+      g.drawImage(images.akari,col*32,row*32,32,32,xx-14,yy-28,28,28);
+      if(!row&&d.rail29){
+        box(xx-4,yy-18,3,3,'#271724');box(xx+2,yy-18,3,3,'#271724');
+        box(xx-3,yy-17,1,1,'#dca35a');box(xx+3,yy-17,1,1,'#dca35a');
+        line(xx-7,yy-22,xx-3,yy-20,'#ff543d')
+      }
+      g.restore()
+   }
+   rail(g,146,434,265);
+   if(d.rail29&&d.star){line(282,245,289,248,'#b82628');line(282,244,289,247,'#eb603e');dot(282,244,'#fff599')}
+   for(let x of [469,778]){
+      if(x===469){halo(x,11,24,'#c6e8fd44');oval(x,12,6,6,'#a8d8ff');oval(x+3,10,6,6,'#231b29')}
+      else {halo(x,111,27,'#f4a44755');oval(x,111,6,6,'#c1873b');line(x,111,x-3,107,ink);line(x,111,x+4,110,ink)}
+   }
+ }
+ function over(g,s,t,m){
+   if(m.key!=='rose')return;
+   const {box,line,edge,disc,halo,fill,gradient,dot,oval}=pen(g),f=s.fx,d=s.dusk;
+   if(d.star||d.spill31)return;
+   // 西窓へ伸びる二色の光。階段の開放後は消える。
+   for(let i=0;i<2;i++){
+     const id=i?'sun':'luna';if(!d[id+'Set'])continue;
+     const k=f?.kind==='inlay'&&f.piece===id?ease(f.u,0,.96):1;
+     const x=i?578:539,y=i?37:65,X=i?250:150,c=i?'#ffc260':'#82d4ff';
+     g.save();g.globalAlpha=(d.starReady?.28:.64)+.06*sin(t*1.3+i);
+     g.beginPath();g.rect(x-(x-X+16)*k,0,550,124);g.clip();
+     fill([x,y-2,x,y+2,X,52,X,28],gradient(x,0,X,0,[c+'48',c+'23',c+'2e',c+'60']));
+     for(let j=0;j<23;j++){
+       const v=(j*.382+t*.037)%1;
+       dot(x+v*(X-x),y+(40-y)*v+sin(t+j*5)*7*v,c+'aa')
+     }
+     halo(X,38,34,c+'39');g.restore()
+   }
+ }
+ return {build,prop,under,over}
+})();
