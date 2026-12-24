@@ -262,50 +262,6 @@ const Sunset=(()=>{
    g.drawImage(tile(g,'sill',320,236,carvedFrame),0,0);
    if(!open&&spread>.35)halo(122,126,120,'#ffd17037')
  }
- function roundGlass(g,x,y,r,reversed=false){
-   const {box,line,frame,oval,stud,grad,halo,star}=brush(g);
-   const w=M(1,R(r*.14)),h=R(r*2.55);
-   for(let n of [0,1,2]){
-     const c=[dusk,brass,shine][n],width=M(1,w-n);
-     box(x-width,y+r-2,width*2+1,h-r,c);
-     oval(x,y+h-2,width+1,width+2,c);
-     oval(x,y+r*1.2,width+2,width,c)
-   }
-   const colors=[shade,brass,shine,wine,gold,'#28192a'];
-   const count=N(6,F(r*.46));
-   for(let k=0;k<count;k++)oval(x,y,r-k,r-k,colors[k]);
-   if(!reversed){
-     const w=r-count;
-     oval(x,y,w,w,grad(x-w,y-w,x+w,y+w,'#77637c','#ebf8ff','#a2aaca','#544259','#5d556e'));
-     line(x-.68*w,y+.3*w,x+.32*w,y-.68*w,'#e4ffff',M(1,R(.16*w)));
-     line(x-.21*w,y+.61*w,x+.6*w,y-.21*w,'#e7f8ffaf');
-     star(x+R(.44*w),y-R(.46*w),M(1,R(w*.26)),shine)
-   }else{
-     oval(x,y,r-count,r-count,grad(x,y-r,x,y+r,'#67323f','#943839','#351622'));
-     for(let i=0;i<8;i++){
-       const z=i*PI/4;
-       const t=(r-count-2),cx=x+K(z)*t,cy=y+S(z)*t;
-       line(x,y,cx,cy,'#b0553e',2);line(x,y,cx,cy,'#dda959')
-     }
-     stud(x,y,7,'#702038')
-   }
- }
- function table(g,x,y,s){
-   const {box,line,oval,dot,rnd,grad,halo,star}=brush(g);
-   for(let n of [-1,1]){
-     box(x+n*14-2,y-11,5,12,shade);box(x+n*14-1,y-11,3,10,bark);dot(x+n*14-1,y-2,brass)
-   }
-   box(x-18,y-13,36,9,shade);box(x-15,y-11,30,5,wine);box(x-14,y-9,28,2,bark);box(x-1,y-10,3,2,gold);
-   box(x-19,y-15,38,5,shade);box(x-18,y-14,36,3,brass);box(x-18,y-12,36,2,wine);
-   if(s.dusk.mirror25){oval(x-3,y-14,6,1,'#f8d5a868');box(x+3,y-14,7,1,'#f8d5a868')}
-   if(!s.dusk.mirror25){
-     halo(x-4,y-18,15,'#ffcd7144');g.save();g.translate(x-4,y-21);g.rotate(-.92);
-     roundGlass(g,0,0,7);g.restore();
-     const w=R(2+S(s.t*2)*2);star(x-8,y-26,w,'#fff2b4')
-   }
- }
-
- // 姿見。床板の消失点を鏡の内側だけに置き、誰もいない奥行きが見えるようにする。
  const mx=173;
  function room(g){
    const {box,grad,halo,line,dot,rnd,frame}=brush(g);
@@ -413,38 +369,6 @@ const Sunset=(()=>{
    }
    g.restore()
  }
- function stand(g,x,y){
-   const {box,grad,oval,stud,rhomb,line}=brush(g);
-   oval(x+1,y+4,31,5,'#09061982');
-   box(x-11,y-47,22,43,shade);box(x-9,y-46,18,43,grad(x-9,0,x+9,0,wine,dusk,brass,bark,dusk));
-   for(let k of [0,3,10,41,44]){
-     box(x-16,y-47+k,32,6,shade);box(x-14,y-46+k,28,3,wine);box(x-14,y-46+k,28,1,brass)
-   }
-   for(let k of [-1,1]){box(x+10*k,y-61,2,14,brass);box(x+10*k-1,y-62,4,4,gold)}
-   box(x-20,y-50,40,5,shade);box(x-19,y-49,38,3,bark);box(x-18,y-50,36,2,brass);stud(x,y-24,6)
- }
- function crack(g,amount){
-   const {rnd,line,halo}=brush(g);
-   g.save();clip(g);
-   for(let n=0;n<14;n++){
-     let x=176,y=121,b=n*PI/7;
-     for(let i=0;i<11;i++){
-       const ratio=amount*11-i,theta=b+rnd()-.5,l=8+rnd()*10,u=x+K(theta)*l,v=y+S(theta)*l;
-       if(ratio>0){
-         const X=x+(u-x)*N(1,ratio),Y=y+(v-y)*N(1,ratio);
-         line(x-1,y+1,X-1,Y+1,'#10101d');line(x,y,X,Y,'#d5e7ebbf');
-         if((i+n)%3===0)line(X,Y,X+K(theta+.6)*14,Y+S(theta+.6)*14,'#bed5eb7a')
-       }
-       x=u;y=v
-     }
-   }
-   g.restore()
- }
- function wall(g){
-   g.drawImage(tile(g,'mirrorRoom',416,312,room),0,0);
-   const {oval}=brush(g);oval(mx,251,123,13,'#07031082');
-   g.drawImage(tile(g,'reflected',416,312,reflected),0,0)
- }
  function endFrame(g){
    g.drawImage(tile(g,'patina',416,312,glint),0,0);
    g.drawImage(tile(g,'mirror',416,312,mirror),0,0)
@@ -471,8 +395,8 @@ const Sunset=(()=>{
    oval(210,251,151,7,'#080514b0');halo(mx,114,152,'#a3c0ff2a');
    g.drawImage(tile(g,'reflected',416,312,reflected),0,0);
    g.save();clip(g);
-   if(!d.sealed)ghost(g,img,mx-36,154,100,.47+.13*S(t*1.45));
-   for(let a of kids){
+   if(!d.dawn27)ghost(g,img,mx-36,154,100,.42+.11*S(t*1.45));
+   for(let a of d.dawn27?[]:kids){
      const y=M(151,N(227,231-(a.y-o.y)*.74)),h=M(59,N(89,93-(a.y-o.y)*.25));
      const dir={up:0,down:3,left:1,right:2}[a.dir]||0;
      const col=a.go?[0,1,2,1][F(a.distance/7)%4]:1;
@@ -480,178 +404,19 @@ const Sunset=(()=>{
      oval(x,y,24,4,'#120c1f62');
      person(g,d.returned&&a.id===1?{...img,bareTeru:img.teru}:img,a.id===1?'teru':'akari',x,y,h,dir,col)
    }
-   if(d.sealed)crack(g,1);
-   g.restore();endFrame(g);stand(g,312,230);
-   if(d.sealed)roundGlass(g,312,122,24,true);
-   else{
-     g.globalAlpha=.38+.25*S(2*t);oval(312,127,21,21,'#f4cc77');oval(312,127,18,18,dusk);
-     box(310,148,5,29,'#f8cb78');g.globalAlpha=.8;star(299,110,4,shine)
-   }
-   g.restore()
- }
- function seal(g,img,s,t,u){
-   const {halo,oval,box,grad,line,star,rnd}=brush(g);
-   const q=ease(u,.028,.20),depth=ease(u,.22,.60),pull=ease(u,.58,.786),hit=pulse(u,.775,.79,.903),shatter=ease(u,.78,.89);
-   const j=R(S(u*978)*hit*4);
-   g.save();g.translate(j,-j);wall(g);
-   g.save();clip(g);
-   const tunnel=tile(g,'recurse',416,312,b=>{
-     b.drawImage(tile(b,'reflected',416,312,reflected),0,0);
-     b.drawImage(tile(b,'mirror',416,312,mirror),0,0)
-   });
-   for(let i=0;i<N(8,C(depth*8));i++){
-     const v=depth*8-i;let k=.71**(i+1)*(1+.19*S(v*PI));
-     g.save();g.globalAlpha=sat(v)*(1-shatter)*.88;
-     g.translate(mx,126);g.scale(k,k);g.translate(-mx,-126);g.drawImage(tunnel,0,0);g.restore()
-   }
-   const h=104+48*depth-151*pull;
-   if(h>5)ghost(g,img,mx+2*S(72*u)-8*pull,128+h*.5,h,.72+.28*depth);
-   if(pull>0){
-     halo(mx,122,64,'#ceebff55');
-     for(let i=0;i<99;i++){
-       const z=rnd()*PI*2,D=(rnd()*119+1)*(1-pull);
-       if(pull<1)line(mx+K(z)*D,122+S(z)*D,mx+K(z)*D*.81,122+S(z)*D*.81,'#f7f7ff76')
-     }
-   }
-   if(shatter>0)crack(g,shatter);
-   g.restore();endFrame(g);stand(g,312,230);
-   const x=312+68*(1-q),y=122+230*(1-q);
-   const flare=pulse(u,.154,.204,.31);
-   halo(x,y,32+42*flare,'#f6bb674a');
-   g.save();g.translate(x,y);g.rotate((1-q)*.36);
-   roundGlass(g,0,0,24,true);g.restore();
-   if(q===1&&depth<1){star(x-14,y-17,R(flare*6),shine)}
-   if(depth>0&&u<.79){
-     g.save();g.globalAlpha=sat(depth*4)*.46;
-     for(let i=0;i<45;i++){
-       const k=(i*.231+u*2)%1;
-       box(x-28-(x-28-mx)*k,y+(rnd()-.5)*(24-17*k),1+rnd()*4,1,ice)
-     }
-     g.restore()
-   }
-   if(shatter>0){
-     for(let i=0;i<85;i++){
-       let b=rnd()*2*PI,d=(u-.78)*5*(11+131*rnd()),x=mx+K(b)*d,y=125+S(b)*d+(u-.78)**2*2412;
-       box(x,y,1+rnd()*3,1+rnd()*5,i%2?'#b5d6e9ad':'#4d5775b0')
-     }
-   }
-   if(hit>0){g.globalAlpha=hit*.68;box(0,0,416,312,'#c8e9ff')}
-   g.restore()
- }
- function swap(g,img,s,t,u){
-   const {halo,oval,box,line,star,grad,rnd}=brush(g);
-   const first=ease(u,0,.355),take=ease(u,.432,.61),bounce=pulse(u,.471,.543,.64),away=ease(u,.62,1);
-   const pos=53+103*first,v=193.5+14*first;
-   const cycle=k=>[1,0,1,2][F(k)%4];
-   g.save();g.translate(R(S(577*u)*4*bounce),R(K(322*u)*bounce*3));
-   wall(g);g.save();clip(g);
-   const waiting=ease(u,.26,.38),wrong=ease(u,.334,.425);
-   if(u<.54){
-     const x=pos+22*waiting-7*R(bounce);
-     person(g,img,'akari',x,v-7*wrong+21*bounce,90+33*bounce,wrong>0?0:2,first===1?1:cycle(first*8),true);
-     if(wrong>.39){
-       for(let k of [-1,1]){box(x+k*8-2,v-7*wrong-56,6,7,'#37172c');box(x+k*8,v-7*wrong-52,2,2,'#ffdfb5')}
-     }
-   }else knock(g,img,'akari',mx-11,202,108,u,[.732,.838,.943]);
-   g.restore();endFrame(g);stand(g,312,230);
-   if(u<.49){
-     const x=270+185*ease(u,0,.51);
-     oval(x,271,22,5,'#180e1888');person(g,s.dusk.returned?{...img,bareTeru:img.teru}:img,'teru',x,271,88,2,cycle(u*35))
-   }
-   const x=pos-take*9,y=264-61*take,h=100-5*take;
-   if(u<.568){
-     oval(x,266,32,7,'#120a188d');
-     person(g,img,'akari',x,y,h,u>.38?3:2,first===1?1:cycle(first*8));
-     if(u>.392){
-       // 鏡の手前にだけ残る左右の指。対になる髪留めはこの瞬間に消える。
-       const reach=ease(u,.392,.452);
-       for(const j of [-1,1]){
-         const px=x+j*(31-14*reach),py=y-50+reach*13;
-         const bh=R(4*reach);
-         if(bh<1)continue;
-         oval(px+j*4,py-5,bh+2,bh+4,'#231732');
-         oval(px+j*4,py-5,bh,bh+2,'#cabbc7');
-         for(let i=0;i<4;i++){
-           const dx=px+7*j+i*.48,dy=py-10+i*3,ex=dx-j*(13-A(i-1)*2)*reach;
-           line(dx,dy,ex,dy+1,'#23172c',4);
-           line(dx+1,dy+1,ex+1,dy+2,i===3?'#bd9baf':'#e8ced0',2)
-         }
-       }
-     }
-   }
-   if(u>.538){
-     const out=ease(u,.54,.685),xx=203+166*away,yy=206+62*out;
-     oval(xx,yy,28,5,'#0e071884');person(g,img,'akari',xx,yy,93+7*out,away>.06?2:0,cycle((away+out)*9),true)
-   }
-   if(bounce>0){
-     g.save();g.globalAlpha=bounce;
-     halo(mx,159,144,'#e1ebffdc');
-     for(let i=0;i<77;i++){
-       const x=91+rnd()*165,y=93+rnd()*138;
-       box(x,y,rnd()*27+2,rnd()*3,['#fff5db98','#28172ccd','#b65a62be'][i%3])
-     }
-     g.restore()
-   }
-   g.restore()
- }
- // 鏡台の上に飾られた銅版画。手鏡を手に入れる前にも仕掛けの形を見比べられる。
- function etching(g,img){
-   return tile(g,'etching25',240,220,b=>{
-     const {box,oval,frame,grad,line,chain,star,halo,dot,rnd,stud,rhomb}=brush(b,881);
-     box(0,0,240,220,shade);
-     for(let i=1;i<=14;i++)frame(i,i,240-2*i,220-2*i,
-        [shade,wine,brass,gold,brass,dusk,wine,bark,brass,wine,dusk,brass,shine,brass,shade][i]);
-     for(let x of [8,231])for(let y of [8,211])stud(x,y,6);
-     for(let j=0;j<18;j++){
-       for(let y of [8,211])rhomb(18+12*j,y,4,2,j%2?brass:bark);
-       for(let x of [8,231])rhomb(x,24+10*j,2,3,j%2?brass:bark)
-     }
-     b.save();b.beginPath();b.rect(15,15,210,190);b.clip();
-     box(15,15,210,190,grad(15,15,205,173,'#76573e','#dbb17a','#f2dda5','#835e40'));
-     for(let x=15;x<225;x+=4)line(x,15,x-66,187,'#49111d2f');
-     for(let i=0;i<500;i++)box(15+rnd()*205,15+rnd()*188,1+rnd()*4,1,'#46242e28');
-     box(15,167,210,38,grad(0,167,0,205,'#ac6b41','#572e2e'));
-     for(let j=0;j<110;j++)box(15+rnd()*200,167+rnd()*36,rnd()*25,1,'#d1966258');
-     oval(145,183,70,8,'#271325a6');
-     // 絵と実際の姿見の彫りを共通にする。
-     const polish=tile(b,'mirror',416,312,mirror);
-     const depths=tile(b,'reflected',416,312,reflected);
-     for(let i=0;i<4;i++){
-       const k=.65*.715**i,x=149+i*8,y=99-11*i;
-       b.save();b.translate(x,y);b.scale(k,k);b.translate(-mx,-127);
-       b.drawImage(depths,0,0);b.drawImage(polish,0,0);b.restore()
-     }
-     for(let i=3;i>=0;i--){
-       const x=123+21*i,h=78*.67**i,y=170-i*26;
-       person(b,img,'sana',x,y,h,0,1)
-     }
-     for(let y=0;y<88;y++){box(152-y*.39,78+y,6,1,'#edf4ff25');box(156-y*.39,78+y,1,1,'#edf4ff4c')}
-     stand(b,57,189);
-     roundGlass(b,57,81,24,true);
-     star(38,66,5,shine);halo(39,67,13,'#fce69591');
-     // 褪せた色、銅版の斜線
-     box(15,15,210,190,'#ae67251d');
-     for(let n=0;n<270;n++){
-       const x=15+rnd()*206,y=15+rnd()*187;line(x,y,x-3,y+5,'#260d1816')
-     }
-     b.restore()
-   })
+   g.restore();endFrame(g);g.restore()
  }
  function board(g,img,s,t){
-   const kind=s.fx?.kind,u=s.fx?.u||0;if(!['seal25','open25','swap25','etching25'].includes(kind))return false;
+   const kind=s.fx?.kind,u=s.fx?.u||0;if(kind!=='open25')return false;
    const {box,grad,halo,dot,rnd}=brush(g);
    const k=g.canvas.width/416;
    g.save();g.imageSmoothingEnabled=false;g.scale(k,k);box(0,0,416,312,'#070611');
-   if(kind==='etching25'){
-     halo(208,119,146,'#80513461');
-     g.drawImage(etching(g,img),88,6)
-   }else if(kind==='open25'){
+   {
      g.drawImage(tile(g,'mirrorRoom',416,312,room),0,0);
      halo(172,143,183,'#ff7b4552');
      g.save();g.translate(48,29);windowScene(g,img,u,t,false,false);g.restore();
      for(let i=0;i<50;i++)dot(50+rnd()*320,41+(rnd()*210+u*44)%223,'#fff8a960')
-   }else if(kind==='seal25')seal(g,img,s,t,u);
-   else swap(g,img,s,t,u);
+   }
    const v=g.createRadialGradient(207,149,98,207,145,248);v.addColorStop(0,'#05070e00');v.addColorStop(1,'#05040ac9');box(0,0,416,312,v);
    g.restore();return true
  }
@@ -664,11 +429,6 @@ const Sunset=(()=>{
      g.translate(x-62,y-90);g.scale(124/320,90/236);windowScene(g,img,-1,t,true,s.dusk.rescued);
      g.restore();if(!s.dusk.rescued)star(x,y-38,R(2+2*S(t*3)),shine);
    }else if(o.id==='lastGlass')hall(g,img,s,t,o);
-   else if(o.id==='handGlass')table(g,x,y,s);
-   else if(o.id==='etching25'){
-     g.save();g.imageSmoothingEnabled=false;
-     g.drawImage(etching(g,img),x-30,y-55,60,55);g.restore()
-   }
    else return false;
    return true
  }

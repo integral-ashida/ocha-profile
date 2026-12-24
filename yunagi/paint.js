@@ -59,21 +59,6 @@ const Afterlight=(()=>{
     const {halo,box,line}=WindowArt.pen(g);
     if(m.key==='rose'){
        g.save();g.translate(380,0);
-       const a=k==='lift28'?Math.min(1,Math.max(0,(u-.12)*1.38)):d.unlatched?1:0;
-       if(a<1){
-         const bottom=115-R(79*a);box(337,36,45,6,'#291b1a');
-         for(let j=0;j<6;j++){
-           const x=339+8*j;
-           box(x-2,37,5,bottom-36,'#140e19');box(x-1,37,2,bottom-36,'#615662');
-           box(x,38,1,bottom-37,'#aba094')
-         }
-         box(337,bottom,45,4,'#372635');box(337,bottom,45,1,'#917049');
-         for(const [i,id] of ['luna','sun','star'].entries()){
-           const x=343+i*16;box(x-7,bottom-21,15,15,'#1b1120');
-           g.save();g.globalAlpha=d[id+'Set']?1:.57;ToyRoom.icon(g,id,x,bottom-14,14);g.restore()
-         }
-       }else halo(359,112,57,'#f5ac4e73');
-
        if(k==='invite25'||k==='inlay')halo(k==='invite25'?198:198+({sun:0,luna:-39,star:39}[s.fx.piece]),67,48+u*13,'rgba(255,221,149,'+Math.sin(u*PI)*.58+')')
        g.restore();
     }
@@ -83,9 +68,9 @@ const Afterlight=(()=>{
        if(!d.rescued)spark(g,215,75,t);
        if(k==='help25')halo(216,65,33,'rgba(255,217,182,'+.45*Math.abs(Math.sin(PI*3*u))+')')
     }
-    if(m.key==='dressing25'&&!d.mirror25)spark(g,214,124,t);
+
     if(m.key==='porch25'){
-       if(d.sealed)halo(280,105,83,'#fff0bd60');
+
        if(k==='breathe25')halo(117,45,40,'rgba(226,189,241,'+.34*Math.sin(PI*u)+')')
     }
  }
@@ -94,11 +79,8 @@ const Afterlight=(()=>{
    if(k==='window25')WindowArt.board(ctx,img,s,t);
    else if(k==='breath31'){
      WindowArt.board(ctx,img,s,t);Watcher.breath(ctx,img,u,s)
-   }else if(k==='again25'){
-     WindowArt.board(ctx,img,{...s,fx:{u:0}},t);
-     Watcher.peek(ctx,img,u,s)
    }else if(k==='song')ToyRoom.board(ctx,img,s,t);
-   else if(['open25','seal25','etching25'].includes(k))Sunset.board(ctx,img,s,t)
+   else if(k==='open25')Sunset.board(ctx,img,s,t)
  }
  return {prop,cross,over,board}
 })();

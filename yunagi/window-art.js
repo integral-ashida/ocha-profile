@@ -264,61 +264,6 @@ const WindowArt=(()=>{
    box(3*k,83*k,122*k,1,gold);
    for(let i=0;i<13;i++)jewel((10+i*9)*k,86.5*k,1.55*k,'#a36b47')
  }
- // つま先よりも、窓を叩く手が先に届く。
- function boy(g,images,u,k){
-   const a=soft(u,.27,.52);if(!a)return;
-   const {box,dot,line,edge,oval,halo,disc,fill}=pen(g);
-   const strikes=[.61,.70,.81];
-   const q=strikes.reduce((n,p)=>Math.max(n,soft(u,p-.039,p)*(1-soft(u,p+.006,p+.053))),0);
-   const h=R(k*(65+15*a)),cx=R(k*64),size=R(14+34*a);
-   const dx=cx-size,dy=h-size*2-R(Math.abs(sin(36*u))*(1-a)*4);
-   const shake=q>0?R(sin(500*u)*q):0,step=a>.98?1:[0,1,2,1][floor(u*32)%4];
-   let sprite=images.bareTeru||images.teru;
-   if(a>=.97&&images.bareTeru)sprite=tile(g,'raisedHands',96,32,b=>{
-     b.drawImage(images.bareTeru,0,0);
-     b.clearRect(41,21,4,4);b.clearRect(51,21,4,4);
-     b.fillStyle='#43202b';b.fillRect(44,21,1,4);b.fillRect(51,21,1,4)
-   });
-   g.save();
-   g.globalAlpha=soft(u,.27,.40);
-   // 影と外光
-   oval(cx,h-1,4+14*a,2+2*a,'#21142cb8');
-   halo(cx,dy+size-14,42*a+2,'#ffd38da6');
-   g.drawImage(sprite,step*32,0,32,32,dx+shake,dy,size*2,size*2);
-   if(a>=.97&&images.bareTeru){
-     const lift=soft(u,.49,.57);
-     g.globalAlpha=1;
-     const b=dy+47;
-     // 頬と口
-     box(cx-2,b,5,4,'#8d432f');box(cx-1,b+2,3,1,'#ffae7a');
-     for(const d of [-1,1]){
-       const Xm=v=>cx+d*v;
-       const x=Xm(13+4*lift+3*q),y=R(b+21-lift*(16-3*d)-7*q);
-       // 肩、袖、腕、こぶし
-       const front=Xm(15),back=Xm(10);
-       fill([back,b+15,front,b+11,x+4*d,y+1,x-4*d,y+1,front,b+18], '#c4744b', '#472233');
-       fill([back,b+7,front,b+8,front+2*d,b+15,back,b+17], '#db8b31', '#542736');
-       oval(x,y+1,5+q,6+q,'#472838');
-       oval(x,y,4+q,5+q,'#fcaa72');box(x-3,y-4,6,2,'#ffe0a3');
-       for(let j of [-1,1])line(x+j*2,y-3,x+j*2,y-1,'#d58452');
-       for(const t of strikes){
-         let dt=(u-t)/.049;
-         if(dt<0||dt>1)continue;
-         g.globalAlpha=(1-dt)*.74;
-         for(let j=0;j<10;j++){
-           const f=j*PI/5,m=7+dt*8;
-           line(x+sin(f)*m,y+cos(f)*m,x+sin(f)*(m+2),y+cos(f)*(m+2),'#fff9d4')
-         }
-         g.globalAlpha=1
-       }
-     }
-   }
-   g.restore();
-   fill([cx-28,95,cx-19,95,cx+16,196,cx+7,196],'#ffd6ad24');
-   line(cx-12,105,cx+19,193,'#fff4d128');
-   box(cx-30,161,61,1,'#25152330');
-   if(q>0)halo(cx,162,42,"#ffeaab26")
- }
  function mask(d){return (d.lunaSet?1:0)|(d.sunSet?2:0)|(d.starSet?4:0)}
  function board(g,images,s,t){
    const mag=g.canvas.width/416;
@@ -335,7 +280,6 @@ const WindowArt=(()=>{
    if(m===7){
      const glow=soft(u,.01,.18)*(1-soft(u,.19,.44));
      if(glow>0){g.save();g.globalAlpha=glow;halo(154,91,158,'#fff1b67b');g.restore()}
-     boy(g,images,u,k)
    }
    g.restore();
    dust(g,208,221,2.25,t,m===7?.95:.65);

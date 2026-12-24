@@ -341,7 +341,73 @@ function interior(images,create,person){
    }
    glow(g,x-13,y-16,38,'#ffca8039');g.restore()
  }
+ // 三つの石と同じ意匠を額縁に置く。普通の片開き戸の向こうに踏み板が見える。
+ function galleryDoor32(g,o,s){
+    const u=s.fx?.kind==='door32'?s.fx.u:s.dusk.unlatched?1:0;
+    const v=clamp((u-.42)/.245,0,1);
+    const open=v*v*(3-2*v),L=o.x-23,T=o.y-82;
+    g.save();g.translate(L,T);
+    rect(g,-3,-3,52,87,'#110d18');g.drawImage(images.oakDoor,0,0);
+    if(open>0){
+       rect(g,5,9,36,71,'#0e0b14');
+       for(let i=0;i<6;i++){
+          const x=9-Math.floor(i*.65),y=42+6*i,w=46-x*2;
+          rect(g,x,y,w,6,['#201721','#271a22','#312029','#39272a','#4d3030','#603a2d'][i]);
+          rect(g,x,y,w,1,['#423034','#503436','#583d35','#744a38','#8d5d3f','#b0774d'][i]);
+          rect(g,x+1,y+3,w-2,1,'#0f0b16')
+       }
+       const width=Math.max(2,Math.round(36*Math.cos(1.51*open))),x=41-width;
+       g.drawImage(images.oakDoor,5,9,36,71,x,9,width,71);
+       rect(g,x-1,9,1,71,'#9d6950');rect(g,x,9,width,71,'rgba(15,7,15,'+open*.55+')');
+       rect(g,x-2,43,2,3,'#d3a157')
+    }
+    rect(g,-3,78,52,5,'#271924');rect(g,-3,78,52,1,'#986247');rect(g,-4,82,54,1,'#140c14');
+    rect(g,-3,-9,52,17,'#180f17');rect(g,-2,-8,50,15,'#78402e');rect(g,-1,-7,48,13,'#241820');
+    for(const [i,id] of ['luna','sun','star'].entries()){
+      const x=7+i*16,on=s.dusk[id+'Set'];
+      g.save();g.globalAlpha=on?1:.43;
+      if(on)glow(g,x,0,12,'#ffd27755');
+      ToyRoom.icon(g,id,x,-1,12);g.restore()
+    }
+    g.restore()
+ }
+ function hat32(g,s){
+    const u=s.fx.u,b=s.kids[1],q=clamp((u-.10)/.60,0,1);
+    if(!b||q>=1)return;
+    const x=Math.round(b.x-10*(1-q)),y=Math.round(b.y+6-30*q-7*Math.sin(q*Math.PI));
+    g.save();g.globalAlpha=clamp(u*10,0,1);
+    g.drawImage(images.cap,x-9,y-3,19,11);g.restore()
+ }
+ // 足音に少し遅れて、光の中の床だけが翳る。玄関が閉じても鏡にはひとり残る。
+ function threshold32(g,s){
+    const u=s.fx.u,q=clamp((u-.665)/.071,0,1);
+    const {box,fill,gradient,oval,line}=WindowArt.pen(g);
+    const w=Math.round(20*(1-q)),x=176,y=241;
+    if(w>0){
+       g.save();g.beginPath();g.rect(0,99,352,143);g.clip();
+       fill([x-w,y,x+w,y,232,108,177,108],gradient(x,240,x,109,['#ffdea8a4','#f6cf8d04']));
+       fill([x-w,y,x-w+3,y,181,121,175,121],'#fee3af1b');
+       const k=clamp((u-.065)/.58,0,1),cx=Math.round(190-14*k),cy=Math.round(140+101*k);
+       const gait=[0,1,2,1][Math.floor(k*10)%4],id=s.ending==='bad'?'akari':'sana';
+       const body=WindowArt.tile(g,'foot32'+id+gait,32,32,c=>{
+          c.drawImage(images[id],gait*32,0,32,32,0,0,32,32);
+          c.globalCompositeOperation='source-in';rect(c,0,0,32,32,'#21151f');
+          c.globalCompositeOperation='source-over'
+       });
+       g.save();g.globalAlpha=.60*k;g.translate(cx,cy);
+       g.transform(1,0,-.21,1.25+.78*k,0,0);g.drawImage(body,-16,-31);
+       g.restore();g.restore()
+    }
+    box(154,241,44,2,'#1b1317');box(176-w,241,w*2,2,'#ffe7b4');
+    if(u>.71){g.save();g.globalAlpha=.38*(1-clamp((u-.71)/.16,0,1));box(0,0,352,242,'#090711');g.restore()}
+ }
  function render(g,s,t){
+   if(s.fx?.kind==='return32'){
+      // 通路そのものを再描画。見下ろすカット中にゲーム内の座標と履歴は変えない。
+      const u=s.fx.u;
+      s={...s,room:'passage',kids:[{id:0,x:57,y:321,alpha:0,dir:'down'}],
+         dusk:{...s.dusk,crossed:false,dawn27:u>.62},cam:{x:72,y:179+75*clamp(u/.63,0,1)}}
+   }
    if(s.fx?.kind==='replyDoor31')s={...s,room:'loft26',kids:[],cam:{x:277,y:130}};
    
    const m=House.rooms[s.room];
@@ -358,7 +424,13 @@ function interior(images,create,person){
      if(o){
        g.save();
        if(s.fx?.kind==='landing29')g.globalAlpha=1-clamp((s.fx.u-.54)/.44,0,1);
-       g.drawImage(images.landing,o.x-23,o.y-22);
+       if(s.fx?.kind==='return32'){
+         const n=clamp((s.fx.u-.44)/.24,0,1),h=Math.round(44*n);
+         if(h>0){
+           g.drawImage(images.landing,0,44-h,46,h,o.x-23,o.y+22-h,46,h);
+           rect(g,o.x-23,o.y+22-h,46,2,'#120d19')
+         }
+       }else g.drawImage(images.landing,o.x-23,o.y-22);
        g.restore()
      }
    }
@@ -378,15 +450,15 @@ function interior(images,create,person){
      if(!o.key){
        if(o.reflection31){Passage31.figure(g,images,o);continue}
        if(o.id===0&&((s.fx?.kind==='oil27'&&s.fx.u>.49)||(s.fx?.kind==='pinch27'&&s.fx.u>.516)))continue;
-       if(o.id===0&&s.fx?.kind==='worm26'&&s.fx.u>=.34)continue;
        if(o.id===0&&s.fx?.kind==='maw27')continue;
        if(o.id===0&&s.fx?.kind==='blackGlass27'&&s.fx.u>.385)continue;
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
-       person(g,o.id===0&&s.dusk?.changed?{...o,noPin26:true}:o,o.id===1&&s.dusk.rescued&&!s.dusk.returned);
+       person(g,o.id===0&&s.dusk?.changed?{...o,noPin26:true}:o,o.id===1&&s.dusk.rescued&&!s.dusk.returned&&!(s.fx?.kind==='cap32'&&s.fx.u>=.70));
        if(held&&o.dir!=='up')SupperArt.hold(g,s,o);
        continue
      }
+     if(m.key==='rose'&&o.to==='court'){galleryDoor32(g,o,s);continue}
      if(o.side||o.id==="wetPane"||o.id==="filmRack")continue;
      if(o.art){
         if(WinterGarden27.prop(g,images,s,t,o))continue;
@@ -478,7 +550,16 @@ function interior(images,create,person){
           reflect(g,q?{...s,kids:[q],dusk:{}}:s,sx,sy,o,floor);
           continue
        }
-       reflect(g,s,sx,sy,o,floor);
+       if(s.fx?.kind==='third32'){
+          const u=s.fx.u;
+          reflect(g,{...s,dusk:{...s.dusk,changed:false},kids:[]},sx,sy,o,floor);
+          const phase=clamp((u-.07)/.18,0,1);
+          // 鏡の銀面の中にだけ映る、玄関にいない子。
+          g.save();g.globalAlpha=phase*(s.ending==='bad'?.83:.51);
+          g.beginPath();g.rect(sx+9,sy+12,30,51);g.clip();
+          g.drawImage(s.ending==='bad'?images.akari:images.sana,32,0,32,32,sx+10,sy+33-Math.round(3*phase),28,28);
+          g.restore()
+       }else reflect(g,s,sx,sy,o,floor);
        if(s.dusk?.open)drawMirrorDepth(g,images,s,t,o,sx,sy);
        else if(s.dusk?.called&&!s.dusk.escaped27)spark(g,o.x+5,o.y-21,t)
      }
@@ -516,12 +597,30 @@ function interior(images,create,person){
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
    if(m.floor>=3)for(const v of [Star26,Sun26,Moon26,Fourth26]){g.save();v.over(g,images,s,t,m,x,y);g.restore()}
-   g.save();Worm26.over(g,images,s,t,m,x,y);g.restore();g.save();Peril26.over(g,images,s,t,m,x,y);g.restore();
+   g.save();Peril26.over(g,images,s,t,m,x,y);g.restore();
    if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
    if(m.key==='rose')Gallery29.over(g,s,t,m);
    g.save();August28.over(g,images,s,t,m,x,y);g.restore();
    g.save();Dawn27.over(g,images,s,t,m,x,y);g.restore();
+   if(s.fx?.kind==='cap32')hat32(g,s);
+   if(s.fx?.kind==='third32')threshold32(g,s);
+   if(s.fx?.kind==='return32'){
+      const u=s.fx.u;
+      if(u>.14&&u<.67){
+         g.save();g.globalAlpha=.34*clamp((u-.14)/.13,0,1)*clamp((.67-u)/.21,0,1);
+         const phase=clamp((u-.14)/.45,0,1),col=[0,1,2,1][Math.floor(phase*8)%4];
+         const py=373-Math.round(phase*39);
+         g.beginPath();g.rect(36,290,41,72);g.clip();
+         const echo=WindowArt.tile(g,'echoReturn32'+col,32,32,c=>{
+            c.drawImage(images.sana,32*col,96,32,32,0,0,32,32);
+            c.globalCompositeOperation='source-in';rect(c,0,0,32,32,'#130e20');
+            c.globalCompositeOperation='source-over'
+         });
+         g.drawImage(echo,42,py-27,29,29);g.restore()
+      }
+      rect(g,x,y,416,312,'rgba(4,3,8,'+Math.max(clamp(1-u/.16,0,1),clamp((u-.85)/.15,0,1))+')')
+   }
    if(m.key==='arch26'||m.key==='court')Passage31.over(g,s,t,m,x,y);
    if(s.notice>0){
       // 床・人物と同じドット幅。最初だけ数ドット跳ねて、頭の上で静止。

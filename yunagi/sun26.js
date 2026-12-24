@@ -18,10 +18,10 @@ const Sun26=(()=>{
      line(u,v,u-1,v+3+i%5,dim?'#f8c9cc4d':'#b2d4fd69')
    }
  }
- function boot(g,x,y,k=1){
+ function boot(g,x,y,k=1,raised=false){
     const {box,dot,line,oval}=pen(g);
     const X=v=>x+v*k;
-    oval(x,y,5,1,'#080718');
+    if(!raised)oval(x,y,5,1,'#080718');
     box(x-3,y-10,6,10,ink);box(x-2,y-9,4,8,'#a82639');box(x-1,y-7,2,6,'#cc2a2f');
     box(x-3,y-10,6,1,'#ec9f4c');dot(x-1,y-7,'#ffe9c4');
     box(X(3)-1,y-3,3,3,ink);box(X(2)-1,y-4,3,3,ink);
@@ -53,28 +53,96 @@ const Sun26=(()=>{
     }
     box(x,y,22,2,'#713b34')
  }
+ // 排水溝は手前の縁から水面まで一段低い。奥の石積みと、落ちる雨水で深さを見せる。
+ function gutter(g,s,t,o){
+    const {box,dot,line,fill,oval,gradient,halo}=pen(g),{x,y,w,h}=o;
+    const l=x-w,r=x+w-1,a=y-h,b=y-19;
+    box(l,a,2*w,h,ink);
+    box(l+1,a+1,2*w-2,h-2,'#4d4247');
+    box(l+1,a+1,2*w-2,1,'#8f7d70');
+    box(l+2,a+3,2*w-4,h-6,'#090b19');
+    // 奥壁上端の深い影。水際の石だけが青く照り返す。
+    const bricks=['#191827','#292537','#343443'];
+    for(let j=0;j<3;j++){
+       const Y=a+5+j*5;
+       for(let X=l+3-j%2*7;X<r-2;X+=14){
+          const L=max(l+3,X),W=min(X+13,r-2)-L;
+          if(W<1)continue;
+          box(L,Y,W,4,bricks[j]);box(L,Y,W,1,'#77758a32');
+          box(L+1,Y+2,W>>1,1,'#15132559')
+       }
+    }
+    for(const k of [-1,1]){
+       const X=k===1?l+2:r-2;
+       fill([X,a+3,X+5*k,b,X+5*k,y-7,X,y-4],k===1?'#14101f':'#221f31');
+       for(let i=0;i<3;i++)line(X,a+7+6*i,X+(1+i*2)*k,a+10+6*i,ink)
+    }
+    fill([l+7,b,r-7,b,r-3,y-4,l+3,y-4],gradient(x,b,x,y-4,['#10172d','#274864','#355b76','#18293e']));
+    for(let j=0;j<9;j++){
+       const X=x-20+j*5,Y=b+3+(j*7)%11;
+       box(X+sin(2*t+j)*2-2,Y,3+j%4,1,j%3?'#8bcadb71':'#162940')
+    }
+    // 小さな排水管。水が落ちた位置から波紋が広がる。
+    const X=x-15,Y=b+6,v=(t*1.27)%1;
+    oval(X,a+10,5,4,'#0e101d');oval(X,a+11,4,3,'#60585e');oval(X,a+11,3,2,'#070a15');
+    box(X-2,a+9,3,1,'#938378');
+    line(X,a+12,X,Y-1,'#4a829e');line(X+1,a+12,X+1,Y-3,'#346080');
+    box(X,a+12+v*(Y-a-14),1,2,'#abd6de');
+    for(let k of [-1,1]){
+       dot(X+2*k,Y-1-2*sin(PI*v),'#afd5de');
+       box(X+(3+v*5)*k-1,Y,3,1,'#89b5ca');
+       box(X-2,Y+k*2*v,4,1,'#6899b3')
+    }
+    box(l+2,y-4,2*w-4,1,'#938274');box(l+2,y-3,2*w-4,1,'#71605a');
+    for(let i=0;i<3;i++){
+       const L=l+8+i*19;
+       box(L,a+1,1,2,'#322932');box(L+4,y-4,1,3,'#312631')
+    }
+    const u=s.fx?.kind==='fish31'?s.fx.u:-1;
+    if(u<0&&(s.dusk.boot31||s.dusk.sun))return;
+    const lift=smooth(u,.46,.89),bob=R((1-lift)*sin(t*3.5)*.72),sole=y-9+bob;
+    const bx=x-R(12*lift),by=sole-R(23*lift);
+    if(lift<.48){
+       oval(x,sole,7,1,'#11192a');box(x-2,sole+2,5,1,'#a34b57');
+       box(x-1,sole+4,2,1,'#874451')
+    }
+    boot(g,bx,by,1,lift>0);
+    // 持ち手を通す輪は、引き上げているあいだも長靴に付いたまま。
+    box(bx-2,by-13,1,3,brass);box(bx+1,by-13,1,3,bone);box(bx-2,by-14,4,1,bone);
+    box(bx-2,by-9,4,1,'#f34f39');dot(bx-1,by-6,bone);dot(bx,by-7,bone);
+    if(lift<.38){
+       box(x-6,sole,6,1,'#aeebf8');box(x+2,sole+1,6,1,'#81afcd');
+       box(x+5,sole-2,3,1,'#669bbe')
+    }
+    if(u<0){
+       const glint=max(0,sin(3*t))**8;
+       halo(x,by-12,11,'#ff90413a');
+       if(glint>.08){line(x-2*glint,by-14,x+2*glint,by-14,'#fff5ce');line(x,by-14-3*glint,x,by-14+3*glint,'#fff5ce')}
+    }else if(lift>0){
+       for(let i=0;i<3;i++){
+          const f=range(u,.53+i*.085,.69+i*.09);
+          if(f>0&&f<1)box(x-i*3-1,by+1+(y-10-by)*f,1,2,'#b2d8e0');
+          if(f===1&&u<.76+i*.1)box(x-6+i*3,y-8+i,5,1,'#7fadbf')
+       }
+    }
+    if(u>=0){
+       // 柄の曲がった先端を輪に通してから、傘ごと引き上げる。
+       const p=s.kids[0],ax=R(p.x)+5,ay=R(p.y)-12;
+       line(ax-4,ay+1,ax,ay,ink);line(ax-4,ay,ax,ay-1,'#f6bb92');box(ax-1,ay-1,2,2,'#ffcfaa');
+       const lower=smooth(u,.02,.35),pull=smooth(u,.35,.45);
+       const hx=bx-1-R(9*(1-lower))+R(2*(lower-pull)),hy=by-12-R(18*(1-lower));
+       const qx=hx-3,qy=hy+2;
+       const point=(u,v)=>[R(ax+(qx-ax)*u-(qy-ay)/27*v),R(ay+(qy-ay)*u+(qx-ax)/27*v)];
+       line(ax,ay+1,qx,qy+1,'#613d3a');line(ax,ay,qx,qy,brass);
+       fill([...point(.12,0),...point(.72,-3),...point(.77,0),...point(.72,3)],'#952037',ink);
+       line(...point(.14,0),...point(.71,-1),'#ec4b3c');
+       line(...point(.43,-1),...point(.43,1),wine);
+       line(qx,qy,hx-1,hy+2,brass);line(hx-1,hy+2,hx+1,hy,bone);line(hx+1,hy,hx+1,hy-1,bone)
+    }
+ }
  function entryProp(g,s,t,o,d,x,y,id){
     const {box,dot,line,edge,oval,disc,fill,halo,gradient}=pen(g);
-    if(id==='sunGutter31'){
-       box(x-30,y-24,60,26,'#120f21');box(x-30,y-25,60,1,'#877882');
-       box(x-29,y-23,58,21,'#29303f');
-       for(let i=0;i<12;i++)box(x-28+(i*27+t*6)%46,y-7-(i*7%16),5+i%5,1,'#56749f');
-       const u=s.fx?.kind==='fish31'?s.fx.u:-1;
-       if(!d.boot31&&!d.sun||u>=0&&u<.58){boot(g,x,y-6);box(x-1,y-20,4,1,bone);box(x+2,y-19,1,3,bone);box(x-1,y-19,1,3,brass)}
-       for(let j=0;j<10;j++){
-          const a=x-28+6*j;if(abs(a-x)<7)continue;
-          box(a,y-23,4,22,ink);box(a+1,y-23,2,22,'#524450');box(a+1,y-22,1,19,'#83747d')
-       }
-       box(x-30,y-3,60,3,ink);line(x-29,y-3,x+29,y-3,'#9d7b68');
-       if(u>=0){
-           let dy=R(14*smooth(u,0,.5)-31*smooth(u,.54,.95));
-           line(x,y-32+dy,x-14,y-62+dy,'#d4b370');
-           edge([x,y-32+dy,x+1,y-29+dy,x+4,y-30+dy,x+4,y-34+dy],bone);
-           fill([x-17,y-62+dy,x-13,y-51+dy,x-4,y-40+dy,x-1,y-44+dy],red,ink);
-           if(u>=.58)boot(g,x+1,y-16+dy)
-       }else if(!d.boot31&&!d.sun){const b=R(2+sin(4*t));halo(x+2,y-20,14,'#ff8b4a6e');line(x+2-b,y-20,x+2+b,y-20,bone);line(x+2,y-20-b,x+2,y-20+b,bone)}
-       return true
-    }
+    if(id==='sunGutter31'){gutter(g,s,t,o);return true}
     if(id==='sunCan31'){
        oval(x,y-2,14,3,'#110f1f');box(x-11,y-20,22,18,'#1f1b2c');
        for(let i=-1;i<=1;i++){
@@ -328,10 +396,7 @@ const Sun26=(()=>{
        if(!d.can31&&!d.sun){
           halo(295,90,12,'#ff88636f');line(294,90,296,84,'#ff5f38');line(296,84,298,87,'#ff9161')
        }
-       halo(288,94,71,'#ffe9a121');halo(336,231,46,'#8fc9fe15');
-       for(let i=0;i<4;i++){
-          const v=(t*1.3+i*.27)%1;box(315+17*sin(i*8)-4*v,218+4*cos(i*7),9*v,1,'#d0d5ff73')
-       }
+       halo(288,94,71,'#ffe9a121');halo(318,216,40,'#8fc9fe15');
        return
     }
     if(m.key!=='sunPorch31')return;

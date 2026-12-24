@@ -103,7 +103,7 @@
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
    else if(s.board){
      const b=s.board.type;
-     info=b==='august26'?'←→　窓を移る　｜　Space　調べる　｜　X　閉じる':b==='diary26'?'←　前の頁　｜　Space　次の頁　｜　X　閉じる':
+     info=b==='august26'?'←→　窓を移る　｜　Space　調べる　｜　X　閉じる':
           'Space　戻る';
 
    }
@@ -191,7 +191,6 @@
    else if(s.board){
      let b=s.board;
      if(b.type==='august26')game.boardKey(pt[0]<269?'left':b.i===2?'ok':'right');
-     else if(b.type==='diary26')game.boardKey(pt[0]<364?'left':'ok');
      else game.boardKey('ok')
    }
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
