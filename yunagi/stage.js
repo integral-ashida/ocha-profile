@@ -225,10 +225,10 @@ function stageRenderer(canvas,images,create,layer=null){
      fill(C-134,262,268,5,'#100f18');fill(C-121,267,242,2,'#583d37');
      word('この物語はフィクションです。',C,348,45,cream,'center',400);
      word('実在の人物・団体・場所とは関係ありません。',C,422,35,'#d3c7bd','center',400);
-     word('突然の物音や光、流血の表現があります。',C,476,35,'#d3c7bd','center',400);
+     word('突然の物音や光　流血の表現があります。',C,476,35,'#d3c7bd','center',400);
      rule(C,539,425);
      word('アイテムは自動で使用されません。',C,626,40,'#f0cf9b','center',400);
-     word('使いたい場所の前に立ち、Ｅキーで持ち物を開きます。',C,705,36,cream,'center',400);
+     word('使いたい場所の前に立ち　Ｅキーで持ち物を開きます。',C,705,36,cream,'center',400);
      word('品物を選んで　Ｓｐａｃｅキーで使います。',C,760,36,cream,'center',400);
      word(s.prologueOnly?'タップで進む':'Space　進む',C,879,31,'#ffffff');
      ctx.restore();return
@@ -384,7 +384,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v1.1.1',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v1.1.2',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);

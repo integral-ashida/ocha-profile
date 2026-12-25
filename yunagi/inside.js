@@ -348,14 +348,14 @@ function interior(images,create,person){
  }
  // 再会用の横向きポーズ。ふだんの歩行絵から顔・服・足をとり、肩から先だけを動かす。
  function together40(g,s){
-    const [a,b]=s.kids,u=s.fx.u,hug=s.fx.kind==='hug40';
+    const [a,b]=s.kids,u=s.fx.u;
     if(!a||!b)return;
     const {box,line,oval,dot}=WindowArt.pen(g);
     const R=Math.round,at=(l,h)=>{const v=clamp((u-l)/(h-l),0,1);return v*v*(3-2*v)};
-    const close=hug?at(.02,.35):at(.14,.36)-at(.78,.98);
-    const x=R(a.x+close),X=R(b.x-(hug?0:2*close)),y=R(a.y),Y=R(b.y);
-    const lean=hug?close:at(.06,.30)-at(.76,.94);
-    const dip=hug?1*close:2*(at(.19,.42)-at(.72,.91));
+    const close=at(.14,.36)-at(.78,.98);
+    const x=R(a.x+close),X=R(b.x-(2*close)),y=R(a.y),Y=R(b.y);
+    const lean=at(.06,.30)-at(.76,.94);
+    const dip=2*(at(.19,.42)-at(.72,.91));
     const outline='#412521',flesh='#f8c698',gold='#ecaa4a';
     function body(sheet,i,cx,cy,bow,tilt){
        oval(cx,cy-1,7,2,'#100c1990');
@@ -379,24 +379,8 @@ function interior(images,create,person){
        box(X-1,Y-10,2,3,'#e2a23d');box(X-1,Y-8,2,1,'#845d34');box(X-1,Y-7,2,1,'#9d7a50')
     }
     body(images.akari,2,x,y,lean,lean);
-    if(!hug&&u<.04){
+    if(u<.04){
        body(images.bareTeru,1,X,Y,0,0);return
-    }
-    if(hug){
-       body(images.bareTeru,1,X,Y,dip,-close);
-       if(!close)return;
-       const reach=at(.015,.28);
-       // 照の腕は姉の腰へ、姉の手は弟の肩へ。会話中もここで止まる。
-       hisShirt();
-       arm(X,Y-11,X-R(5*reach),Y-8,X-R((X-x+1)*reach),Y-9,gold);
-       box(x-1,y-11,2,3,'#903c38');
-       arm(x,y-13,x+R(3*reach),y-10-R(reach),x+R((X+1-x)*reach),Y-9-R(3*reach),'#ffedcf');
-       if(close>.58){
-          // 姉の肩に顔を寄せて目を閉じる。
-          box(X-4,Y-19+R(dip),1,3,'#eab88e');
-          line(X-5,Y-17+R(dip),X-3,Y-17+R(dip),outline)
-       }
-       return
     }
     // 明莉が胸元から帽子を差し出す。照が頭を下げたら、かぶせてつばを直す。
     const offer=at(.04,.21),lift=at(.29,.54),seat=at(.54,.68),take=at(.14,.28),out=at(.36,.57);
@@ -468,6 +452,31 @@ function interior(images,create,person){
    line(39,267,x,y-17,'#d09658');
    line(x,y-16,x,y,'#ac7644');line(x+1,y-16,x+1,y,'#2c1d1e');
    disc(x-3*(1-u),y-9,2,'#24141a');disc(x-3*(1-u),y-9,1,'#f8cb7a')
+ }
+ // 渡り廊下の窓。小さなガラスにも同じ１階の画を使い、格子と窓枠は残す。
+ const panes45=[];
+ function pane45(g,s){
+   const lit=!!s.dusk.dawn27, k=lit?1:0;
+   const v=lit?1:s.fx?.kind==='reveal45'?s.fx.u:0;
+   if(!v)return;
+   if(!panes45[k]){
+     const c=create(W,H),q=c.getContext('2d');q.imageSmoothingEnabled=false;
+     render(q,{...s,notice:0,fx:{kind:'return32',u:lit?.88:.21}},0);
+     panes45[k]=c
+   }
+   g.save();
+   g.globalAlpha=v;
+   g.beginPath();g.rect(118,48,32,33);g.clip();
+   g.drawImage(panes45[k],92,99,232,213,118,48,32,33);
+   rect(g,118,48,32,33,lit?'#c7dcf121':'#8ebce536');
+   for(const x of [119,129,141]){
+     rect(g,x,48,1,33,'#222436ce');
+     rect(g,x+1,48,1,33,'#b0d7ea2a')
+   }
+   rect(g,118,61,32,1,'#282431df');
+   for(let j=0;j<33;j++)rect(g,143-j*.47,48+j,4,1,'#a9cbe714');
+   g.restore();
+   if(lit)glow(g,126,78,20,'#ffd99459')
  }
  function render(g,s,t){
    if(s.fx?.kind==='return32'){
@@ -544,7 +553,7 @@ function interior(images,create,person){
        if(o.id===0&&s.fx?.kind==='blackGlass27'&&s.fx.u>.385)continue;
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
-       if((s.fx?.kind==='cap32'||s.fx?.kind==='hug40')&&(o.id===0||o.id===1))continue;
+       if((s.fx?.kind==='cap32')&&(o.id===0||o.id===1))continue;
        person(g,o.id===0&&s.dusk?.changed?{...o,noPin26:true}:o,o.id===1&&s.dusk.rescued&&!s.dusk.returned);
        if(held&&o.dir!=='up')SupperArt.hold(g,s,o);
        continue
@@ -675,6 +684,7 @@ function interior(images,create,person){
        spark(g,o.x+(p.x>=o.x?-10:10),o.y-7,t)
    }
    if(s.room==='east'||s.room==='upper'||s.room==='vest'||s.room==='pantry')Hallway.floor(g,images,s,t);
+   if(m.key==='lantern27')pane45(g,s);
    Attic43.finish(g,images,s,t,m);
    g.drawImage(lightmap,0,0);
    if(m.shadow&&m.key!=='arch26')nightLight(g,s,t,m,x,y);
@@ -696,7 +706,7 @@ function interior(images,create,person){
    if(m.key==='rose')Gallery29.over(g,s,t,m);
    g.save();August28.over(g,images,s,t,m,x,y);g.restore();
    g.save();Dawn27.over(g,images,s,t,m,x,y);g.restore();
-   if(s.fx?.kind==='cap32'||s.fx?.kind==='hug40')together40(g,s);
+   if(s.fx?.kind==='cap32')together40(g,s);
    if(s.fx?.kind==='third32')threshold32(g,s);
    if(s.fx?.kind==='return32'){
       const u=s.fx.u;

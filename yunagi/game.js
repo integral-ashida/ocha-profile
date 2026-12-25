@@ -4,7 +4,7 @@
  const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
  if(typeof Kan==='undefined'||!Array.isArray(Kan['１階'])||!Array.isArray(Kan.明莉の返事))throw new Error('kan-serifu.js　の「１階」と「明莉の返事」を確認してください。');
  if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
- for(const key of ['冒頭','合流前のてる','合流前の雑談','髪留め','後ろからの声','さなと合流','合流後のてる','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
+ for(const key of ['冒頭','合流前のてる','合流前の雑談','後ろからの声','さなと合流','合流後のてる','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
    const section=Serifu[key];
    if(!Array.isArray(section))fail(key);
    for(const [j,line] of section.entries()){
@@ -118,7 +118,7 @@
    if(s.mode==='play'&&!s.menu&&!s.line&&s.cue?.kind==='notebook'&&!s.searching&&!s.chase)info=info.replace('調べる','セーブ');
    const pack=el('pocket');
    if(pack)pack.hidden=prologueOnly||!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
-   const cue=s.mode==='notice'?'この物語はフィクションです。突然の音や光、流血表現を含みます。アイテムは自動で使用されません。':s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
+   const cue=s.mode==='notice'?'この物語はフィクションです。突然の音や光　流血表現を含みます。アイテムは自動で使用されません。':s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
    if(id===old)return;
@@ -127,7 +127,7 @@
    if(el('announce').textContent!==cue)el('announce').textContent=cue;
  }
  // 出現の演出中に押された方向キーも、離されていなければ逃走の一歩目に使える。
- const buffering=()=>['slam','race25','ready31'].includes(s.fx?.kind);
+ const buffering=()=>['press','slam','race25','ready31'].includes(s.fx?.kind);
  function clearMoves(){
    for(const code of held)if(!code.startsWith('Shift'))held.delete(code)
  }

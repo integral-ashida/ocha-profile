@@ -1,7 +1,7 @@
 'use strict';
 // 進行と移動。背景描画、音、操作ボタンからは独立させる。
 function fullWidth(text){
- return String(text).replace(/[｡-ﾟ]+/g,m=>m.normalize('NFKC')).replace(/[ \t]/g,'　').replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xfee0))
+ return String(text).replace(/[｡-ﾟ]+/g,m=>m.normalize('NFKC')).replace(/[\u3001 \t]/g,'　').replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xfee0))
 }
 function prologue(store,audio,images={},prologueOnly=false){
  const D=Serifu;
@@ -14,11 +14,12 @@ function prologue(store,audio,images={},prologueOnly=false){
      const chars=Array.from(line);
      while(chars.length>limit){
        let end=limit;
-       if('、。！？…」』）'.includes(chars[end]))end++;
+       if('。！？…」』）'.includes(chars[end]))end++;
        if('「『（'.includes(chars[end-1]))end--;
-       lines.push(chars.splice(0,end).join(''))
+       lines.push(chars.splice(0,end).join('').trimEnd());
+       while(chars[0]==='　')chars.shift()
      }
-     lines.push(chars.join(''))
+     if(chars.length||!line.length)lines.push(chars.join('').trimEnd())
    }
    const out=[];
    while(lines.length)out.push([id,lines.splice(0,2).join('\n')]);
@@ -150,7 +151,7 @@ function prologue(store,audio,images={},prologueOnly=false){
    while(s.typing&&s.t>=printAt){
      const ch=glyphs[cursor++];s.visible+=ch;
      s.typing=cursor<glyphs.length;
-     const pause=/[。！？!?]/.test(ch)?.21:ch==='…'?.175:ch==='\n'?.105:/[、，　 ]/.test(ch)?.095:0;
+     const pause=/[。！？!?]/.test(ch)?.21:ch==='…'?.175:ch==='\n'?.105:/[，　 ]/.test(ch)?.095:0;
      printAt+=(s.mode==='count'?.046:interval)+pause
    }
  }
@@ -526,29 +527,12 @@ function prologue(store,audio,images={},prologueOnly=false){
       s.cam.y=origin.y+(camY-origin.y)*smooth(u)
     },next)
  }
- // 最初は照が明莉の髪留めを直す。再会のときは明莉が照の帽子を直す。
  function meet(){
    const a=hero(),b=s.kids[1],y=a.y,x=path(y);
-   // 道端から合流しても、髪留めのある側に照の立てる余白をとる。
-   const stand=clamp(a.x,x-92,x+92);
-   const faceEach=()=>{a.dir='down';b.dir='up'};
-   faceEach();
-   msgList(D.合流前の雑談,()=>{
-     positions([{x:stand,y},{x:stand-13,y:y+5}],58,.25,()=>{
-        faceEach();
-        let set=false;
-        tween(.93,u=>{
-           const p=smooth(Math.min(1,u/.33,(1-u)/.37));
-           a.bend33=Math.round(3*p);
-           b.reach33=p;
-           if(!set&&u>.48){set=true;audio.rustle()}
-        },()=>{
-           delete a.bend33;delete b.reach33;
-           positions([{x:stand,y},{x:stand-9,y:y+29}],55,.25,()=>{
-             faceEach();msgList(D.髪留め,()=>waitFor(.27,arrive))
-           })
-        })
-     })
+   b.dir=face(b,a);
+   msgList(D.合流前の雑談.slice(0,3),()=>{
+     a.dir=face(a,b);
+     msgList(D.合流前の雑談.slice(3),()=>waitFor(.22,arrive))
    });
    function arrive(){
      b.dir='down';
@@ -610,8 +594,10 @@ function prologue(store,audio,images={},prologueOnly=false){
     if(s.mode==='end')return home();
     if(s.mode==='talk'){callback();return}
     if(s.mode==='play'){
+       // 会話を送るキーでは分岐させない。照のところまで歩いたときだけ合流。
+       if(s.room==='arch26'&&s.dusk.wait32)return;
        inactive();const o=nearby();
-       if((!o||s.dusk.wait32)&&speakToTeru31())return;
+       if(!o&&speakToTeru31())return;
        check(o)
     }
  }
@@ -804,25 +790,25 @@ function prologue(store,audio,images={},prologueOnly=false){
  function speakToTeru31(byClick=false){
    const p=hero(),b=s.kids[1],d=s.dusk,r=s.room;
    if(!r||!d.rescued||b?.id!==1||!b.alpha||len(p,b)>46||!clear(p,b))return false;
-   if(r==='arch26'&&d.wait32&&!d.changed&&(byClick||p.dir===face(p,b))){stay32();return true}
+   if(r==='arch26'&&d.wait32)return false;
    if(!byClick&&face(p,b)!==p.dir)return false;
    const old=p.dir;
    p.dir=face(p,b);b.dir=face(b,p);
    let words;
    if(r==='lane26'&&d.count43)words='……誰もいなかったよね。';
-   else if(r==='lane26'&&d.pane26)words='ぼく、何も言ってないよ。';
-   else if(d.dawn27)words=House.wayHome(s)?.line||'ぼく、今度はちゃんとついてくから。';
-   else if(r==='porch25')words='お姉ちゃん、ぼくの後ろに誰かいる？';
-   else if(r==='dressing25')words=d.letter33?'……あの絵、さっきから　３人いた？':d.rabbit33?'あれ、色ちがいだね。':'あのポケット、うさぎの耳が出てるよ。';
-   else if(r==='arch26'&&d.held32)words='……もう、はなさないでね。';
-   else if(r==='watchRoom26'&&d.watched35)words='……木の陰から出てきたとき、\nリボン、してなかったよね。';
+   else if(r==='lane26'&&d.pane26)words='ぼく　何も言ってないよ。';
+   else if(d.dawn27)words=House.wayHome(s)?.line||'ぼく　今度はちゃんとついてくから。';
+   else if(r==='porch25')words='お姉ちゃん　ぼくの後ろに誰かいる？';
+   else if(r==='dressing25')words=d.letter33?'……あの絵　さっきから　３人いた？':d.rabbit33?'あれ　色ちがいだね。':'あのポケット　うさぎの耳が出てるよ。';
+   else if(r==='arch26'&&d.held32)words='……もう　はなさないでね。';
+   else if(r==='watchRoom26'&&d.watched35)words='……木の陰から出てきたとき\nリボン　してなかったよね。';
    else if(r==='watchRoom26'&&!d.eastOpen){
-      if(d.sawMorning)words='あの窓、まだ音がする。';
-      else words='あのベンチ、今朝通ったとこだよね。'
-   }else if(r==='loft26'&&!d.high43)words='あの扉、金具がついてるね。';
-   else if(r==='cot26'&&d.lullaby28)words='最後の声、誰の声？';
-   else if(r==='lane26'||r==='watchRoom26')words='ぼく、もう窓のほう見たくない。';
-   else words='お姉ちゃん、帰ろ。';
+      if(d.sawMorning)words='あの窓　まだ音がする。';
+      else words='あのベンチ　今朝通ったとこだよね。'
+   }else if(r==='loft26'&&!d.high43)words='あの扉　金具がついてるね。';
+   else if(r==='cot26'&&d.lullaby28)words='最後の声　誰の声？';
+   else if(r==='lane26'||r==='watchRoom26')words='ぼく　もう窓のほう見たくない。';
+   else words='お姉ちゃん　帰ろ。';
    msgList([['てる',words]],()=>{p.dir=old;play()});
    return true
  }
@@ -1190,7 +1176,7 @@ function prologue(store,audio,images={},prologueOnly=false){
    },endInHall)
  }
  function escape(){
-   s.chase=null;
+   s.chase=null;s.changing=true;
    const p=hero(),a={...p};
    tween(.34,u=>{step(p,{x:a.x+(63-a.x)*u,y:a.y+(208-a.y)*u},false);s.fade=smooth(u)},()=>{
      place('upper',328,131,'left');s.labelUntil=0;
@@ -1198,7 +1184,7 @@ function prologue(store,audio,images={},prologueOnly=false){
    })
  }
  function landingRun(){
-   s.fx=null;s.searching={time:0,limit:6.75,beat:0};
+   s.changing=false;s.fx=null;s.searching={time:0,limit:6.75,beat:0};
    audio.hunt(true,.56);play()
  }
  // 話している間とメニューでは時計を止める。奥の扉を一度調べても隠れる時間は残る。
@@ -1447,7 +1433,7 @@ function prologue(store,audio,images={},prologueOnly=false){
    }
    if(s.room==='porch25'&&!d.breeze){
       d.breeze=true;p.dir='up';audio.effect('gust',.5);
-      return msgList([['てる','……ここ、風が通ってる。']],play)
+      return msgList([['てる','……ここ　風が通ってる。']],play)
    }
    if(s.room==='lantern27'&&!d.dawn27)return stairReturn32();
    if((wing26()==='moon'&&moonArrive(from))||(wing26()==='sun'&&sunArrive(from)))return;
@@ -1464,7 +1450,7 @@ function prologue(store,audio,images={},prologueOnly=false){
     cut25(k,1.92,[[.016,'bolt'],[.09,'drag',.68],[.45,'dry'],[.555,'heavy',.94],[.564,'snap'],[.745,'metal',.28]],gameOver)
  }
  // ビデオを再生しても、窓と扉の進行には触らない。Ｘでどのコマからでも停止する。
- const call35='（……あのリボンがあったの、この窓だ）';
+ const call35='（……あのリボンがあったの　この窓だ）';
  function offer35(){
     s.dusk.offered35=true;
     s.hint='';s.labelUntil=0;s.fx={kind:'offer35'};
@@ -1496,8 +1482,8 @@ function prologue(store,audio,images={},prologueOnly=false){
           }
        },then)
     }
-    clip(1.58,()=>narrate('「お父さーん、見て！\n　お母さんが　リボン結んでくれたの」',()=>{
-       clip(10.55,()=>narrate('「お母さん！　わたし、こっちだよ！」',()=>{
+    clip(1.58,()=>narrate('「お父さーん　見て！\n　お母さんが　リボン結んでくれたの」',()=>{
+       clip(10.55,()=>narrate('「お母さん！　わたし　こっちだよ！」',()=>{
           clip(13.75,()=>stopFilm35(true),[[10.92,'glassHit',.27,-.2],[11.31,'glassHit',.2,-.2]])
        }),[[2.58,'childstep',.26],[3.05,'childstep',.18],[3.5,'childstep',.18],[5.97,'glassHit',.28,-.18],[7.97,'glassHit',.34,-.2],[8.32,'glassHit',.29,-.2]])
     }))
@@ -1512,7 +1498,7 @@ function prologue(store,audio,images={},prologueOnly=false){
           a.dir='up';
           cut25('reach43',1.64,[[.24,'dry',.14],[.79,'dry',.11]],()=>{
              d.reach43=true;
-             narrate('背伸びしても、掛け金に手が届かない。')
+             narrate('背伸びしても　掛け金に手が届かない。')
           })
        },138)
     }
@@ -1527,7 +1513,7 @@ function prologue(store,audio,images={},prologueOnly=false){
              waitFor(.2,()=>travel(o))
           })
        };
-       msgList([['てる','お姉ちゃん、ちょっとしゃがんで。']],carry)
+       msgList([['てる','お姉ちゃん　ちょっとしゃがんで。']],carry)
     },133)
  }
  // 廊下の小窓は、それぞれ別の日の同じ庭。もう一度調べてもよい。
@@ -1562,7 +1548,7 @@ function prologue(store,audio,images={},prologueOnly=false){
     positions([{x:485,y:120},{x:522,y:120}],74,.15,()=>{
        for(const p of s.kids)p.dir='up';
        resetTrail();
-       if(d.count43)return narrate('ガラスに映るのは、私とてるだけ。');
+       if(d.count43)return narrate('ガラスに映るのは　私とてるだけ。');
        cut25('count43',3.93,[[.353,'childstep',.36,.53],[.435,'childstep',.31,.19],[.568,'dry',.32],[.791,'glassHit',.45]],()=>{
           d.count43=true;for(const p of s.kids)p.dir='up';play()
        })
@@ -1574,7 +1560,7 @@ function prologue(store,audio,images={},prologueOnly=false){
     if(!b)return lastMorning26();
     b.dir='left';a.dir='left';
     audio.effect('childstep',.36,-.45);
-    msgList([['てる','……お姉ちゃん。あそこだけ、朝だよ。']],()=>{
+    msgList([['てる','……お姉ちゃん。あそこだけ　朝だよ。']],()=>{
        positions([{x:137,y:127},{x:163,y:129}],75,.21,()=>{
           a.dir=b.dir='up';resetTrail();lastMorning26()
        },132)
@@ -1587,7 +1573,7 @@ function prologue(store,audio,images={},prologueOnly=false){
     if(d.offered35||d.watched35)return play();
     audio.effect('dry',.25,.35);
     hero().dir='right';if(s.kids[1])s.kids[1].dir='right';
-    msgList([['てる','……あっ、テレビがついた。']],offer35)
+    msgList([['てる','……あっ　テレビがついた。']],offer35)
  }
  function locked32(){
     audio.effect('rattle',.52);
@@ -1603,13 +1589,13 @@ function prologue(store,audio,images={},prologueOnly=false){
        const cues=[[1.105,'childstep',.23],[2.635,'childstep',.24],[4.378,'childstep',.3],
           [4.76,'childstep',.37],[5.083,'childstep',.44],[5.474,'childstep',.49],
           [5.95,'childstep',.5],[6.435,'childstep',.46],[7.48,'childstep',.31],[7.78,'childstep',.26],
-          [7.92,'glassHit',.48],[8.28,'childstep',.16],[8.59,'childstep',.12],[8.64,'underGlass31',.22]];
+          [7.92,'glassHit',.48],[8.28,'childstep',.16],[8.59,'childstep',.12],[8.74,'breath',.33]];
        cut25('morning26',MORNING_LENGTH,cues.map(([t,...cue])=>[t/MORNING_LENGTH,...cue]),()=>{
           s.fade=1;resumeScore();transition(0,.56,()=>{
             if(d.eastOpen)return play();
             d.sawMorning=true;
-            msgList([['てる','……あれ、今朝のぼくたちだ。'],
-               ['あかり',d.watched35?call35:'（あのとき、さなちゃんだけが振り向いた）']],afterPane43)
+            msgList([['てる','……あれ　今朝のぼくたちだ。'],
+               ['あかり',d.watched35?call35:'（あのとき　さなちゃんだけが振り向いた）']],afterPane43)
           })
        })
     })
@@ -1668,11 +1654,11 @@ function prologue(store,audio,images={},prologueOnly=false){
     cut25('record28',4.93,[[0,'lockClick',.45],[.095,'wax28'],[.82,'dry',.3]],()=>{
        const mark=page=>{s.fx={kind:'record28',u:1,page,t0:s.t}};
        d.lullaby28=true;mark(1);
-       narrate('歌が終わったあと、\n小さな女の子の声が　入っている。',()=>{
+       narrate('歌が終わったあと\n小さな女の子の声が　入っている。',()=>{
           mark(2);narrate('「お母さん　どうしていつも\n　窓をあけて歌うの？」',()=>{
              audio.effect('turnpage',.28);
              mark(3);waitFor(1.18,()=>{
-                narrate('「……閉めてたら、あの子に\n　聞こえないでしょう」',()=>{
+                narrate('「……閉めてたら　あの子に\n　聞こえないでしょう」',()=>{
                    mark(4);audio.effect('glassHit',.29,-.55);waitFor(.83,()=>{
                       audio.effect('glassHit',.23,-.55);
                       waitFor(.84,()=>{s.fx=null;resumeScore();play()})
@@ -1717,7 +1703,7 @@ function prologue(store,audio,images={},prologueOnly=false){
        if(d.letter33)narrate('絵の下に　小さな字で\n「おかあさんと　わたし」。');
        else narrate('女の子が　お母さんのコートのポケットに\n白い紙のうさぎを入れている。')
     }
-    else if(id==='mist134'&&s.room==='lantern27')narrate('すりガラスの向こうが　明るい。');
+    else if(id==='mist134'&&s.room==='lantern27')narrate('窓の向こうに　１階の廊下が見える。\n階段の下から　光が差している。');
     else if(id==='gallery29')narrate('下に　さっきの大窓が見える。');
     else if(id==='paper29')rabbit33();
     else if(id==='mirror31'){
@@ -1745,7 +1731,7 @@ function prologue(store,audio,images={},prologueOnly=false){
     else if(id==='lockWindow')inspectPane40();
     else if(id==='lastGlass'){
        if(d.dawn27)narrate('鏡の中は　空っぽだ。');
-       else {audio.effect('dry',.24);narrate(d.count43?'……さっきの窓より、近い。':'てるの後ろに　さなちゃんがいる。\n……鏡の中だけ。')}
+       else {audio.effect('dry',.24);narrate(d.count43?'……さっきの窓より　近い。':'てるの後ろに　さなちゃんがいる。\n……鏡の中だけ。')}
     }
     else if(id==='case26')narrate(d.caseOpen?'中は空っぽだ。':'「窓の取っ手」\n小箱には　鍵がかかっている。');
     else if(id==='music26'){
@@ -1753,7 +1739,7 @@ function prologue(store,audio,images={},prologueOnly=false){
        else {audio.effect('dry',.4);narrate('「八月十二日　母と娘」\n針が折れていて　再生できない。')}
     }
     else if(id==='bureau26')narrate('引き出しに　曲がったねじが４本。\n白いペンキがついている。');
-    else if(id==='pin26'){audio.rustle();narrate('糸巻きの下に、私と同じ赤い髪留め。\n……何個もある。')}
+    else if(id==='pin26'){audio.rustle();narrate('糸巻きの下に　私と同じ赤い髪留め。\n……何個もある。')}
     else if(id==='rabbit26'){
        if(d.deskKey)narrate('片方の耳が　軽くなった。');
        else{
@@ -1769,7 +1755,7 @@ function prologue(store,audio,images={},prologueOnly=false){
     }
     else if(id==='glassA'||id==='glassB')yesterday43(id==='glassB'?1:0);
     else if(id==='glassD')darkPane43();
-    else if(id==='glassC'&&!d.rescued)narrate('窓の外に、さっきの部屋が見える。\nてるが、まだ窓をたたいてる。');
+    else if(id==='glassC'&&!d.rescued)narrate('窓の外に　さっきの部屋が見える。\nてるが　まだ窓をたたいてる。');
     else if(id==='glassC'){
        // 目の前の照とは別に、クローゼットの外と同じ声がする。
        d.pane26=true;audio.effect('glassHit',.42);
@@ -1790,7 +1776,7 @@ function prologue(store,audio,images={},prologueOnly=false){
        blind26:'窓の外は　高い塀だ。',cotBed:'白い枕に　くぼみが残っている。',
        family26:'女の子がひとり。両親の手を握っている。',archive26:'木工の本が　ぎっしり並んでいる。',
        fatherClock:'文字盤の扉が開いてる。中はからっぽ。',blueprint26:'窓の取っ手の図面だ。\nねじ穴のところに　赤い丸が４つ。',
-       wood26:'小さなねじと　窓枠の木くず。',ward26:'さなちゃんと同じ水色のワンピース。\nすそにまだ、待ち針がついてる。',
+       wood26:'小さなねじと　窓枠の木くず。',ward26:'さなちゃんと同じ水色のワンピース。\nすそにまだ　待ち針がついてる。',
        shoe26:'てるのと同じスニーカー。\n靴底に土がついてない。',
        rail26:'庭がすぐそこに見える。\n触ると　冷たいガラスだ。',pew:'ほこりが立った。',mist66:'夕焼けだ。'
     })[id]||'火が　小さく揺れている。');
@@ -1829,7 +1815,7 @@ function prologue(store,audio,images={},prologueOnly=false){
       if(d.hatAtWindow31)tell('firstGlass',end);
       else msgList([['あかり','（誰かが　向こうからたたいてる）'],...Story.firstGlass],end)
     }
-    else narrate(empty.join('、')+'の形のくぼみがある。',end)
+    else narrate(empty.join('　')+'の形のくぼみがある。',end)
  }
  // 初めのカメラ移動の行き先と、調べる窓、救出時の窓は同じマップ物件。
  function throughPane40(next=play){
@@ -1843,7 +1829,7 @@ function prologue(store,audio,images={},prologueOnly=false){
  }
  function inspectPane40(){
     const d=s.dusk;
-    if(d.rescued)return narrate('窓の奥には、小さな部屋がある。\nドアの枠の中まで、れんがが積んである。');
+    if(d.rescued)return narrate('窓の奥には　小さな部屋がある。\nドアの枠の中まで　れんがが積んである。');
     if(!d.metAtPane40)return throughPane40();
     if(d.latch25)return tell('glassReady');
     return tell('glassMissing')
@@ -1858,30 +1844,18 @@ function prologue(store,audio,images={},prologueOnly=false){
       cut25('open25',4.2,[[.09,'knock'],[.17,'knock'],[.25,'knock'],[.405,'metal'],[.53,'latch'],[.63,'gust']],()=>{
         d.rescued=true;
         const k=actor(1,218,97,'down');s.kids.push(k);
-        // 窓台から駆け下りる照を、廊下へ出た明莉が抱きとめる。
+        // 窓台から駆け下りた照が明莉の前で立ち止まる。
         let stepNo=0;
         tween(.94,u=>{
            const a=smooth(clamp((u-.17)/.83,0,1)),b=smooth(u);
            step(p,{x:205+4*a,y:152-12*a},false);
-           step(k,{x:218+4*Math.sin(Math.PI*b),y:97+43*b},false);
+           step(k,{x:218+8*b,y:97+43*b},false);
            if(u>.53)p.dir='right';
            if(u>.82)k.dir='left';
            if(u>=[.28,.51,.70][stepNo]){audio.step('wood',.34-stepNo*.06);stepNo++}
         },()=>{
            p.dir='right';k.dir='left';resetTrail();
-           cut25('hug40',1.34,[[.16,'dry',.17]],()=>{
-              // 急いで会話を送っても手が離れるまでは待つ。
-              s.fx={kind:'hug40',u:1};
-              tell('reunion',()=>{
-                 tween(.56,u=>{
-                    s.fx.u=1-smooth(u);
-                    k.x=218+8*smooth(u)
-                 },()=>{
-                    k.x=226;s.fx=null;resetTrail();
-                    tell('behind',()=>waitFor(.50,()=>tell('promise40',returnCap40)))
-                 })
-              })
-           })
+           waitFor(.23,()=>tell('reunion',()=>tell('behind',()=>waitFor(.50,()=>tell('promise40',returnCap40)))))
         })
       })
     },120)
@@ -2197,8 +2171,8 @@ function prologue(store,audio,images={},prologueOnly=false){
        return msgList([['','かんけりの絵だ。'],['','「おにに　つかまるまえに\n　かんを　けったら　わたしのかち」']],play)
     }
     if(id==='height31'){
-       if(!d.measure31){d.measure31=true;audio.effect('dry',.32);return narrate('柱に　毎年、背を測った跡がある。\n八月十一日。私と同じくらいだ。')}
-       return narrate(d.star?'……私の名前が彫ってある。':'同じ高さに　もう一つ、傷がある。')
+       if(!d.measure31){d.measure31=true;audio.effect('dry',.32);return narrate('柱に　毎年　背を測った跡がある。\n八月十一日。私と同じくらいだ。')}
+       return narrate(d.star?'……私の名前が彫ってある。':'同じ高さに　もう一つ　傷がある。')
     }
     if(id==='balcony29'){
        if(d.star||d.spill31)return narrate(d.rail29?'手すりの裏に　赤い髪留めが挟まっている。':'下の階は　真っ暗だ。');
@@ -2310,7 +2284,7 @@ function prologue(store,audio,images={},prologueOnly=false){
           if(k==='sunPrint31'&&d.paired31){
              sunLead31()
           }else if(k==='sunPrint31'){
-             audio.effect('umbrella31',.7);narrate('右足でぴょん、と跳ねて　座り込んだ。\n左足が　裸足だ。')
+             audio.effect('umbrella31',.7);narrate('右足でぴょん　と跳ねて　座り込んだ。\n左足が　裸足だ。')
           }else if(!d.raised31){
              audio.effect('umbrella31',.88);d.raised31=true;play()
           }else{d.raised31=false;audio.rustle();play()}
@@ -2369,7 +2343,7 @@ function prologue(store,audio,images={},prologueOnly=false){
       if(d.fare31||d.sun||d.under31)narrate('小さな足跡が　残っている。');
       else if(d.paired31&&d.raised31)sunLead31();
       else if(d.paired31)narrate('長靴は　ひさしの端で止まった。\n雨が降り込んでいる。');
-      else{audio.effect('below31',.52);s.stamp31=s.t;narrate('右の長靴だけが　とん、と鳴った。\nその隣に　裸足の跡がある。')}
+      else{audio.effect('below31',.52);s.stamp31=s.t;narrate('右の長靴だけが　とん　と鳴った。\nその隣に　裸足の跡がある。')}
    }
    else if(id==='sunGate31'){
       if(d.sun)narrate('戸の向こうは　壁だ。');
@@ -2675,13 +2649,26 @@ function prologue(store,audio,images={},prologueOnly=false){
    return false
  }
 
- // １階に現れた階段を映してから、４階で子供部屋へ通じる扉を開く。
+ // 他の窓と同じく違う場所が映る。二人が見た階段と実際の帰り道は同じマップ。
  function stairReturn32(){
-    const d=s.dusk;
+    const d=s.dusk,[a,b]=s.kids;
     s.cue=null;s.hint='';s.labelUntil=0;audio.score('hush');
-    hero().dir='up';if(s.kids[1])s.kids[1].dir='up';
-    audio.effect('knock',.4,-.56);
-    waitFor(.45,()=>transition(1,.34,()=>{
+    // 人物と窓の両方が見える位置で足を止める。
+    positions([{x:247,y:176},{x:266,y:196}],88,.16,()=>{
+      a.dir='up';if(b)b.dir='left';
+      audio.effect('knock',.36,-.56);
+      s.fx={kind:'reveal45',u:0};
+      tween(.57,u=>s.fx.u=u,()=>{
+        a.dir='left';
+        msgList([['てる','お姉ちゃん　あの窓……']],()=>{
+          positions([{x:121,y:129},{x:147,y:129}],90,.20,()=>{
+            a.dir='up';if(b)b.dir='up';resetTrail();
+            waitFor(.29,()=>transition(1,.29,showStairs))
+          },137)
+        })
+      })
+    },138)
+    function showStairs(){
        s.fade=0;d.changed=!d.sealed;
        s.roomLabel='１階';s.labelUntil=s.t+3.55;
        cut25('return32',3.86,[[.17,'below31',.44,-.28],[.30,'below31',.51,-.52],[.435,'latch',.58],[.54,'strain',.48],[.69,'gust',.33],[.78,'dry',.34]],()=>{
@@ -2689,13 +2676,19 @@ function prologue(store,audio,images={},prologueOnly=false){
          s.roomLabel='';s.labelUntil=0;
          transition(0,.52,()=>{
            audio.score('still');
-           msgList([['あかり','てる、１階に下りよう。\n私が入ってきた鏡から　戻れるかも。']],()=>{
-             hero().dir='left';if(s.kids[1])s.kids[1].dir='left';
-             cut25('way33',1.35,[[.05,'latch',.46,-.53],[.15,'strain',.32,-.54],[.58,'gust',.31,-.42]],play)
+           msgList([['あかり','１階の廊下だ……。\n消えてた階段が　戻ってる。']],()=>{
+             if(b)b.dir='left';
+             msgList([['てる','あの階段を下りたら　玄関の鏡に戻れる？']],()=>{
+               a.dir='right';
+               msgList([['あかり','うん。１階に下りよう。']],()=>{
+                 a.dir='down';if(b)b.dir='down';
+                 cut25('way33',1.35,[[.05,'latch',.46,-.53],[.15,'strain',.32,-.54],[.58,'gust',.31,-.42]],play)
+               })
+             })
            })
          })
        })
-    }))
+    }
  }
  function throughGlass27(){
    const d=s.dusk;s.changing=true;
@@ -2776,7 +2769,7 @@ function prologue(store,audio,images={},prologueOnly=false){
    if(s.room==='foyer'&&d.escaped27){
       if(k==='entrance')finishHome27();
       else if(k==='mirror')narrate('鏡の奥に　もう階段はない。');
-      else if(o.to)narrate('（もう、外に出よう）');
+      else if(o.to)narrate('（もう　外に出よう）');
       else if(o.kind==='notebook')return false;
       else if(o.key==='window')narrate('葉っぱに　まだ朝露が残ってる。');
       else if(o.key==='clock')narrate('さっきと　同じ時刻だ。');
@@ -2943,7 +2936,14 @@ function prologue(store,audio,images={},prologueOnly=false){
     if(x<0||x>=m.w||y<0||y>m.h+24)return;
     let o=House.hit(m,x,y,images,s);
     const boy=s.kids[1];
-    if((!o||s.dusk.wait32)&&boy&&Math.abs(x-boy.x)<11&&y>boy.y-31&&y<=boy.y+3&&speakToTeru31(true))return;
+    if(boy&&Math.abs(x-boy.x)<11&&y>boy.y-31&&y<=boy.y+3){
+      if(s.room==='arch26'&&s.dusk.wait32){
+        target=null;
+        if(len(p,boy)<23&&clear(p,boy))return stay32();
+        s.route=route(p,{x:boy.x,y:boy.y});return
+      }
+      if(!o&&speakToTeru31(true))return
+    }
     if(s.room==='foyer'&&s.found&&!s.dusk.called&&Math.abs(x-House.meet.x)<14&&y>=House.meet.y-32&&y<House.meet.y+5)o=House.meet;
     target=null;s.route=[];
     if(o){
@@ -2973,7 +2973,7 @@ function prologue(store,audio,images={},prologueOnly=false){
     const ox=b.x,oy=b.y;
     tween(.38,u=>step(b,{x:ox+(x-ox)*smooth(u),y:oy+(y-oy)*smooth(u)},false),()=>{
         b.go=false;b.dir='right';p.dir='left';resetTrail();audio.rustle();
-        msgList([['てる','ちょっとだけ、袖　つかんでていい？'],['あかり','うん。']],()=>{p.dir='right';play()})
+        msgList([['てる','ちょっとだけ　袖　つかんでていい？'],['あかり','うん。']],()=>{p.dir='right';play()})
     })
  }
  function remember31(p,end){
@@ -3083,14 +3083,15 @@ function prologue(store,audio,images={},prologueOnly=false){
      const d=s.dusk,b=s.kids[1];
      if(b&&!d.sealed&&!d.changed){
         if(!d.wait32&&!d.pass32&&p.x>=243&&p.x<330){
-           d.wait32=true;d.peak32=p.x;
-           b.dir='right';b.go=false;p.dir='left';p.go=false;s.route=[];target=null;
+           d.wait32=true;d.peak32=len(p,b);
+           b.dir='right';b.go=false;p.go=false;s.route=[];target=null;
            audio.effect('dry',.24,-.3);
            return msgList([['てる','……お姉ちゃん。']],play)
         }
         if(d.wait32){
-           d.peak32=Math.max(d.peak32,p.x);
-           if(p.x<d.peak32-5&&len(p,b)<30)return stay32();
+           const gap=len(p,b);
+           d.peak32=Math.max(d.peak32,gap);
+           if(p.go&&gap<d.peak32-5&&gap<30&&clear(p,b))return stay32();
            if(p.x<b.x-18){d.pass32=true;d.wait32=false;resetTrail()}
         }
         // 柱の中に完全に隠れたときだけ。戻っても取り消されない。

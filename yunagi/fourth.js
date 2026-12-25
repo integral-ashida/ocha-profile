@@ -1,7 +1,7 @@
 'use strict';
 // 四階の記憶。序章で立ち止まったベンチの先を、窓に残った側から見る。
 // t はこのカットの冒頭からの秒数。ロードや再生中断の後にも同じ絵を返す。
-const MORNING_LENGTH=12.29;
+const MORNING_LENGTH=11.28;
 const morning26=(()=>{
   const W=416,H=312,cache=new WeakMap();
   const round=Math.round,sin=Math.sin,cos=Math.cos;
@@ -96,197 +96,46 @@ const morning26=(()=>{
     d(edges,0,0,W,H)
   }
   // 曇りは窓ガラスの座標系で描き、庭と同じ寄り・振動を最後に一度だけ掛ける。
-  // 一画ごとに、指を置く時刻、離す時刻、幅、三次曲線、筆圧の順。
-  function write44(stroke){
-    // こ
-    stroke(6.57,6.715,1.13,[158.8,162.5, 161.5,163.4,167.6,161.7,173.5,162.6, 174.0,162.8,174.1,163.2,173.3,163.8, 172.7,164.1,171.9,164.7,171.3,165.2],[.83,1.11,1.09,1,.48])
-    stroke(6.761,6.948,1.25,[157.6,174.1, 155.05,177.9,156.8,180.8,161.4,181.35, 167.7,182.1,172.6,180.6,176.7,180.05],[.65,.97,1.04,1.18,1.18,1.1,.72])
-    // れ。縦の線を残し、二画目は少し先まで降りてから戻す。
-    stroke(7.000,7.122,1.12,[192.5,155.9, 193.0,160.5,190.0,172.8,191.3,182.3],[.78,1.11,.91,1.01,1.10,.65])
-    stroke(7.145,7.438,1.12,[184.5,165.9, 187.7,165.55,192.6,162.5,195.3,162.5,
-      196.85,162.5,187.3,173.6,184.65,177.5,
-      191.5,169.65,201.1,160.1,206.05,160.6,
-      212.1,161.2,204.1,176.3,208.0,178.3,
-      209.9,179.3,213.55,177.0,215.44,174.45],[.79,1.02,.64,.62,.92,.84,1,1.06,1.18,.97,.52])
-    // で。濁点を書ききった直後、窓が鳴る。
-    stroke(7.478,7.728,1.24,[224.8,163.7, 229.3,163.3,240.3,159.7,248.95,158.7,
-      241.5,160.6,234.7,167.1,235.35,173.0,
-      235.92,178.35,240.25,180.75,246.08,181.23],[.81,1.09,1.11,.93,.68,.85,.94,1.1,1.2,1.13,.74])
-    stroke(7.759,7.822,.95,[246.1,165.85,246.8,166.4,248.6,168.25,249.33,169.54],[.76,1.04,1.11,.84])
-    stroke(7.856,7.908,.92,[251.1,163.2,252.35,164.04,253.7,165.05,254.4,166.37],[.76,1.11,1.03,.82])
-    // さ
-    stroke(8.388,8.556,1.14,[139.4,202.75, 145.15,203.65,156.42,200.92,162.44,198.30],[.87,1.07,1.15,1,.66])
-    stroke(8.614,8.787,1.18,[149.28,193.9, 149.99,196.99,155.1,205.19,158.64,208.97,
-      159.54,209.99,159.2,210.14,158.02,209.9, 156.02,209.54,154.39,209.16,152.83,209.19],[.8,1.11,1.02,.95,.8,.51])
-    stroke(8.837,8.996,1.19,[144.53,210.67, 141.6,212.63,141.79,216.21,144.84,218.01,
-      147.8,219.81,152.21,220.15,156.35,219.93],[.64,.88,.97,1.10,1.13,1.18,.82])
-    // ん
-    stroke(9.077,9.459,1.21,[183.93,195.16,181.78,199.4,174.96,211.45,171.56,220.43,
-      173.86,215.22,178.1,208.96,182.62,208.86, 187.84,208.72,183.24,218.11,188.72,219.39,
-      193.06,220.42,197.37,215.48,199.08,212.67],[.72,1.06,1.12,1.13,1.01,.64,.79,.94,.99,1.15,1.08,.98,.78])
-    // に
-    stroke(9.51,9.71,1.14,[212.21,195.25, 210.8,201.56,208.35,212.9,210.88,218.44,
-      211.51,216.48,212.8,214.18,213.82,212.47],[.79,1.12,.97,1.08,.92,.56])
-    stroke(9.76,9.889,1.09,[221.22,200.81, 223.78,199.13,230.16,198.97,233.72,198.56],[.72,1.06,1.13,1.06,.67])
-    stroke(9.937,10.084,1.19,[221.44,210.42, 220.26,214.38,222.7,216.89,228.22,216.60,
-      231.23,216.5,233.17,215.87,235.43,215.56],[.7,1,1.09,1.16,1.07,.76])
-    // ん。一度止まった指が右上へ抜ける。
-    stroke(10.165,10.676,1.20,[258.63,192.04, 256.65,196.48,248.35,209.34,245.83,218.24,
-      247.52,213.35,253.93,204.7,257.06,205.84,
-      260.97,207.08,257.05,219.34,262.8,219.36,
-      267.92,219.48,272.26,211.74,274.90,206.84],[.73,1.13,1.18,1.04,.98,.83,.74,.85,.93,1.10,1.12,1.22,.99,.58],true)
-  }
-  function condensation44(create){
-    const X=102,Y=124,w=214*3,h=131*3,N=w*h,clone=create(w,h),b=clone.getContext('2d');
-    const {rand}=WindowArt.pen(b),sat=x=>x<0?0:x>1?1:x;
-    // 二つの面を重ねる。ガラスの縁と庭は従来のドット数のまま。
-    const img=b.createImageData(w,h),rgba=img.data;
-    const time=new Float32Array(N),mass=new Uint8Array(N),front=new Float32Array(N).fill(30);
-    const level=new Uint8Array(N),rim=new Uint8Array(N),delta=new Uint8Array(N);
-    const grain=new Float32Array(256*256);
-    for(let i=0;i<grain.length;i++)grain[i]=rand()-.5;
+  // 紗名が振り向き終えてから室内側のガラスが曇る。水滴はガラスに固定。
+  function breath45(create){
+    const x=102,y=116,w=210,h=138,N=w*h;
+    const pane=create(w,h),g=pane.getContext('2d'),fog=g.createImageData(w,h);
+    const density=new Uint8Array(N),arrival=new Float32Array(N);
+    let seed=1487;
+    const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216;
+    const grains=Float32Array.from({length:64*64},()=>noise()-.5);
+    const cell=(x,y)=>grains[(y&63)*64+(x&63)];
     function n(x,y){
-      const x0=x|0,y0=y|0;
-      let a=x-x0,c=y-y0;a=a*a*(3-2*a);c=c*c*(3-2*c);
-      const ix=x0&255,xx=(x0+1)&255,iy=(y0&255)*256,yy=((y0+1)&255)*256;
-      return (1-c)*((1-a)*grain[iy+ix]+a*grain[iy+xx])+c*((1-a)*grain[yy+ix]+a*grain[yy+xx])
-    }
-    function fog(start,end){
-      for(let j=start;j<end;j++){
-        const y=j/3+Y;
-        for(let i=0,k=j*w;i<w;i++,k++){
-          const x=i/3+X;
-          const p=n(x*.049,y*.049),q=n(x*.103,y*.103),hi=n(x*.38,y*.38);
-          const cloud=p+.59*q+.28*n(x*.217,y*.217)+.12*hi;
-          const dust=(rand()-.5)*.8+.5*hi;
-          const u=(x-204)/85,v=(y-187+.047*(x-209))/43;
-          const l=(x-213)/103,m=(y-211-.023*(x-210))/39;
-          const a=sat(1.25-(u*u+v*v)*.77),c=sat(1.24-(l*l+m*m)*.81);
-          const edge=ease(i,0,75)*ease(w-i,0,75)*ease(y+cloud*3,136,158)*ease(256-y,0,20);
-          const mist=(a+c-a*c)*edge;
-          const z=sat(.87*mist+.148*cloud+.065*dust);
-          const density=mist*(.32+.56*z)+.22*cloud*mist*(1.18-mist);
-          const alpha=sat(.041+.31*edge*(.7+cloud)*.44+.82*density)*edge;
-          const luma=151+cloud*15+dust*24+12*(1+v*.5);
-          level[k]=luma;mass[k]=round(255*alpha);
-          time[k]=5.98+.000052*(x-170)*(x-170)+.000102*(y-174)*(y-174)+.26*(1-mist)+cloud*.18+.07*dust;
-          const j4=k*4;
-          rgba[j4]=luma-13;rgba[j4+1]=luma+4;rgba[j4+2]=luma+10
-        }
-      }
-    }
-    // 指の腹が通過した時刻と、そこに残った水の量を画素ごとに記録する。
-    // 画の長さで速度を決める。二度通る点でも最初の接触を残す。
-    const stamps=[];
-    function stroke(a,z,r,p,force,last=false){
-      let arc=0,points=[],px=p[0],py=p[1],phase=rand()*14;
-      for(let j=0;j+7<p.length;j+=6){
-        for(let v=0;v<=82;v++){
-          const f=v/82,q=1-f,u=q*q*q,b=3*q*q*f,c=3*q*f*f,d=f*f*f;
-          const x=u*p[j]+b*p[j+2]+c*p[j+4]+d*p[j+6],y=u*p[j+1]+b*p[j+3]+c*p[j+5]+d*p[j+7];
-          arc+=Math.hypot(x-px,y-py);px=x;py=y;points.push([x,y,arc])
-        }
-      }
-      let previous=-100;
-      for(const [x,y,len] of points){
-        if(len-previous<.157&&len<arc)continue;
-        previous=len;
-        const f=len/arc,v=f*(force.length-1),lo=Math.min(v|0,force.length-2);
-        const pressure=force[lo]+(force[lo+1]-force[lo])*ease(v,lo,lo+1);
-        const dx=(x-X)*3+.32*sin(.57*len+phase)+.18*sin(len*1.19);
-        const dy=(y-Y)*3+.24*sin(len*.72+phase)+.16*cos(len*1.64);
-        const wide=3*r*pressure*(1+.028*cos(1.25*len+phase)+.023*sin(2.1*len));
-        const k=f+.041*sin(6.28318*f);
-        const stamp=a+(z-a)*(last?.82*k+.18*ease(f,.78,.813):k);
-        for(let py=round(dy)-8;py<=round(dy)+8;py++)for(let px=round(dx)-8;px<=round(dx)+8;px++){
-          const i=py*w+px,u=px-dx,v=py-dy,dist=Math.sqrt(u*u+v*v*.94);
-          const m=wide-dist+.44+.47*grain[i&65535];
-          if(m>0)delta[i]=Math.max(delta[i],round(255*sat(m)));
-          if(m>-2.2){
-            rim[i]=Math.max(rim[i],round(255*sat((m+2.2)*.5)));
-            front[i]=Math.min(front[i],stamp)
-          }
-        }
-      }
-    }
-    function water(){
-      write44(stroke);
-      for(let i=0;i<N;i++){
-        if(!rim[i])continue;
-        const amount=delta[i]/255,rough=grain[i&65535];
-        const slope=(delta[i-w]+.5*delta[i-w-1]-delta[i+w]-.5*delta[i+w+1])/382;
-        const roll=(delta[i+1]-delta[i-1])/255;
-        const light=81*slope-31*roll+19*(1-amount)*rim[i]/255+rough*24;
-        const value=level[i]+light;
-        const alpha=mass[i]/255,shadow=.29*amount+.045*rough;
-        const edge=1-Math.abs(2*amount-1);
-        const a=alpha*(1-amount)+.035*edge,o=a+shadow;
-        stamps.push([i,front[i],o?((value-13)*a+5*shadow)/o:0,o?((value+4)*a+13*shadow)/o:0,
-                    o?((value+10)*a+21*shadow)/o:0,round(o*255)])
-      }
+      const i=x|0,j=y|0,u=ease(x,i,i+1),v=ease(y,j,j+1);
+      return (cell(i,j)*(1-u)+cell(i+1,j)*u)*(1-v)+(cell(i,j+1)*(1-u)+cell(i+1,j+1)*u)*v
     }
     const drops=[];
-    function beads(){
-      for(let i=0;i<785;i++){
-        const x=round(6+rand()*(w-12)),y=round(6+rand()*(h-12)),k=y*w+x;
-        if(!rim[k]&&mass[k]>37&&mass[k]>rand()*200)drops.push([x,y,rand()**4*2+.44,time[k]+.47,.4+rand()*.4])
-      }
+    for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k++){
+      const a=n(i*.049,j*.049),b=n(i*.12,j*.12),q=a+.53*b+.24*n(i*.27,j*.27);
+      const u=(i-111+.14*(j-60)+8*q)/96,v=(j-59+5*b)/(j<59?56:72);
+      const r=Math.hypot(u,v)+.13*q,dust=noise()-.5;
+      const thick=(1-ease(r,.13,1.04))*(.71+.16*q+.2*dust);
+      const light=157+24*q+22*dust;
+      fog.data[4*k]=light-18;fog.data[4*k+1]=light+5;fog.data[4*k+2]=light+13;
+      density[k]=Math.max(0,Math.round(thick*239));
+      arrival[k]=8.92+.80*Math.pow(Math.max(0,r),1.56)+.09*q+.083*dust;
+      if(thick>.23&&noise()<.005)drops.push([i,j,arrival[k]+.46+.52*noise()])
     }
-    function bead(g,x,y,r,opacity){
-       g.globalAlpha=opacity;
-       g.fillStyle='#26383e8a';g.beginPath();g.ellipse(x,y,r,.99*r,0,0,6.29);g.fill();
-       g.fillStyle='#e3f6ff9e';g.beginPath();g.ellipse(x+.17*r,y+.67*r,r*.66,r*.31,-.35,0,6.29);g.fill();
-       g.fillStyle='#e5fdffcc';g.fillRect(x-r*.6,y-r*.7,Math.max(.55,r*.42),Math.max(.6,r*.46))
-    }
-    const speck=create(w,h),sh=speck.getContext('2d');
-    let stage=0,prior=-1;
-    return (ctx,t,dx,dy,dw,dh)=>{
-      // 画面に息がかかる前の数秒で、曇りと筆跡の下地を少しずつ用意する。
-      const need=t<1?0:t<5.75?Math.ceil((t-1)/4.75*18):18;
-      while(stage<need){
-         if(stage<16)fog((stage*h/16)|0,((stage+1)*h/16)|0);
-         else if(stage===16)water();
-         else {beads();for(const [x,y,r,,alpha] of drops)bead(sh,x,y,r,alpha)}
-         stage++
+    return (ctx,t)=>{
+      if(t<8.78)return;
+      for(let i=0;i<N;i++){
+        const age=t-arrival[i];
+        fog.data[i*4+3]=density[i]*ease(age,0,.44)*(1-.48*ease(age,.69,2.67))
       }
-      if(t<5.79)return;
-      const u=Math.min(10.76,t);
-      if(u!==prior){
-        if(u<8.82||prior<8.82){
-          for(let i=0,j=3;i<N;i++,j+=4){
-             const f=sat((u-time[i])/.62);
-             rgba[j]=mass[i]*f*f*(3-2*f)
-          }
-        }
-        for(const [i,clock,r,g,b,a] of stamps){
-          if((u<clock&&prior<clock)||(u>=clock+.024&&prior>=clock+.024&&prior>=8.82))continue;
-          const k=i*4,v=ease(u,clock,clock+.024),base=level[i];
-          rgba[k]=base-13+(r-base+13)*v;rgba[k+1]=base+4+(g-base-4)*v;
-          rgba[k+2]=base+10+(b-base-10)*v;
-          rgba[k+3]=(mass[i]+(a-mass[i])*v)*ease(u,time[i],time[i]+.62)
-        }
-        b.putImageData(img,0,0);prior=u
+      g.putImageData(fog,0,0);
+      for(const [i,j,d] of drops){
+         if(t<d)continue;
+         g.globalAlpha=ease(t,d,d+.28)*.36;
+         g.fillStyle='#152938';g.fillRect(i,j,1,1);
+         g.fillStyle='#e8f8fa';g.fillRect(i,j+1,1,1)
       }
-      ctx.save();
-      ctx.translate(3*dx,3*dy);ctx.scale(dw/W,dh/H);
-      ctx.translate(X*3,Y*3);ctx.imageSmoothingEnabled=true;
-      const opacity=1-ease(t,MORNING_LENGTH-.32,MORNING_LENGTH);
-      ctx.globalAlpha=opacity;ctx.drawImage(clone,0,0);
-      ctx.globalAlpha=opacity*ease(t,6.52,7.81);ctx.drawImage(speck,0,0);
-      // 指を離すと、小さな水が縁に集まる。重みで落ちるのは最後の一滴。
-      for(const [vx,vy,a,r] of [[162.6,182.45,6.99,1.66],[190.95,182.7,7.25,1.54],[244.98,182.43,7.96,1.78],[148.8,220.67,9.07,1.46],[189.4,220.65,9.51,1.88],[226.2,217.9,10.19,1.37]]){
-         if(t>a)bead(ctx,(vx-X)*3,(vy-Y)*3,r*ease(t,a,a+.71),.87*opacity)
-      }
-      if(t>10.65){
-        const f=at(t,10.65,11.89),x=(262.9-X)*3,y=(219.3-Y)*3;
-        const amount=ease(t,10.65,11.01),len=1+45*Math.pow(at(t,10.98,11.89),1.64);
-        ctx.globalAlpha=opacity*amount;
-        ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x-1,y+len*.22,x+2.2,y+len*.62,x+.9,y+len);
-        ctx.lineWidth=1.74;ctx.strokeStyle='#1c34479b';ctx.stroke();
-        ctx.translate(.90,.5);ctx.lineWidth=.67;ctx.strokeStyle='#d6ecef9a';ctx.stroke();
-        bead(ctx,x,y+len,1+2.0*amount+.55*f,opacity*amount)
-      }
-      ctx.restore()
+      g.globalAlpha=1;
+      ctx.drawImage(pane,x,y)
     }
   }
   function init(ctx,images){
@@ -299,7 +148,7 @@ const morning26=(()=>{
     const surround=create(W,H);windowFrame(surround.getContext('2d'));
     const light=g.createRadialGradient(176,56,12,168,48,181);
     light.addColorStop(0,'#fff1a53b');light.addColorStop(1,'#ffe8b100');
-    const mist=condensation44(create);
+    const breath=breath45(create);
     const frame=create(W,H),view=frame.getContext('2d');
     view.imageSmoothingEnabled=g.imageSmoothingEnabled=false;
     const chill=g.createLinearGradient(0,0,0,265);
@@ -330,6 +179,7 @@ const morning26=(()=>{
          g.fillStyle=falloff;g.fillRect(0,0,W,H);
          g.globalAlpha=1
       }
+      breath(g,t);
       g.drawImage(surround,0,0);
 
       // 内側の埃。窓をたたく瞬間は、窓全体が一度だけ小さくきしむ。
@@ -341,7 +191,7 @@ const morning26=(()=>{
       if(t>7.91){
         const j=t-7.92;
         const kick=j<0?0:round(2.4*cos(51*j)*Math.exp(-j*16));
-        const z=1+.14*ease(t,7.91,11.4);
+        const z=1+.14*ease(t,7.91,10.88);
         const x=round(204*(1-z)),v=round(145*(1-z));
         view.drawImage(canvas,0,0);
         g.fillStyle='#04040b';g.fillRect(0,0,W,H);
@@ -353,7 +203,6 @@ const morning26=(()=>{
         g.fillStyle='#050408';g.fillRect(0,0,W,H);g.globalAlpha=1
       }
       target.drawImage(canvas,0,0,1248,936);
-      mist(target,t,dx,dy,dw,dh)
     }
   }
 

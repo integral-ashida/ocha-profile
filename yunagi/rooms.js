@@ -402,16 +402,16 @@ const House=(()=>{
  }
  // 帰路でだけ共有する出口。照のひと言、地図と明かりが同じ戸を指す。
  const returnPath={
-   lantern27:['court','子供部屋前','こっち、子供部屋の前につながってる。'],
-   court:['rose','１階へ','右の階段から、風が来てる。'],
-   rose:['spine','下り階段','あの階段、下に続いてるね。'],
+   lantern27:['court','子供部屋前','こっち　子供部屋の前につながってる。'],
+   court:['rose','１階へ','右の階段から　風が来てる。'],
+   rose:['spine','下り階段','あの階段　下に続いてるね。'],
    spine:['vest','階段室','廊下の先に　階段があったよね。'],
    vest:['upper','踊り場','こっちから　上がってきたよ。'],
    upper:['pantry','１階へ','左の階段だ。'],
-   pantry:['atrium','広間','この先、食堂の前だよ。'],
-   atrium:['passage','鏡の廊下','あの廊下を曲がったところだよね、鏡。'],
-   passage:['foyer','鏡の階段','あそこだ。あの階段、覚えてる。'],
-   foyer:['entrance','玄関の外','手、つないで帰ろ。']
+   pantry:['atrium','広間','この先　食堂の前だよ。'],
+   atrium:['passage','鏡の廊下','あの廊下を曲がったところだよね　鏡。'],
+   passage:['foyer','鏡の階段','あそこだ。あの階段　覚えてる。'],
+   foyer:['entrance','玄関の外','手　つないで帰ろ。']
  };
  function wayHome(s){
     if(!s.dusk?.dawn27||s.room==='foyer'&&!s.dusk.escaped27)return null;

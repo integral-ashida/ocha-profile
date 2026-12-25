@@ -91,11 +91,7 @@ const Field=(()=>{
          paint(X-8,Y-2,16,3,'#14120c63');paint(X-6,Y-3,12,5,'#19150e47');
          let col=a.go?[0,1,2,1][Math.floor(a.distance/7)%4]:1,row={down:0,left:1,right:2,up:3}[a.dir];
          const pic=hatOff?bare:a.noPin26?noPin:actors[a.id];
-         if(a.bend33){
-            // 膝を曲げても、顔と足元の原寸は変えない。
-            c.drawImage(pic,col*32,26,32,6,X-16,Y-5,32,6);
-            c.drawImage(pic,col*32,0,32,26,X-16,Y-31+a.bend33,32,26)
-         }else c.drawImage(pic,col*32,row*32,32,32,X-16,Y-31,32,32);
+         c.drawImage(pic,col*32,row*32,32,32,X-16,Y-31,32,32);
          c.globalAlpha=1
 
    }
@@ -149,15 +145,6 @@ const Field=(()=>{
          }
        }else{
          person(c,a)
-         if(a.reach33>0){
-           const k=kids[0],p=a.reach33,dir=Math.sign(k.x-a.x);
-           const ax=Math.round(a.x)+dir*5,ay=Math.round(a.y)-14;
-           const x=Math.round(ax+(k.x-5-ax)*p),y=Math.round(ay+(k.y-23+k.bend33-ay)*p);
-           const {line,box}=WindowArt.pen(c);
-           line(ax-1,ay,x-1,y,'#573426');line(ax+1,ay,x+1,y,'#603322');
-           line(ax,ay,x,y,'#f1b777');box(x-1,y-1,3,3,'#7d422d');box(x-1,y-1,2,2,'#ffcf94');
-           box(ax-2,ay-2,4,4,'#c88a31');box(ax-1,ay-2,3,3,'#ffce54')
-         }
        }
      }
 
