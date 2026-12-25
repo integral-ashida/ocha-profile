@@ -115,19 +115,21 @@ function stageRenderer(canvas,images,create,layer=null){
       ctx.lineWidth=2;ctx.strokeStyle='#ffc09a';ctx.stroke();ctx.fillStyle='#8e3836';ctx.fill();
       ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fillStyle='#fff0cb';ctx.fill();ctx.restore()
    }
-   const exits=m.items.filter(o=>o.to);
+   const toward=House.wayHome(s);
+   const exits=m.items.filter(o=>o.to||o===toward?.gate);
    const previousGate=previous&&exits.filter(o=>o.to===entry.from)
       .sort((a,b)=>Math.hypot(a.x-entry.x,a.y-entry.y)-Math.hypot(b.x-entry.x,b.y-entry.y))[0];
    const tags=[], abbrev={foyer:'玄関',passage:'鏡の廊下',spine:'渡り廊下',rose:'回廊',basin25:'子守部屋',watch25:'寝室',
       time25:'雨の昇降口',sunPorch31:'迎え廊下',court:'子供部屋前',lane26:'東廊下',watchRoom26:'のぞき窓',porch25:'風の間',dressing25:'鏡台',arch26:'窓廊下',duty:'小部屋',kiln27:'工房'};
    for(const o of exits){
-      if(o!==previousGate&&!s.dusk.doors30?.[s.room+'/'+o.to+'/'+(o.pair||'')])continue;
-      const dst=House.rooms[o.to],name=abbrev[o.to]||dst.name.split('　').pop();
-      const label=o.pair?name+'・'+(o.pair==='west'?'西':'東'):dst.floor!==m.floor&&dst.name.includes('　')?dst.name.slice(0,2)+' '+name:name;
+      const forward=o===toward?.gate;
+      if(!forward&&o!==previousGate&&!s.dusk.doors30?.[s.room+'/'+o.to+'/'+(o.pair||'')])continue;
+      const dst=House.rooms[o.to],name=abbrev[o.to]||dst?.name.split('　').pop();
+      const label=forward?toward.name:o.pair?name+'・'+(o.pair==='west'?'西':'東'):dst.floor!==m.floor&&dst.name.includes('　')?dst.name.slice(0,2)+' '+name:name;
       const x=X(o.x), y=Y(o.side?o.y:o.exit?m.h:96);
       const bottom=o.exit||o.side&&(o.side==='right'?m.key!=='lane26':m.key==='court'||m.key==='time25');
       const width=26*[...label].length+16;
-      tags.push({label,x,y,width,bottom:!!bottom,here:o===previousGate});
+      tags.push({label,x,y,width,bottom:!!bottom,here:o===previousGate,forward});
    }
    ctx.save();ctx.lineWidth=1.5;
    for(const bottom of [true,false]){
@@ -142,8 +144,8 @@ function stageRenderer(canvas,images,create,layer=null){
          const tag=labels[j];
          tag.cx=Math.min(edge-tag.width/2,tag.cx);edge=tag.cx-tag.width/2;
       }
-      for(const {label,x,y,cx,here} of labels){
-         const ink=here?'#9ddbee':'#dfcba2';
+      for(const {label,x,y,cx,here,forward} of labels){
+         const ink=forward?'#ffcf7d':here?'#9ddbee':'#dfcba2';
          ctx.strokeStyle=ink;ctx.beginPath();ctx.moveTo(x,y);
          const bend=bottom?Y(m.h)+9:Y(96)-9;
          ctx.lineTo(x,bend);ctx.lineTo(cx,bottom?base-25:base+8);ctx.stroke();
@@ -154,7 +156,10 @@ function stageRenderer(canvas,images,create,layer=null){
    if(previous&&!previousGate)diamond(X(entry.x),Y(entry.y),8,'#8fcfdd');
    pin(X(p.x),Y(p.y));fill(L+50,T+H-122,W-100,1,'#a7956d69');
    pin(L+76,T+H-85);word('現在地',L+103,T+H-76,27,cream,'left');
-   if(previous){diamond(L+76,T+H-41,8,'#8fcfdd');word(previous.name.split('　').pop()+'から',L+103,T+H-32,26,'#c6d3da','left')}
+   if(toward){
+      const text=s.dusk.escaped27?'玄関から外へ':m.key==='passage'?'鏡の階段を下りる':'１階の鏡へ戻る';
+      diamond(L+76,T+H-41,8,'#ffcf7d');word(text,L+103,T+H-32,26,'#ffdb98','left')
+   }else if(previous){diamond(L+76,T+H-41,8,'#8fcfdd');word(previous.name.split('　').pop()+'から',L+103,T+H-32,26,'#c6d3da','left')}
  }
 
 
@@ -167,9 +172,10 @@ function stageRenderer(canvas,images,create,layer=null){
    const guide=rest&&s.room&&s.dusk&&!s.chase&&!s.searching&&!s.rush;
    const ctr=guide?901:C;
    if(!m.title){
-     fill(0,0,1248,936,rest?'#07081299':'#0c0e135f');
+     const tape=s.fx?.kind==='offer35';
+     if(!tape)fill(0,0,1248,936,rest?'#07081299':'#0c0e135f');
      step=rest?79:76;
-     const h=175+m.rows.length*step+gap,y=Math.round((936-h)/2),w=rest?550:754;
+     const h=175+m.rows.length*step+gap,y=tape?579:Math.round((936-h)/2),w=rest?550:754;
      if(guide)bearings29(s);
      const span=guide?530:w;
      panel(ctr-span/2,y,span,h);word(m.name,ctr,y+74,42,gold);rule(ctr,y+106,span/2-65);
@@ -230,6 +236,14 @@ function stageRenderer(canvas,images,create,layer=null){
    if(s.cine){
      ctx.save();Finale.paint(ctx,images,create,s);ctx.restore();
      camera={x:0,y:0};
+   }else if(s.room==='loft26'&&s.fx?.kind==='lift43'){
+      // 手足が見えるように扉へゆっくり寄る。移動が再開する前に元の画角へ。
+      const t=s.fx.u*6.50;
+      const ramp=u=>{const h=Math.max(0,Math.min(1,u));return h*h*(3-2*h)};
+      const k=ramp(t/1.76)*ramp((6.5-t)/1.32),z=1+2*k/3;
+      const tx=Math.round(624-3*(208+72*k)*z),ty=Math.round(468-3*(156-34*k)*z);
+      ctx.save();ctx.translate(tx,ty);ctx.scale(z,z);
+      camera={...scene(s,s.t),z,tx,ty};ctx.restore()
    }else camera=scene(s,s.t);
    for(const v of [August28,Afterlight,Star26,Sun26,Moon26,Fourth26]){ctx.save();v.board(ctx,images,s,s.t);ctx.restore()}
    title(s);
@@ -348,12 +362,21 @@ function stageRenderer(canvas,images,create,layer=null){
      const t=Yoi.人形[s.dusk.seats[s.dusk.pick]]+'を抱いている';
      fill(412,824,424,70,'#0b1015e6');word(t,C,870,33,'#f6e3bf','center',400)
    }
-   if(s.line){
+   if(s.line&&fx?.kind==='film35'){
+     // テープの中の声。字幕を中央に置き、会話欄と違う見え方にする。
+     const two=s.line[1].includes('\n'),y=two?840:867;
+     ctx.save();fill(0,794,1248,142,'#0c0713a8');
+     ctx.shadowColor='#090810';ctx.shadowBlur=5;ctx.shadowOffsetY=3;
+     const all=s.line[1].split('\n'),shown=s.visible.split('\n');
+     ctx.font='400 42px '+face;
+     shown.forEach((v,i)=>word(v,C-ctx.measureText(all[i]).width/2,y+i*60,42,'#fff8df','left',400));
+     ctx.restore()
+   }else if(s.line){
      let [i,str]=s.line,a=s.visible.split('\n'),y=685;
      const twoLines=str.includes('\n');
-     if(!s.solvedPanes&&!s.cine&&s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
+     if(s.fx?.kind!=='pane40'&&s.fx?.kind!=='note33'&&!s.solvedPanes&&!s.cine&&s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
      panel(42,y,1164,229);
-     if(i!=null)word(s.voice?'さな　（１階から）':s.fromUp?'てる　（上の階から）':s.onPhone&&i===2?'さな　（電話）':names[i],94,y+65,45,(s.voice||s.onPhone&&i===2||s.fromUp)?'#c2dafa':'#ffda8d','left',400);
+     if(i!=null)word(s.fx?.kind==='pane40'&&i===1?'てる　（窓の向こうから）':s.voice?'さな　（１階から）':s.fromUp?'てる　（上の階から）':s.onPhone&&i===2?'さな　（電話）':names[i],94,y+65,45,(s.voice||s.onPhone&&i===2||s.fromUp)?'#c2dafa':'#ffda8d','left',400);
      a.forEach((l,j)=>word(i===null||str.startsWith('（')?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left',400));
      if(!s.typing&&(s.mode!=="count"||s.number<10||s.countDone)){
        ctx.strokeStyle=cream;ctx.lineWidth=3;let yy=y+204+3*Math.sin(s.t*4);
@@ -361,7 +384,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v32',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v1.1.1',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);
@@ -372,6 +395,9 @@ function stageRenderer(canvas,images,create,layer=null){
    }
  }
  function hit(x,y){return boxes.findIndex(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)}
- function world(x,y){return [camera.x+x/3,camera.y+y/3]}
+ function world(x,y){
+   const {z=1,tx=0,ty=0}=camera;
+   return [camera.x+(x-tx)/(3*z),camera.y+(y-ty)/(3*z)]
+ }
  return {paint,hit,world}
 }

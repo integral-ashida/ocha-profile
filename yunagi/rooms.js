@@ -214,7 +214,7 @@ const House=(()=>{
  // 回り廊下。柵の中に、階下で光を戻した三色の窓。
  other('court','４階　子供部屋の前',458,324,'#33233a',[
     side(0,265,'cot26','子供部屋'),win(66),light(123),
-    art('lockWindow',215,97,124,90,0,'庭に面した窓'),light(304),
+    art('lockWindow',215,97,124,90,0,'子供部屋前の両開き窓'),light(304),
     art('gallery29',187,249,74,18,5,'吹き抜け'),art('paper29',94,244,21,26,11,'折り紙'),
     side(458,151,'lane26','東の廊下'),notebook(299,208),
     down(359,324,'rose')
@@ -244,21 +244,21 @@ const House=(()=>{
     art('glassD',503,96,74,83,0,'窓'),light(589),
     side(639,308,'loft26','屋根裏へ')
  ],[[0,96,639,216],[477,186,639,369]]);
- other('loft26','４階　屋根裏',375,265,'#312932',[
-    side(0,174,'lane26','東の廊下'),side(375,178,'watchRoom26','のぞき窓の部屋'),
-    go(277,'porch25','風の吹く方へ'),light(221),
+ other('loft26','４階　屋根裏',375,235,'#312932',[
+    side(0,174,'lane26','東の廊下'),
+    go(277,'watchRoom26','奥の扉'),light(221),
     art('ward26',81,116,59,82,15,'青い服の入った洋服だんす'),
-    art('pin26',149,177,37,30,20,'裁縫箱'),art('shoe26',327,132,38,26,15,'外履き')
- ]);
- other('watchRoom26','４階　のぞき窓の部屋',302,225,'#362c48',[
-    side(0,162,'loft26','屋根裏へ'),art('peephole',147,98,97,85,0,'庭を見下ろす窓'),light(64),
-    art('cloth32',78,157,32,25,10,'ハンカチ'),art('chalk26',234,125,41,52,14,'落書き')
- ]);
+    art('pin26',149,177,37,30,20,'裁縫箱'),art('shoe26',327,132,19,16,9,'外履き')
+ ],[[0,96,375,197],[86,151,280,235]]);
+ other('watchRoom26','４階　のぞき窓の部屋',380,272,'#362c48',[
+    back(76,272,'loft26','屋根裏へ'),side(380,174,'porch25','風の吹く部屋へ'),art('peephole',147,98,97,85,0,'庭を見下ろす窓'),light(64),
+    art('cloth32',36,149,32,25,10,'ハンカチ'),art('tape35',264,136,49,46,14,'テレビとビデオデッキ')
+ ],[[0,96,380,212],[0,181,153,272]]);
  other('porch25','４階　風の吹く部屋',394,268,'#362536',[
-   back(247,268,'loft26','屋根裏へ'),light(36),
+   side(0,172,'watchRoom26','のぞき窓の部屋へ'),light(36),
    art('lastGlass',134,96,112,90,0,'大きな姿見'),light(222),go(307,'arch26','窓の廊下へ'),
-   back(105,268,'dressing25','衣装部屋へ'),notebook(317,200)
- ]);
+   back(105,268,'dressing25','衣装部屋へ'),notebook(317,193)
+ ],[[0,96,394,227],[42,174,195,268]]);
  other('dressing25','４階　衣装部屋',272,228,'#3c2844',[
    go(105,'porch25','風の吹く部屋へ'),light(42),art('walk32',165,82,66,59,0,'色鉛筆の絵'),
    art('mitten32',231,146,42,78,14,'古いコート'),obj('pew',53,195,27,12,'長椅子','pew')
@@ -270,7 +270,7 @@ const House=(()=>{
    art('rail26',350,96,418,83,0,'長い窓'),
    art('echoStair31',878,121,46,90,26,'階段'),
    obj('mirror',820,109,20,11,'姿見','mirror31'),
-   obj('door',748,98,21,2,'吹き抜け','lantern27',{to:'lantern27'}),
+   obj('door',748,98,21,2,'渡り廊下','lantern27',{to:'lantern27'}),
    obj('clock',683,110,14,12,'柱時計','echoClock31'),
    art('amber31',623,89,59,69,0,'窓'),
    obj('bench',826,210,31,13,'長椅子','echoBench31'),
@@ -304,13 +304,12 @@ const House=(()=>{
     art('mould27',426,142,52,44,20,'小さな型'),light(401),
     art('cache28',509,114,48,54,12,'針箱')
  ],[[0,96,568,247],[0,184,170,304],[338,203,568,284]]);
- // 一階の廊下を見下ろせる踊り場。旧セーブの部屋 ID と机の位置はそのまま。
+ // 子供部屋へ続く渡り廊下。旧セーブの部屋 ID と机の位置はそのまま。
  const shut=rooms.court.items.find(o=>o.id==='mist66');
- Object.assign(shut,{key:'oakDoor',id:'lantern27',to:'lantern27',name:'吹き抜け',wall:false,x:66,y:98,d:3,w:20});
- other('lantern27','４階　吹き抜け',382,286,'#30263c',[
+ Object.assign(shut,{key:'oakDoor',id:'lantern27',to:'lantern27',name:'渡り廊下',wall:false,x:66,y:98,d:3,w:20});
+ other('lantern27','４階　渡り廊下',382,286,'#30263c',[
     back(307,286,'arch26','窓廊下へ'),back(66,286,'court','子供部屋の前へ'),
-    light(36),light(232),art('well32',138,128,144,77,28,'吹き抜け'),
-    art('bench32',112,161,28,20,11,'踏み台'),art('family26',307,81,59,56,0,'額縁'),
+    light(36),win(134),light(232),art('family26',307,81,59,56,0,'額縁'),
     notebook(302,181)
  ],[[0,96,382,233],[0,168,125,286],[244,173,382,286]]);
 
@@ -401,5 +400,25 @@ const House=(()=>{
    if(o.id==='drawer'&&d.seen['sick/drawer']%2)return 'empty';
    return o.key
  }
- return {meet,rooms,assets,blocked,near,hit,distance,look,active}
+ // 帰路でだけ共有する出口。照のひと言、地図と明かりが同じ戸を指す。
+ const returnPath={
+   lantern27:['court','子供部屋前','こっち、子供部屋の前につながってる。'],
+   court:['rose','１階へ','右の階段から、風が来てる。'],
+   rose:['spine','下り階段','あの階段、下に続いてるね。'],
+   spine:['vest','階段室','廊下の先に　階段があったよね。'],
+   vest:['upper','踊り場','こっちから　上がってきたよ。'],
+   upper:['pantry','１階へ','左の階段だ。'],
+   pantry:['atrium','広間','この先、食堂の前だよ。'],
+   atrium:['passage','鏡の廊下','あの廊下を曲がったところだよね、鏡。'],
+   passage:['foyer','鏡の階段','あそこだ。あの階段、覚えてる。'],
+   foyer:['entrance','玄関の外','手、つないで帰ろ。']
+ };
+ function wayHome(s){
+    if(!s.dusk?.dawn27||s.room==='foyer'&&!s.dusk.escaped27)return null;
+    const turn=returnPath[s.room];
+    if(!turn)return null;
+    const gate=rooms[s.room].items.find(o=>(o.to||o.id)===turn[0]);
+    return gate?{gate,name:turn[1],line:turn[2]}:null
+ }
+ return {meet,rooms,assets,blocked,near,hit,distance,look,active,wayHome}
 })();

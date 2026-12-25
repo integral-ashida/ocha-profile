@@ -101,7 +101,7 @@ const Sound=(()=>{
      beat.next+=(id==='row'?.145:.171)*[.98,.97,1.02,1.03,1.04,.93,.99,1.04][j]
    }
  }
- let ctx,master,instruments,noise,enabled=true,inside=false,awake=false,started=false;
+ let ctx,master,instruments,noise,enabled=true,inside=false,awake=false;
  // １階からの足音を合図に曲を終える。経過時間による自動復帰はしない。
  let ending=false,fadeTime=0;
  const mix={open:.23,close:.16,stairs:.84,bell:.59,gram:.80,keys:.32,room:.197,garden:.168};
@@ -984,7 +984,6 @@ const Sound=(()=>{
    if(!awake)return;
    televisionSound(!!tv&&!paused&&enabled);
    let target=ending?0:quiet>0?.042:paused?.08:inside?mix.room:mix.garden;
-   if(!started&&inside){started=true;try{piano.currentTime=0}catch{}}
    if(ending){
      fadeTime+=dt;
      if(!musicGain)piano.volume*=Math.exp(-dt/.11);
@@ -1945,11 +1944,12 @@ const Sound=(()=>{
  }
 
  return {effect,unlock,tick,step,birds,bird,door,key,gramophone,stairs,below,melody,switchOn,wing,hunt,score,
- inside(){inside=true;started=true;quiet=1.35},
+ // 庭・館のタイトル・玄関は同じ曲の続き。扉をくぐっても再生位置は動かさない。
+ inside(){inside=true;quiet=0},
  get enabled(){return enabled},toggle(){enabled=!enabled;refresh();try{localStorage.setItem('mado.oto',enabled?'on':'off')}catch{}},
  room(v){
    wing(false);score('normal');
-   inside=v;if(!v)started=false;
+   inside=v;quiet=0;
    if(!ending)return;
    ending=false;fadeTime=0;
    if(ctx){

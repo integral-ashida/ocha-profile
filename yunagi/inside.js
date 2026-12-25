@@ -248,6 +248,7 @@ function interior(images,create,person){
      let sh=a.createRadialGradient(w*.5,h*.49,w*.18,w*.5,h*.49,Math.hypot(w,h)*.56);
      sh.addColorStop(0,'#0a102000');sh.addColorStop(1,'#0804148b');rect(a,0,0,w,h+28,sh)
    }
+   Attic43.room(g,images,m);
    if(key==='court'||key==='arch26')Passage31.room(g,images,m,a);
    return {floor:c,lightmap}
  }
@@ -299,7 +300,7 @@ function interior(images,create,person){
       q.addColorStop(0,'#160d1a00');q.addColorStop(.72,'#1b0c242c');q.addColorStop(1,'#090518ab');
       rect(g,x,y,W,H,q);g.restore()
    }
-   if(m.key==='upper'&&s.dusk.safe){
+   if(m.key==='upper'&&s.dusk.safe&&!s.dusk.dawn27){
       glow(g,325,218,54+4*Math.sin(t*2),'#b6d9ff54');
       for(let v=0;v<22;v++)rect(g,315-v,195+v,20+v*2,1,'rgba(149,193,239,'+(v/110)+')')
    }
@@ -314,32 +315,6 @@ function interior(images,create,person){
      let w=Math.floor((2+j*.34)*k);
      rect(g,x-w,y+j,2*w,1,'rgba(183,205,251,'+((36-j)*.009)+')')
    }
- }
- function latch31(g,o,s){
-   const fx=s.fx?.kind==='replyDoor31',u=fx?s.fx.u:s.dusk.eastOpen?1:0;
-   const phase=(a,b)=>clamp((u-a)/(b-a),0,1);
-   const peak=phase(.19,.203)*(1-phase(.203,.26)),open=phase(.455,.591);
-   const tilt=Math.round(peak*2),x=o.x+tilt,y=o.y;
-   if(peak)glow(g,x-12,y-35,19,'#ffcb9467');
-   if(peak)g.drawImage(images.oakDoor,x-23,y-82);
-   if(!open)return;
-   g.save();g.globalAlpha=open;
-   // 戸の隙間から漏れる明かりが伸びる。向こうにいる子の両足が一瞬だけ光を遮る。
-   const width=Math.round(4*open);
-   rect(g,x-16,y-71,width,68,'#ffcb8599');
-   rect(g,x-16,y-71,1,68,'#fff5c9');
-   rect(g,x-16,y-3,32,2,'#efbc77');
-   const foot=phase(.59,.82);
-   for(let j=0;j<34*open;j++){
-      const light=.56*(1-j/34)**2;
-      rect(g,x-16-j*.38,y-1+j,32+Math.round(j*.32),1,'rgba(253,194,115,'+light+')');
-      if(foot<1)for(let i of [-1,1]){
-         const start=i>0?Math.max(foot-.18,0):foot;
-         const dx=Math.round((5+j*.12)*i-start*42-j*.22);
-         if(dx> -15-j*.38)rect(g,x+dx-2,y-1+j,5+Math.round(j*.08),1,'rgba(10,6,15,'+light+')')
-      }
-   }
-   glow(g,x-13,y-16,38,'#ffca8039');g.restore()
  }
  // 三つの石と同じ意匠を額縁に置く。普通の片開き戸の向こうに踏み板が見える。
  function galleryDoor32(g,o,s){
@@ -371,12 +346,85 @@ function interior(images,create,person){
     }
     g.restore()
  }
- function hat32(g,s){
-    const u=s.fx.u,b=s.kids[1],q=clamp((u-.10)/.60,0,1);
-    if(!b||q>=1)return;
-    const x=Math.round(b.x-10*(1-q)),y=Math.round(b.y+6-30*q-7*Math.sin(q*Math.PI));
-    g.save();g.globalAlpha=clamp(u*10,0,1);
-    g.drawImage(images.cap,x-9,y-3,19,11);g.restore()
+ // 再会用の横向きポーズ。ふだんの歩行絵から顔・服・足をとり、肩から先だけを動かす。
+ function together40(g,s){
+    const [a,b]=s.kids,u=s.fx.u,hug=s.fx.kind==='hug40';
+    if(!a||!b)return;
+    const {box,line,oval,dot}=WindowArt.pen(g);
+    const R=Math.round,at=(l,h)=>{const v=clamp((u-l)/(h-l),0,1);return v*v*(3-2*v)};
+    const close=hug?at(.02,.35):at(.14,.36)-at(.78,.98);
+    const x=R(a.x+close),X=R(b.x-(hug?0:2*close)),y=R(a.y),Y=R(b.y);
+    const lean=hug?close:at(.06,.30)-at(.76,.94);
+    const dip=hug?1*close:2*(at(.19,.42)-at(.72,.91));
+    const outline='#412521',flesh='#f8c698',gold='#ecaa4a';
+    function body(sheet,i,cx,cy,bow,tilt){
+       oval(cx,cy-1,7,2,'#100c1990');
+       // 靴を接地させたまま頭が少し下がる。
+       g.drawImage(sheet,32,i*32+17,32,15,cx-16,cy-14,32,15);
+       g.drawImage(sheet,32,i*32,32,17,cx-16+R(tilt),cy-31+R(bow),32,17)
+    }
+    function arm(ax,ay,el,ey,hx,hy,cloth){
+       const dx=R((ax+el)*.5),dy=R((ay+ey)*.5);
+       for(let p=0;p<2;p++){
+          const skin=p?flesh:outline,w=p?1:2;
+          const part=(x,y,z,v,col)=>line(x-w,y-w,z-w,v-w,col);
+          const stroke=(x,y,z,v,col)=>{
+             for(let j=0;j<w*2;j++)for(let i=0;i<w*2;i++)part(x+i,y+j,z+i,v+j,col)
+          };
+          stroke(el,ey,hx,hy,skin);stroke(ax,ay,el,ey,skin);stroke(ax,ay,dx,dy,p?cloth:outline)
+       }
+       box(hx-1,hy-1,2,2,flesh);dot(hx-1,hy,'#edaa7f')
+    }
+    function hisShirt(){
+       box(X-1,Y-10,2,3,'#e2a23d');box(X-1,Y-8,2,1,'#845d34');box(X-1,Y-7,2,1,'#9d7a50')
+    }
+    body(images.akari,2,x,y,lean,lean);
+    if(!hug&&u<.04){
+       body(images.bareTeru,1,X,Y,0,0);return
+    }
+    if(hug){
+       body(images.bareTeru,1,X,Y,dip,-close);
+       if(!close)return;
+       const reach=at(.015,.28);
+       // 照の腕は姉の腰へ、姉の手は弟の肩へ。会話中もここで止まる。
+       hisShirt();
+       arm(X,Y-11,X-R(5*reach),Y-8,X-R((X-x+1)*reach),Y-9,gold);
+       box(x-1,y-11,2,3,'#903c38');
+       arm(x,y-13,x+R(3*reach),y-10-R(reach),x+R((X+1-x)*reach),Y-9-R(3*reach),'#ffedcf');
+       if(close>.58){
+          // 姉の肩に顔を寄せて目を閉じる。
+          box(X-4,Y-19+R(dip),1,3,'#eab88e');
+          line(X-5,Y-17+R(dip),X-3,Y-17+R(dip),outline)
+       }
+       return
+    }
+    // 明莉が胸元から帽子を差し出す。照が頭を下げたら、かぶせてつばを直す。
+    const offer=at(.04,.21),lift=at(.29,.54),seat=at(.54,.68),take=at(.14,.28),out=at(.36,.57);
+    const brim=at(.48,.61)-at(.77,.88);
+    const hx=R(x+4+(X-x-4)*(.36*offer+.64*lift)),hy=R(Y-10-offer*2-14*lift+3*seat+dip);
+    const fitted=u>=.68;
+    body(fitted?images.teru:images.bareTeru,1,X,Y,dip,0);
+    if(!fitted&&u>.05){
+       // 歩行絵のつばが左を向いたコマから帽子の輪郭だけを切り出す。
+       const cap=WindowArt.tile(g,'heldCap40',14,8,p=>{
+          p.drawImage(images.teru,41,36,14,8,0,0,14,8);
+          p.clearRect(0,7,8,1);p.clearRect(0,6,2,1)
+       });
+       g.drawImage(cap,hx-7,hy-4)
+    }
+    if(u<.57){
+       hisShirt();
+       const rx=R(X+(hx+3-X)*take*(1-out)),ry=R(Y-8+Math.max(-6,hy+1-Y+8)*take*(1-out));
+       arm(X,Y-11,R(X+1-2*take),R(Y-8-3*lift*(1-out)),rx,ry,gold)
+    }
+    if(u<.96){
+       const z=1-at(.81,.96);
+       const aim=R((hx-3)*(1-brim)+(X-5)*brim);
+       const point=R(hy+1+brim*(1-2*at(.70,.80)));
+       const dx=R(x+(aim-x)*z),dy=R(y-9+(point-y+9)*z);
+       box(x-1,y-11,2,3,'#963e39');
+       arm(x,y-13,R((x+dx)/2)+2,R((y-13+dy)/2)+1,dx,dy,'#ffedcf')
+    }
  }
  // 足音に少し遅れて、光の中の床だけが翳る。玄関が閉じても鏡にはひとり残る。
  function threshold32(g,s){
@@ -401,6 +449,26 @@ function interior(images,create,person){
     box(154,241,44,2,'#1b1317');box(176-w,241,w*2,2,'#ffe7b4');
     if(u>.71){g.save();g.globalAlpha=.38*(1-clamp((u-.71)/.16,0,1));box(0,0,352,242,'#090711');g.restore()}
  }
+ // 左の敷居から光が入り、扉の開いた先が子供部屋前の廊下に続く。
+ function landing33(g,s){
+   const {box,fill,line,gradient,halo,disc}=WindowArt.pen(g);
+   const v=s.fx?.kind==='way33'?clamp((s.fx.u-.12)/.68,0,1):s.dusk?.dawn27?1:0;
+   const u=v*v*(3-2*v),x=39+Math.round(53*Math.cos(u*1.57)),y=284-Math.round(21*Math.sin(u*1.57));
+   box(40,282,53,25,'#130f17');
+   if(u>0){
+     g.save();g.globalAlpha=u;
+     box(40,282,53,24,gradient(0,282,0,306,['#90603c','#583a2f','#21171f']));
+     for(let a=44;a<93;a+=8)box(a,282,1,24,'#170f1948');
+     box(40,282,53,1,'#f6c87e');box(40,285,53,1,'#381f1c');
+     fill([x,282,92,282,125,185,111-65*u,185],gradient(0,185,0,282,['#f2a25700','#f29a502e','#fcc3739f']));
+     halo(67,271,46,'#ffc47455');g.restore()
+   }
+   fill([39,284,x,y,x,y-17,39,267],'#4e3029','#170f19');
+   for(let i=0;i<6;i++)line(39,268+i*3,x,y-16+i*3,i?'#2e1c23':'#c78b56');
+   line(39,267,x,y-17,'#d09658');
+   line(x,y-16,x,y,'#ac7644');line(x+1,y-16,x+1,y,'#2c1d1e');
+   disc(x-3*(1-u),y-9,2,'#24141a');disc(x-3*(1-u),y-9,1,'#f8cb7a')
+ }
  function render(g,s,t){
    if(s.fx?.kind==='return32'){
       // 通路そのものを再描画。見下ろすカット中にゲーム内の座標と履歴は変えない。
@@ -408,7 +476,7 @@ function interior(images,create,person){
       s={...s,room:'passage',kids:[{id:0,x:57,y:321,alpha:0,dir:'down'}],
          dusk:{...s.dusk,crossed:false,dawn27:u>.62},cam:{x:72,y:179+75*clamp(u/.63,0,1)}}
    }
-   if(s.fx?.kind==='replyDoor31')s={...s,room:'loft26',kids:[],cam:{x:277,y:130}};
+
    
    const m=House.rooms[s.room];
    if(!cache.has(m.key))cache.set(m.key,build(m));
@@ -416,7 +484,10 @@ function interior(images,create,person){
    // 廊下を左へ戻るときも玄関ホールと同じ位置でカメラを止める。
    const left=m.key==='hall'?(House.rooms.foyer.w-W)/2:-9;
    const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,left,m.w-W+9));
-   const y=m.key==='court'?Math.round(clamp((s.cam.y-175)*.32,-7,36)):m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,-9,m.h-H+30));
+   // 帰り道は、画面下に隠れていた階段の下端まで入れる。
+   const home=s.dusk?.dawn27;
+   const y=m.key==='court'?(home?36:Math.round(clamp((s.cam.y-175)*.32,-7,36))):
+      m.h+28<=H?Math.round((m.h+24-H)/2):Math.round(clamp(s.cam.y-H/2,home&&m.key==='passage'?70:-9,m.h-H+30));
    g.save();g.translate(-x,-y);rect(g,x,y,W,H,m.shadow?'#040409':'#08080c');g.drawImage(floor,0,0);
    // 鏡の階段を上りきると、背後の段が陰に溶けていく。
    if(m.key==='passage'&&!s.dusk?.crossed){
@@ -434,10 +505,28 @@ function interior(images,create,person){
        g.restore()
      }
    }
+   // 玄関前の土と草の続き。最後の人影が通ると、戸の外も見えなくなる。
+   if(m.key==='foyer'&&s.dusk?.escaped27){
+      const u=s.fx?.kind==='third32'?clamp((s.fx.u-.665)/.071,0,1):0;
+      const half=Math.round((1-u)*20);
+      if(half){
+         const {box,line}=WindowArt.pen(g);
+         g.save();g.beginPath();g.rect(176-half,243,2*half,26);g.clip();
+         g.drawImage(images.grass,300,309,40,25,156,244,40,25);
+         box(156,244,40,25,'#ead9774d');
+         for(let i=0;i<3;i++){
+            const y=243+i*4;
+            box(156,y,40,4,'#735642');line(156,y,195,y,'#dec080');
+            line(157,y+1,194,y+1,'#ad8958')
+         }
+         g.restore()
+      }
+   }
    if(m.key==='spine')Afterlight.cross(g,images,s,t);
 
    if(m.key==='arch26'||m.key==='court')Passage31.under(g,s,t,m,x,y);
    if(m.key==='rose')Gallery29.under(g,s,t,m,images);
+   if(m.key==='lantern27')landing33(g,s);
    Moon26.under(g,images,s,t,m);
    Thresholds.under(g,images,s,t,m);
    let personStack=s.fx?.kind==='caught31'&&s.fx.u>.37||s.fx?.kind==='poison'||['fifthMeal','crush26'].includes(s.fx?.kind)?[]:[...s.kids];
@@ -451,16 +540,19 @@ function interior(images,create,person){
        if(o.reflection31){Passage31.figure(g,images,o);continue}
        if(o.id===0&&((s.fx?.kind==='oil27'&&s.fx.u>.49)||(s.fx?.kind==='pinch27'&&s.fx.u>.516)))continue;
        if(o.id===0&&s.fx?.kind==='maw27')continue;
+       if(['lift43','reach43'].includes(s.fx?.kind))continue;
        if(o.id===0&&s.fx?.kind==='blackGlass27'&&s.fx.u>.385)continue;
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
-       person(g,o.id===0&&s.dusk?.changed?{...o,noPin26:true}:o,o.id===1&&s.dusk.rescued&&!s.dusk.returned&&!(s.fx?.kind==='cap32'&&s.fx.u>=.70));
+       if((s.fx?.kind==='cap32'||s.fx?.kind==='hug40')&&(o.id===0||o.id===1))continue;
+       person(g,o.id===0&&s.dusk?.changed?{...o,noPin26:true}:o,o.id===1&&s.dusk.rescued&&!s.dusk.returned);
        if(held&&o.dir!=='up')SupperArt.hold(g,s,o);
        continue
      }
      if(m.key==='rose'&&o.to==='court'){galleryDoor32(g,o,s);continue}
      if(o.side||o.id==="wetPane"||o.id==="filmRack")continue;
      if(o.art){
+        if(Attic43.prop(g,images,s,t,o))continue;
         if(WinterGarden27.prop(g,images,s,t,o))continue;
         g.save();
         if(Passage31.object(g,s,t,o,images)){g.restore();continue}
@@ -506,7 +598,7 @@ function interior(images,create,person){
      
      if(m.shadow&&o.key==='oakDoor'){
         if(m.key==='orangery27')WinterGarden27.gate(g,s,t,o);
-        if(m.key==='loft26'&&o.to==='porch25')latch31(g,o,s);
+        if(m.key==='loft26'&&o.to==='watchRoom26')Attic43.latch(g,s,t,o);
         const state=s.fx?.kind;
         // 扉に小さな七宝のプレート。食堂はフォークとナイフ、応接間は肘掛け椅子。
         if(o.id==='supper'||o.id==='parlor'){
@@ -583,6 +675,7 @@ function interior(images,create,person){
        spark(g,o.x+(p.x>=o.x?-10:10),o.y-7,t)
    }
    if(s.room==='east'||s.room==='upper'||s.room==='vest'||s.room==='pantry')Hallway.floor(g,images,s,t);
+   Attic43.finish(g,images,s,t,m);
    g.drawImage(lightmap,0,0);
    if(m.shadow&&m.key!=='arch26')nightLight(g,s,t,m,x,y);
    if(m.floor===2)WinterGarden27.over(g,images,s,t,m);
@@ -603,7 +696,7 @@ function interior(images,create,person){
    if(m.key==='rose')Gallery29.over(g,s,t,m);
    g.save();August28.over(g,images,s,t,m,x,y);g.restore();
    g.save();Dawn27.over(g,images,s,t,m,x,y);g.restore();
-   if(s.fx?.kind==='cap32')hat32(g,s);
+   if(s.fx?.kind==='cap32'||s.fx?.kind==='hug40')together40(g,s);
    if(s.fx?.kind==='third32')threshold32(g,s);
    if(s.fx?.kind==='return32'){
       const u=s.fx.u;
@@ -619,7 +712,7 @@ function interior(images,create,person){
          });
          g.drawImage(echo,42,py-27,29,29);g.restore()
       }
-      rect(g,x,y,416,312,'rgba(4,3,8,'+Math.max(clamp(1-u/.16,0,1),clamp((u-.85)/.15,0,1))+')')
+      rect(g,x,y,416,312,'rgba(4,3,8,'+Math.max(clamp(1-u/.16,0,1),clamp((u-.917)/.083,0,1))+')')
    }
    if(m.key==='arch26'||m.key==='court')Passage31.over(g,s,t,m,x,y);
    if(s.notice>0){
@@ -761,4 +854,680 @@ const Gallery29=(()=>{
    }
  }
  return {build,prop,under,over}
+})();
+
+// ４階の東棟。庭を見ていた小窓と、子どもたちの服を縫った屋根裏。
+const Attic43=(()=>{
+ const {pen,tile}=WindowArt,{abs:A,round:R,floor:F,sin:S,cos:C}=Math;
+ const ease=(u,a,b)=>{let f=Math.min(1,Math.max(0,(u-a)/(b-a)));return f*f*(3-2*f)};
+ const darkWood='#150f1c',gold='#cd9051',cream='#ffe2a4';
+ function room(g,img,m){
+   const k=m.key;
+   if(!['loft26','watchRoom26','lane26','porch25'].includes(k))return;
+   const {dot,box,line,fill,edge,gradient,oval,halo,rand}=pen(g);
+   g.save();
+   if(k==='loft26'){
+     // 透き間にわずかに外光の残る羽目板。斜めの方杖は両端の壁まで。
+     box(5,4,365,92,gradient(0,2,0,96,['#170f1a','#35202b','#482931','#231723']));
+     for(let x=6;x<367;x+=12){
+       box(x,5,11,89,rand()>.43?'#cf773714':'#06010c1a');
+       for(let j=0;j<9;j++)box(x+rand()*9,6+rand()*66,1,2+rand()*21,rand()>.6?'#e9b0800a':'#1d0c1d39');
+       line(x,6,x,94,'#160f18');line(x+1,11,x+1,92,'#794033');
+       for(let y of [21,83]){dot(x+5,y,'#21111b');dot(x+5,y+1,'#925939')}
+     }
+     for(const x of [41,138,317]){
+       let y=x===41?15:21;
+       box(x,y,1,x===138?37:21,gradient(0,y,0,y+36,['#e99e5a00','#ed9965b0','#b85d3505']));
+       halo(x,y+14,24,'#ef9f4e26')
+     }
+     for(let y of [5,87]){
+       box(4,y,367,10,darkWood);box(5,y+1,365,6,'#46252a');line(5,y+1,368,y+1,'#8c5335');
+       line(6,y+4,368,y+4,'#361e25')
+     }
+     for(let x of [7,161,352]){
+       box(x-2,3,19,94,'#130e1c93');box(x,5,13,91,darkWood);
+       box(x+1,5,10,91,gradient(x,0,x+11,0,['#874736','#4f2a2a','#422028','#2b1920']));
+       box(x+1,15,10,5,'#27181c');box(x+1,77,10,6,'#27181c');
+       for(let i of [17,79])dot(x+6,i,'#c68a4a')
+     }
+     for(const [x,k] of [[19,1],[163,-1],[172,1],[352,-1]]){
+        const X=x+k*72;
+        fill([x,68,X,3,X-k*20,3,x,46],darkWood);
+        fill([x,64,X-k*2,4,X-k*17,4,x,47],'#46212a');
+        line(x,62,X-k*5,4,'#6e3d2e');line(x,56,X-k*12,4,'#351d22');
+        for(let j of [7,55]){oval(x+k*j,56-j*.88,1,1,'#21131d');dot(x+k*j,55-j*.88,'#c6803e')}
+     }
+     // 使い込んだ木の床。
+     g.save();g.beginPath();g.rect(5,97,365,95);g.rect(90,189,187,42);g.clip();
+     for(let y=97;y<235;y+=9){
+        box(0,y,375,9,'#190f1d');box(0,y+1,375,8,rand()>.51?'#34212b':'#38242e');box(0,y+1,375,1,'#5a3333');
+        for(let x=(rand()*55);x<375;x+=75+F(rand()*47)){
+          box(x,y+1,1,8,darkWood);dot(x-2,y+4,'#170d15');dot(x+3,y+4,'#20141e')
+        }
+        for(let j=0;j<69;j++)box(rand()*370,y+2+rand()*5,1+rand()*23,1,rand()>.61?'#f9b8840b':'#18101b43')
+     }
+     box(1,97,374,46,gradient(0,97,0,143,['#0a071382','#0a071300']));
+     // 朝の細い光の筋。服を掛けた場所にだけ布敷き。
+     for(const x of [41,138,317])fill([x-1,97,x+2,97,x-41,203,x-49,203],gradient(0,103,0,191,['#fbb05729','#df814500']));
+     box(37,111,94,27,'#110f18a8');box(39,110,90,26,'#562235');box(41,111,86,24,'#975342');box(42,112,84,22,'#4e2131');
+     for(const y of [113,131])for(let x=45;x<=122;x+=5)edge([x-1,y+1,x,y,x+1,y+1],'#b57450');
+     for(let y=111;y<136;y+=3)for(let x of [36,129])box(x,y,3,1,'#a2644b');
+     g.restore()
+   }
+   if(k==='watchRoom26'){
+      // 裂けたカーテンを左右に束ねた朝の窓。
+      box(78,8,139,4,darkWood);box(79,9,137,1,'#d39a5c');
+      for(let side of [-1,1]){
+        g.save();g.translate(147,0);g.scale(side,1);
+        oval(69,10,3,3,'#d39852');dot(68,9,cream);
+        fill([45,11,64,11,59,57,66,104,51,101,54,57,43,24],'#130f20aa');
+        fill([39,11,61,11,57,57,63,99,48,96,52,57,40,23],'#472639',darkWood);
+        for(let x of [42,47,51,57]){
+           const h=53+(x-42)*.28;
+           edge([x,12,h,58,x+6,96],'#804050');
+           edge([x+1,13,h+1,59,x+7,96],'#28192b');
+           line(x,10,x,13,'#b16c4f')
+        }
+        edge([51,55,58,53,58,56,51,58,51,55],'#c98e53');line(58,56,60,69,'#a77855');
+        box(59,68,3,4,'#c49562');
+        g.restore()
+      }
+      for(let x of [117,148]){
+         fill([x,96,x+28,96,x-5,211,x-47,211],gradient(0,97,0,208,['#f6b96646','#f6b96600']))
+      }
+      halo(129,101,75,'#f9b87435')
+   }
+   if(k==='lane26'){
+     // 第四の窓からは夕日の光が射さない。
+     for(let x=494;x<638;x+=33)fill([x,224,x+16,224,x-8,330,x-31,330],gradient(0,228,0,312,['#09071932','#09071900']));
+     fill([639,286,639,329,513,356,510,326],gradient(639,290,516,340,['#f6b16d53','#e68d4800']))
+   }
+   g.restore()
+ }
+ function prop(g,img,s,t,o){
+   if(o.id==='ward26'){
+       g.save();Fourth26.prop(g,img,s,t,o);g.restore();
+        const {dot,line}=pen(g);
+        for(const [x,y,c] of [[74,94,'#d4b461'],[82,95,'#d0574a'],[90,95,'#d8dabc']]){
+           line(x-1,y-3,x,y,'#c9bb9a');dot(x,y,c)
+        }
+       return true
+   }
+   if(o.id!=='shoe26')return false;
+   const {box,oval,dot,line,edge}=pen(g);
+   g.save();g.translate(o.x,o.y);
+   oval(0,-2,11,3,'#12081b67');oval(0,-4,9,4,'#0d061382');
+   for(const side of [-1,1]){
+      g.save();g.translate(4*side,side<0?-2:0);
+      oval(0,-7,3,6,'#19151d');box(-3,-8,7,6,darkWood);
+      oval(0,-3,3,2,darkWood);box(-2,-5,5,3,'#c1aa85');
+      line(-2,-3,2,-3,'#ead5ac');box(-2,-10,5,6,'#375942');
+      oval(0,-9,2,3,'#55734e');oval(0,-10,1,1,'#0e111b');
+      line(-1,-8,1,-8,'#cfbc96');line(-1,-6,1,-6,'#e2d3ae');
+      line(-2,-6,-2,-5,'#608260');line(2,-8,2,-5,'#263a32');
+      dot(0,-7,'#c4bda3');dot(-1,-3,'#ffefcd');g.restore()
+   }
+   g.restore();return true
+ }
+ // 数字は秒。金具の滑りと、照の左手、掛け金の音の時刻を共有する。
+ function bolt(s){
+    if(s.dusk.high43||s.dusk.eastOpen)return 1;
+    if(s.fx?.kind!=='lift43')return 0;
+    const t=s.fx.u*6.5;
+    return .14*(ease(t,3.39,3.5)-ease(t,3.55,3.61))+ease(t,3.65,3.99)
+ }
+ function latch(g,s,t,o){
+    const {line,box,dot,halo,oval}=pen(g),q=bolt(s),x=R(q*8),y=65;
+    if(q>.96){box(259,27,1,65,'#ecaf6b83');halo(259,y,16,'#ffcf7740')}
+    box(261,56,6,7,'#462327');line(261,56,266,56,'#351a20');box(262,58,3,5,'#512829');
+    box(252,y-3,27,8,'#100e19');
+    box(257,y-2,22,5,'#52332a');box(258,y-1,19,3,'#231423');
+    for(const j of [253,267,275]){
+      box(j-1,y-4,6,10,darkWood);box(j,y-3,4,8,'#8d5635');
+      line(j,y-3,j+3,y-3,'#e4aa6a');line(j,y+3,j+3,y+3,'#603020');
+      dot(j+2,y+3,'#201720');dot(j+2,y-2,'#483020')
+    }
+    box(254+x,y-1,17,4,'#613522');box(254+x,y-1,17,2,'#c58c4b');box(255+x,y-1,15,1,'#ffe7a3');
+    for(const j of [254,268,276]){
+       box(j,y-2,2,6,'#8c5933');line(j,y-2,j+1,y-2,'#ffc983');box(j,y,2,2,'#bc8146')
+    }
+    oval(263+x,y+2,3,3,darkWood);oval(263+x,y+1,2,2,gold);dot(262+x,y,cream);
+    if(q<.05)halo(263,y+1,8,'#ffde8466');
+    if(s.fx?.kind==='lift43'){
+       const j=s.fx.u*6.50-3.98;
+       if(j>0&&j<1.26){
+          // 錠が抜けた振動で受けから細かい埃が落ちる。
+          g.save();
+          for(let i=0;i<6;i++){
+             const v=(j-i*.045)*1.12;
+             if(v<=0||v>=1)continue;
+             g.globalAlpha=.8*(1-v*v);
+             dot(254+i%3+S(i*16+6*v)*(v*3),70+v*(12+(i*7)%15),'#e3b476')
+          }
+          g.restore()
+       }
+    }
+ }
+ function figure(g,p,x,y,dir,col=1){
+    g.drawImage(p,col*32,dir*32,32,32,x-16,y-31,32,32)
+ }
+ // 屋根裏専用の背面ポーズ。普段の絵の髪・帽子・靴を使う。
+ // 腰、膝、袖口は座る深さに合わせて描き、手とつかんでいる物を同じ座標に置く。
+ function reach(g,img,s,t){
+    const {oval,dot,line,box,edge,fill}=pen(g),f=s.fx;
+    const u=f.u*(f.kind==='lift43'?6.50:1.64);
+    const run=(a,b)=>ease(u,a,b),band=(a,b,c,d)=>run(a,b)-run(c,d);
+    const ink='#36231d',dark='#28191c',flesh='#f3b482',lit='#ffd5ab',shade='#c07d5c';
+    const shoeGreen='#4a6040',ivory='#fae2bd',shoeRed='#a8473c';
+    const mix=(a,b,n)=>R(a+(b-a)*n);
+    function keys(...list){
+       let z=list[1];
+       for(let j=2;j<list.length;j+=2)z+=(list[j+1]-list[j-1])*run(list[j-2],list[j]);
+       return R(z)
+    }
+    function foot(x,y,side,green,turned,off=0){
+       const c=green?shoeGreen:shoeRed;
+       g.save();g.translate(x,y+off);g.scale(side,1);
+       box(-2,-4,4,4,dark);
+       box(-1,-4,2,1,ivory);
+       box(-1,-3,2,1,c);box(-1,-2,2,1,'#ffebcd');
+       if(turned){
+         box(0,-3,4,3,ink);box(0,-3,2,1,c);box(0,-2,3,1,ivory);
+         dot(0,-4,'#e2bf8b');dot(2,-3,ink);dot(1,-3,green?'#789463':'#bc624f')
+       }
+       g.restore()
+    }
+    function limb(x,y,cx,cy,ex,ey,lite=flesh,mid=shade){
+      const a=[x,y,cx,cy,ex,ey];
+      for(let dy=-1;dy<=1;dy++)for(let dx of [-1,0,1,2]){
+        if(!dy&&(dx===0||dx===1))continue;
+        edge([x+dx,y+dy,cx+dx,cy+dy,ex+dx,ey+dy],ink)
+      }
+      edge(a,mid);edge([x+1,y,cx+1,cy,ex+1,ey],lite);
+      if(Math.abs(cx-ex)>Math.abs(cy-ey))line(cx,cy+1,ex,ey+1,mid)
+    }
+    function sleeve(x,y,d,yellow){
+       box(x-2,y-1,4,3,ink);box(x-1,y-1,2,2,yellow?'#db8422':'#c49a7c');
+       box(x-1,y,3,1,yellow?'#ffbf46':ivory);
+       dot(x+(d<0?-1:0),y-1,yellow?'#ffd271':'#fff1d8')
+    }
+    function grasp(x,y,d){
+       box(x-1,y-1,3,3,ink);box(x-1,y,3,1,flesh);box(x-1,y-1,2,1,lit);dot(x+d,y+1,shade)
+    }
+    function skirt(x,y,low,step){
+       const end=y-6+R(2*low),waist=y-11+R(4*low),w=4+R(2*low);
+       for(const d of [-1,1]){
+         // 金具が動くときは右の足から踏み替える。
+         const move=band(3.59,3.82,4.36,4.58),pivot=band(3.70,3.98,4.23,4.49);
+         const stance=f.kind==='lift43'?(d===1?move:pivot):0;
+         const xx=x+d*(2+R(low*2))+R((stance-pivot)*3),yy=y+Math.min(0,d>0?step:-step)-R(S(stance*Math.PI));
+         box(xx-2,y-6,4,5,ink);box(xx-1,y-5,2,2,flesh);
+         foot(xx,yy,d,false,low>.51)
+       }
+       fill([x-3,waist,x+3,waist,x+w+1,end-1,x+w-1,end,x-w+1,end,x-w-1,end-1],'#a24b47',ink);
+       line(x-3,waist,x+3,waist,'#543026');
+       line(x+1,waist+1,x+2,end-1,'#833933');line(x-2,waist+1,x-3,end-1,'#853932');
+       line(x-1,end-1,x+1,end-1,'#be5b53');
+       dot(x-w,end-1,'#843432');dot(x+w,end-1,'#d3745f');
+       box(x-4,waist-4,8,4,ink);box(x-3,waist-4,6,4,'#eac8a5');
+       line(x-2,waist-1,x+2,waist-1,ivory)
+    }
+    function hair(x,y,turn=3){
+       g.drawImage(img.akari,32,turn*32,32,18,x-16,y-31,32,18)
+    }
+    function cap(x,y,r=3){
+       g.drawImage(img.teru,32,r*32,32,18,x-16,y-31,32,18)
+    }
+    if(f.kind==='reach43'){
+       const k=band(.11,.60,.91,1.45),dy=R(k*2),x=267,y=112;
+       oval(x,y,8,2,'#0e061672');
+       if(!k){figure(g,img.akari,x,y,3);return}
+       skirt(x,y,0,0);
+       const py=y-dy,tx=262-R(5*k),ty=py-9-R(14*k);
+       box(x-3,py-13,6,3,ivory);
+       limb(x-5,py-12,x-8-R(2*k),py-10-R(7*k),tx,ty);
+       limb(x+4,py-12,x+5,py-10,x+6+R(2*k),py-9);
+       sleeve(x+5,py-12,1,false);sleeve(x-5,py-12,-1,false);
+       hair(x,py);grasp(tx,ty,-1);
+       return
+    }
+    // しゃがむ→肩に手をついて乗る→いったん沈んでから立ち、扉へ半歩。
+    const crouch=band(.49,1.05,1.85,2.52)+band(4.56,5.08,5.75,6.24);
+    const settle=band(1.53,1.73,1.84,2.04)+band(5.48,5.64,5.72,5.89);
+    const ride=band(1.05,1.64,5.1,5.69);
+    const stretch=band(2.81,3.32,4.06,4.36);
+    const slide=bolt(s);
+    const ax=keys(0,275,.48,274,1,274,1.55,273,1.96,274,2.54,275,3.70,275,3.98,278,4.23,278,4.49,275);
+    const ay=keys(0,115,.15,115,.69,107,2.39,107,2.94,104,4.23,104,4.72,108,5.82,108,6.32,115);
+    const step=R(1.08*S((u-.15)*14)*band(.15,.25,.56,.69)+
+                   S((u-5.82)*14)*band(5.82,5.96,6.17,6.32)+
+                   band(2.41,2.55,2.69,2.84)-band(4.29,4.42,4.53,4.68));
+    const lean=keys(0,0,.7,0,1.12,2,1.58,1,2.12,0,2.92,0,3.36,1,4.07,1,4.5,0,4.95,2,5.48,2,5.73,0);
+    const headY=ay+R(6*crouch+settle)-R(stretch);
+    // 照は足を一度に開かない。右足が先、左足が後。降りるときは逆。
+    const right=band(1.18,1.526,5.17,5.598),left=band(1.336,1.701,5.038,5.444);
+    const mount=band(.888,1.137,5.58,5.841);
+    const rise=band(1.113,1.63,5.09,5.681);
+    const bx0=keys(0,258,.26,258,.87,264,1.14,266,1.64,273,4.5,275,5.04,275,5.72,264,5.91,264,6.38,258);
+    const by0=keys(0,111,.28,111,.954,115,1.05,116,1.26,112,5.32,113,5.7,116,5.8,115,6.4,111);
+    const bx=mix(bx0,ax+R(2*slide*stretch),rise),by=mix(by0,headY-17+R(settle)-R(stretch),rise);
+    const tx=bx+R((slide-1)*stretch),ty=by-R(stretch);
+    const shadeFloor=(x,y,rx,alpha)=>{g.save();g.globalAlpha=alpha;oval(x,y,rx,2,'#0c061a8e');oval(x,y-1,rx-2,2,'#11061666');g.restore()};
+    shadeFloor(ax,ay,8+R(2*ride),1);shadeFloor(bx0,by0,8,1-rise);
+    const walking=(u>.26&&u<.885)||(u>5.86&&u<6.36);
+    const normal=!mount;
+    const boy=()=>figure(g,img.teru,bx,by,u<.25||u>=.66&&u<6.05?3:u<.66||u>6.286?2:1,walking?[0,1,2,1][F(u*9)%4]:1);
+    const front=by0>ay||!normal;
+    if(!front)boy();
+    const ankles=[];
+    for(let d of [-1,1]){
+       const swing=d<0?left:right,boot=R(1.2*S(swing*Math.PI));
+       const targetX=ax+(d<0?-9:9);
+       const fx=mix(bx+d*2,targetX,swing)+d*boot;
+       const fy=by+R(4*swing)-R(2.3*S(swing*Math.PI));
+       ankles.push({d,fx,fy,swing})
+    }
+    if(u<.129||u>6.33)figure(g,img.akari,ax,ay,u<.129?1:3);
+    else{
+       skirt(ax,ay,crouch,step);
+       for(const {d,fx,fy,swing} of ankles){
+          const k=d<0?band(1.34,1.63,5.117,5.448):band(1.31,1.548,5.2,5.57);
+          const hx=mix(ax+d*(5+R(crouch)),fx-d,k),hy=mix(headY-9,fy-5,k);
+          const sy=headY-12;
+          const elbowX=ax+d*(6+R(3.7*k)),elbowY=mix(sy+2,hy+5,k);
+          limb(ax+(d===-1?-5:4),sy,elbowX,elbowY,hx,hy);
+          sleeve(ax+5*d,sy,d,false)
+       }
+       hair(ax+lean,headY);
+    }
+    if(normal){if(front)boy();return}
+    // 座ったときに膝と靴底が髪の両わきに見える。
+    for(const {d,fx,fy,swing} of ankles){
+       const kneeX=fx-d,kneeY=fy-7;
+       if(swing>.045){
+          limb(bx+d*2,by-6,kneeX,kneeY-1,fx,fy-3);
+          for(let x=0;x<6;x++){
+             const n=x/5,xx=mix(bx+d*2,kneeX,n),yy=mix(by-6,kneeY,n)-R(1.8*S(n*Math.PI));
+             oval(xx,yy,2,2,ink)
+          }
+          for(let x=0;x<6;x++){
+             const n=x/5,xx=mix(bx+d*2,kneeX,n),yy=mix(by-6,kneeY,n)-R(1.8*S(n*Math.PI));
+             oval(xx,yy,1,1,n>.74?'#7f5a3b':'#a9855a')
+          }
+       }else{box(fx-2,fy-6,4,5,dark);box(fx-1,fy-5,2,2,flesh)}
+       foot(fx,fy,d,true,swing>.48);
+       if(swing>.81){
+          // 明莉がすねの前に親指を回し、靴の下に袖が見える。
+          const bandX=fx+d,bandY=fy-5;
+          line(bandX+d,bandY-1,bandX+2*d,bandY+3,ink);
+          line(bandX+2*d,bandY+3,ax+7*d,headY-10,ink);
+          line(bandX+d,bandY+2,ax+7*d,headY-11,'#e8a674');
+          line(bandX+d,bandY+1,ax+7*d,headY-12,lit);
+          box(bandX-2,bandY-1,4,3,ink);box(bandX-1,bandY-1,3,2,flesh);
+          dot(bandX-d,bandY-1,lit);dot(bandX+d,bandY+1,shade);
+          line(ax+5*d,headY-12,ax+6*d,headY-11,ivory)
+       }
+    }
+    // 衣服の境目を残す。帽子と頬は通常の歩行に使うドットのまま。
+    box(bx-4,by-8,8,4,ink);box(bx-3,by-7,6,2,'#af8d5f');
+    line(bx,by-6,bx,by-5,'#7b5d3c');
+    fill([tx-3,ty-14,tx+3,ty-14,bx+4,by-8,bx-4,by-8],'#f9b33f',ink);
+    line(bx-2,by-9,bx+2,by-9,'#ec9c37');
+    line(tx,ty-12,bx+1,by-10,'#ffc861');
+    for(const d of [-1,1]){
+       const grip=d<0?stretch:0,sx=tx+4*d,sy=ty-12;
+       const hold=d<0?left:band(.935,1.25,5.42,5.78);
+       const ex=mix(sx+d, Math.min(sx+6,ax+d*7),hold);
+       const ey=mix(sy+3, Math.max(sy-4,Math.min(sy+6,headY-25)),hold);
+       const hx=mix(ex,263+R(8*slide),grip),hy=mix(ey,66,grip);
+       const elbow=mix(sx+3*d,tx-9,grip),elbowY=mix(sy+2,ty-15,grip);
+       limb(sx,sy,elbow,elbowY,hx,hy);sleeve(sx,sy,d,true);
+       grasp(hx,hy,d)
+    }
+    cap(tx,ty);
+    // 頭の左に手が回り込む瞬間にも、指先はつまみの表側に残る。
+    if(u>=3.32&&u<=4.06){
+       const x=263+R(slide*8);
+       box(x-1,65,3,3,ink);box(x-1,65,2,2,lit);dot(x+1,66,flesh);dot(x-1,67,shade)
+    }
+ }
+ function finish(g,img,s,t,m){
+    if(m.key==='loft26'){
+        if(s.fx?.kind==='reach43'||s.fx?.kind==='lift43')reach(g,img,s,t);
+    }
+    if(m.key==='watchRoom26'){
+       const {dot,halo}=pen(g);
+       halo(145,56,56,'#fff5b72b');
+       for(let i=0;i<13;i++){
+         const x=89+i*41%83+3*S(t*.6+i*2),y=74+(t*(3+i%3)+i*17)%108;
+         dot(x,y,S(i+t*1.3)>.32?'#ffda8c89':'#ffdeb341')
+       }
+    }
+    if(m.key==='porch25'){
+       const {line,dot}=pen(g);
+       for(let i=0;i<4;i++){
+         const u=(t*.14+i*.26)%1,x=168+98*u+7*S(u*23+i),y=119+57*u+4*S(u*16+i);
+         g.save();g.globalAlpha=S(u*Math.PI)*.65;
+         line(x-1,y,x+2,y+2*C(u*26),'#de9453');dot(x,y-1,'#ffdda5');g.restore()
+       }
+    }
+ }
+ // 影はガラス面の内側だけ。映りこみも本人の向きに合わせる。
+ function clearGlass(g,x){
+    g.save();g.beginPath();g.rect(x-32,20,64,65);g.clip()
+ }
+ function bars(g,c){
+    const {line,box}=pen(g);
+    for(let y of [35,64]){box(c-32,y,64,3,'#2c181e');line(c-32,y+2,c+32,y+2,'#865043')}
+    box(c-2,20,5,65,'#261722');line(c-2,20,c-2,85,'#794a37');line(c+2,20,c+2,85,'#835239');
+    line(c+27,20,c+9,60,'#c5caf320');line(c+24,20,c+5,60,'#c5caf315');line(c-16,20,c-31,52,'#c5caf324');
+    box(c-32,20,64,2,'#120c19aa');line(c-32,84,c+31,84,'#2b1522');g.restore()
+ }
+ function dark(g,img,s,t){
+    if(A(s.cam.x-503)>273||(s.fx?.kind==='otherSide26'&&s.fx.u>.7699))return;
+    const {box,gradient,line,halo}=pen(g),u=s.fx?.kind==='count43'?s.fx.u:-1;
+    clearGlass(g,503);
+    box(471,20,64,65,gradient(471,21,489,85,['#080919','#19182a','#43303b']));
+    for(let i=0;i<5;i++){line(471,62+4*i,535,62+4*i,'#140d1b66');line(485+i*9,62,475+i*14,85,'#190e1e66')}
+    halo(476,40,29,'#ef9c6938');
+    if(u>.255&&u<.791){
+       const z=ease(u,.268,.47),x=R(536-z*27),y=R(61+z*6);
+       g.save();g.globalAlpha=z*.94;
+       figure(g,img.sana,x,y,0,z<.98?[1,0,1,2][F(u*35)%4]:1);
+       g.restore()
+    }
+    for(const a of s.kids){
+      const d=A(a.y-109);
+      if(A(a.x-503)>49||d>102)continue;
+      g.save();g.globalAlpha=(.86-.63*ease(d,29,104))*(a.alpha??1);
+      const r={up:0,down:3,right:2,left:1}[a.dir],step=a.go?[0,1,2,1][F(a.distance/7)%4]:1;
+      figure(g,a.id===1?img.teru:img.akari,R(a.x),82-R(d*.18),r,step);g.restore()
+    }
+    box(471,20,64,65,'#1a214e39');
+    if(u>.79&&u<.823)box(471,20,64,65,'#f0c8a543');
+    bars(g,503)
+ }
+ function distant(g,img,s,t){
+    const {box,line,halo,dot,gradient}=pen(g);
+    clearGlass(g,377);
+    box(345,20,64,65,gradient(345,20,354,84,['#110f1e','#44303a','#241d2f']));
+    box(348,27,29,49,darkWood);box(349,28,26,48,'#24171f');
+    for(let y=0;y<10;y++)for(let x=0;x<4;x++){
+       const X=350+7*x+3*(y%2),Y=30+y*4;
+       box(X,Y,6,3,(x+y)%3?'#70443e':'#50313c');line(X,Y,X+5,Y,'#865547')
+    }
+    box(374,27,3,49,'#39212b');
+    for(let i=0;i<5;i++)line(345,74+i*3,410,74+i*3,'#1a101b99');
+    halo(399,60,24,'#fbb37f49');
+    const u=(t%2.49),hit=u<.72&&u%.24<.12;
+    figure(g,img.bareTeru,392,78-(hit?1:0),0);
+    if(hit){box(398,63,4,5,darkWood);box(399,63,2,4,'#f6bd99');dot(401,64,'#ffe3bc')}
+    box(345,20,64,65,'#38305246');bars(g,377)
+ }
+ return {room,prop,latch,finish,dark,distant}
+})();
+
+// 東の連窓に残る、今朝より少し前の庭。遊びの絵は廊下と覗きこんだときで共通。
+const Past43=(()=>{
+ const {round:R,sin:S,cos:C,floor:F,PI,abs:A,max:M,min:N}=Math;
+ const tau=2*PI,W=164,H=120,mid=90,cache=new WeakMap();
+ const ease=(t,a,b)=>{const v=M(0,N(1,(t-a)/(b-a)));return v*v*(3-2*v)};
+ const {pen}=WindowArt;
+ function yard(g,img,rain){
+   const {dot,line,box,halo,fill,rand,oval,gradient}=pen(g);
+   g.drawImage(img.grass,230,345,W,H,0,0,W,H);
+   function put(name,x,y){const k=img[name];g.drawImage(k,R(x-k.width/2),R(y-k.height))}
+   // 館と同じ参道、青いあじさい。砂の上に落ちる梢の影。
+   for(let i=0;i<91;i++){
+     const x=rand()*180,y=rand()*116;
+     if(y<35||y>93||x<40||x>134)oval(x,y,rand()*19+4,rand()*6+2,'#092b3a27')
+   }
+   for(let i=0;i<58;i++){
+      let x=rand()*168,y=rand()*118;
+      if(y<24||y>85||x<54||x>117){
+        oval(x,y,2+rand()*4,1+rand()*1.8,'#f5ff9d1c');
+        for(let j=0;j<9;j++)box(x+rand()*9-4,y+rand()*9-4,1+rand()*3,1,'#ffed8229')
+      }
+   }
+   put('bush1',30,35);put('bush2',59,32);put('bush0',146,34);
+   put('tree1',7,53);put('tree4',167,46);
+   put('bush2',16,66);put('bush2',150,62);
+   put('tree0',-20,177);put('tree2',181,190);
+   put('bush1',24,133);put('bush2',134,143);
+   for(let i=0;i<55;i++){
+     let x=rand()*144+10,y=rand()*72+31;
+     if(x>55&&x<124)continue;
+     line(x,y,x-1,y-2,'#b6cf6260');dot(x-1,y-3,rand()<.6?'#f9eee9ad':'#f6b74caf')
+   }
+   if(rain){
+     box(0,0,W,H,'#0e24428b');
+     box(0,0,W,H,gradient(0,0,76,108,['#bedde533','#527caf47','#4e70ad30']));
+     for(let j=0;j<4;j++){
+       const x=[89,94,84,88][j],y=[74,79,83,90][j],w=[11,15,13,9][j];
+       oval(x,y,w+1,5,'#31283c8b');oval(x,y,w,5,'#628194');
+       oval(x-1,y,w-1,4,'#84a2b8')
+     }
+     for(let i=0;i<52;i++){
+       let y=R(72+rand()*20),x=R(78+rand()*20);
+       box(x,y,1+rand()*6,1,rand()>.5?'#d5efe972':'#22487163')
+     }
+     for(let y of [32,37,42,48,99,102,110])box(80+rand()*8,y,rand()*9,1,'#c4ecff76')
+   }else{
+     fill([47,0,67,0,112,120,87,120],'#fff7bc24');
+     fill([70,0,79,0,126,120,114,120],'#ffedba1b');
+     box(0,0,W,H,gradient(0,0,29,119,['#f0b2553d','#ffce5a12','#16415124']));
+     halo(62,22,54,'#fff2ab5b')
+   }
+ }
+ function actor(g,img,name,x,y,dir,col=1){
+   g.drawImage(img[name],col*32,dir*32,32,32,R(x)-16,R(y)-31,32,32)
+ }
+ function skipping(g,img,t){
+   const {line,box,oval,dot}=pen(g);
+   const rad=t*tau/1.10,v=C(rad),depth=S(rad);
+   const feet=76,centre=feet-12,hop=M(0,1-A(Math.atan2(depth,v))/1.58),height=R(11*hop*(2-hop));
+   const left=mid-37,right=mid+37;
+   const handY=R(centre+3*v),leftX=R(left+7+depth*2),rightX=R(right-7-depth*2);
+   const rope=(shadow)=>{
+     const y=shadow?feet+1:handY,arc=shadow?0:-6+20*v;
+     let lx=leftX,ly=y;
+     for(let i=1;i<=48;i++){
+       const u=i/48,k=4*u*(1-u),x=R(leftX+(rightX-leftX)*u),z=R(y+k*(arc+depth*9));
+       if(!shadow)line(lx,ly+1,x,z+1,'#673721');
+       line(lx,ly,x,z,shadow?'#2a22283e':i%7<2?'#fbd899':'#ffeed3');lx=x;ly=z
+     }
+   };
+   for(let x of [left,mid,right]){
+     oval(x+2,feet+1,9,2,'#0a1b1a55');oval(x,feet,6,1,'#0d1b1688')
+   }
+   rope(true);
+   if(depth<=0)rope(false);
+   actor(g,img,'akari',left,feet,2);actor(g,img,'sana',right,feet,1);
+   const n=height===0?1:S(.5*rad)>=0?0:2;
+   actor(g,img,'teru',mid,feet-height,0,n);
+   if(depth>0)rope(false);
+   for(const [x,dx,h] of [[left,1,leftX],[right,-1,rightX]]){
+     const elbowX=x+3*dx,elbowY=centre+2+R(v);
+     for(let j of [0,1]){
+       const c=j?'#f9bd88':'#442728';
+       for(let a=-1+j;a<=2-j;a++)for(let b=-1+j;b<=2-j;b++){
+         line(x+a,centre+b,elbowX+a,elbowY+b,c);
+         line(elbowX+a,elbowY+b,h+a,handY+b,c)
+       }
+     }
+     box(x-1,centre-2,3,x===left?4:2,x===left?'#ffebcf':'#f9bb90');
+     box(h-1,handY-2,3,5,'#683332');box(h-1,handY-1,2,3,'#ffa655');box(h-1,handY,2,2,'#ffcc96');
+     dot(h,handY-2,'#ffdf7e')
+   }
+   // ひなたを漂う綿毛。
+   for(let i=0;i<22;i++){
+      const x=(i*53+4*t)%W,y=(i*73+2*S(i*14+t*1.2)+t*.5)%H;
+      box(x,y,i%7?1:2,1,i%2?'#fffbbe99':'#faffd05b')
+   }
+ }
+ function umbrella(g,x,y,palette,lean){
+    const {dot,line,box,fill,edge,oval}=pen(g);
+    const [outline,dark,shade,lit,glint]=palette;
+    g.save();g.translate(x+lean*2,y);
+    box(-1,-13,2,4,outline);dot(-1,-13,glint);box(-1,-12,1,2,lit);
+    const lip=[-17,1,-11,-1,-6,1,0,-1,6,1,11,-1,17,1];
+    fill([-17,1,-16,-2,-13,-6,-8,-9,-3,-11,3,-11,8,-9,13,-6,16,-2,17,1],dark,outline);
+    fill([-16,0,-13,-5,-7,-9,0,-10,-8,-5,-11,-1],shade);
+    fill([-10,-1,-7,-6,0,-10,7,-6,10,-1,6,1,0,-1,-6,1],lit);
+    fill([0,-10,7,-6,10,-1,6,1,3,-5],shade);
+    edge([-16,1,-11,-1,-6,1,0,-1,6,1,11,-1,16,1],outline);
+    edge([-13,-5,-8,-9,0,-10],glint);edge([-8,-3,-6,-6,-3,-8],glint);
+    edge([-2,-7,-3,-5,-5,0],shade);
+    for(let i=0;i<lip.length;i+=2)dot(lip[i],lip[i+1]+1,outline);
+    dot(-10,-4,glint);dot(4,-6,glint);dot(-6,-3,glint);
+    g.restore()
+ }
+ function rain(g,img,t){
+   const {dot,line,box,oval,rand}=pen(g);
+   const colors=[
+    ['#381e31','#8a3046','#ce4a56','#f87568','#ffe1b0'],
+    ['#352432','#985030','#dfa142','#ffd765','#fff7c7'],
+    ['#1d2039','#344675','#527bb7','#92b8de','#e2f6ff']
+   ];
+   function ripple(x,y,u,scale){
+      for(let i=0;i<16;i++){
+        let rad=i*tau/16;
+        if(i%3===0&&u>.4)continue;
+        dot(x+scale*u*C(rad),y+u*scale*.38*S(rad),u<.5?'#d2effec9':'#bee9ff76')
+      }
+   }
+   for(let i=0;i<13;i++)ripple(32+rand()*107,47+rand()*67,(t*1.63+rand())%1,4);
+   const jump=(t+.26)%2.75,flight=ease(jump,.4,1.01),land=ease(jump,1.4,2.4),
+      height=R(10*4*flight*(1-flight)),k=R((flight-land)*11);
+   const kids=[['akari',mid-37,76,2],['sana',mid+36,76,1],['teru',mid,71+k,0]];
+   for(const [id,x,y,dir] of kids){
+      const kid=id==='teru',boyY=kid?height:0,Y=y-boyY,
+        step=kid&&((jump>.4&&jump<1.01)||(jump>1.4&&jump<2.4))?[0,1,2,1][F(t*9)%4]:1;
+      oval(x,y,10,2,'#091a2a62');
+      if(kid){
+        g.save();g.beginPath();g.rect(x-7,y+1,15,8);g.clip();
+        g.translate(x,y+boyY+1);g.scale(1,-.52);g.globalAlpha=.36;
+        actor(g,img,'teru',0,0,0,step);g.restore()
+      }
+      actor(g,img,id,x,Y,dir,step);
+      const dx=dir===1?-1:1,cx=x+dx*5,cy=Y-28+R(S(t*3+x)*.78)-(kid?1:0);
+      line(cx,Y-10,cx,cy,'#29313e');line(cx-1,Y-11,cx-1,cy,'#bcb7ad');
+      line(cx,Y-10,cx-dx,Y-9,'#42213c');dot(cx-2*dx,Y-10,'#db9971');
+      line(x,Y-11,cx,Y-12,'#45243b');line(x,Y-10,cx,Y-11,'#fbb186');line(x,Y-9,cx,Y-10,'#ffc690');
+      box(cx-1,Y-12,2,3,'#f4c293');
+      umbrella(g,x,cy,colors[kid?1:dir===1?2:0],dx)
+   }
+   if(jump>=.94&&jump<1.64){
+      const w=(jump-.94)/.70;
+      ripple(mid,82,w,19);
+      for(const side of [-1,1])for(let j=0;j<9;j++){
+        const p=w*(1+.05*j);
+        if(p>=1)continue;
+        const x=mid+side*(5+p*(8+j*1.55)),y=82+side*C(j)*2-(4+j%5*2)*4*p*(1-p)+3*p;
+        line(x,y,x+side,y+(p>.5?1:-1),'#9cc5e0');dot(x,y,'#e2f7ff')
+      }
+   }
+   for(let i=0;i<102;i++){
+     const k=2+rand()*3,dy=(t*(72+rand()*47)+rand()*152)%125;
+     const x=rand()*183-dy*.18;
+     line(x,dy,x-.6,dy+k,i%4?'#b6daff38':'#b0d5ff73')
+   }
+   box(0,0,W,H,'#1d386723')
+ }
+ function wood(g,rainy){
+    const {dot,rand,box,line,fill,gradient,halo}=pen(g);
+    box(0,0,416,312,'#0b0912');g.clearRect(44,36,328,240);
+    const glaze=g.createRadialGradient(219,163,58,218,158,198);
+    for(const [p,c] of [[0,'#14173a00'],[.60,'#161a343a'],[.85,'#0c112859'],[1,'#06081dcf']])glaze.addColorStop(p,c);
+    box(44,36,328,240,glaze);
+    fill([52,198,114,36,140,36,81,240],'#c8ddee0f');
+    fill([219,276,347,36,359,36,243,276],'#fbecd710');
+    fill([267,276,372,65,372,70,272,276],'#fff2e914');
+    for(let i=0;i<239;i++){
+       const x=45+rand()*325,y=36+rand()*238;
+       if(y>76&&y<215&&x>111&&x<314)continue;
+       box(x,y,1+rand(),1,i%2?'#dae7e927':'#13213830');
+       if(rainy&&i%7===0){
+         box(x+1,y+1,1,rand()*7,'#adddfd68');dot(x,y+1,'#15203599');dot(x,y,'#ddfaff89')
+       }
+    }
+    // 透けて見える細い桟。外側だけに反射光を入れる。
+    for(const x of [30,180,366]){
+       const w=x===180?8:21;
+       box(x-3,29,w+8,253,'#170d174b');box(x,29,w,253,'#130d16');
+       box(x+1,32,1,245,'#623835');box(x+w-2,32,1,243,'#864b36');
+       box(x+w-4,31,1,244,'#362025');
+       for(let j=0;j<15;j++)box(x+rand()*w,34+rand()*210,1,rand()*29,'#06091574')
+    }
+    for(let y of [83,235]){
+      box(44,y-2,328,10,'#100a2037');box(44,y,328,6,'#190f1a');
+      box(44,y,328,1,'#5c372f');box(44,y+4,328,1,'#382123')
+    }
+    for(let i of [0,1]){
+      g.save();if(i){g.translate(416,0);g.scale(-1,1)}
+      box(21,0,24,290,gradient(21,0,45,0,['#160f1e','#3d2125','#170f18','#24131a']));
+      box(39,33,2,243,'#512828');box(44,36,2,239,'#110a14');box(46,36,1,239,'#a07054');
+      g.restore()
+    }
+    box(14,7,388,29,gradient(0,7,0,36,['#090811','#211321','#3f2423','#120d19']));
+    box(18,20,380,2,'#59312b');box(25,32,366,1,'#875242');
+    box(28,36,360,4,'#1c121a99');
+    for(let y of [275,283,300]){
+       let x=y===275?32:15;
+       box(x,y,416-2*x,13,'#110b13');box(x,y+1,416-2*x,2,'#623831');
+       box(x+2,y+3,412-2*x,4,'#2d1c23');box(x+2,y+4,412-2*x,1,'#482329')
+    }
+    box(47,275,319,1,rainy?'#8d8b8b':'#b3845a');
+    halo(201,273,81,rainy?'#6293bb21':'#f4a84124')
+ }
+ function prepare(g,img){
+    const make=(w,h,draw)=>{
+       const c=g.canvas.ownerDocument?g.canvas.ownerDocument.createElement('canvas'):new g.canvas.constructor(w,h);
+       c.width=w;c.height=h;
+       const a=c.getContext('2d');a.imageSmoothingEnabled=false;
+       if(draw)draw(a);return c
+    };
+    return [false,true].map(wet=>{
+       const bg=make(W,H,a=>yard(a,img,wet)),day=make(W,H),a=day.getContext('2d');
+       let pane=null,last=-1;
+       return {
+         shot(t,small){
+           const key=small?F(t*16):t*60;
+           if(last!==key){
+              last=key;
+              a.drawImage(bg,0,0);
+              if(wet)rain(a,img,t);else skipping(a,img,t)
+           }
+           return day
+         },
+         wood(){return pane??=make(416,312,b=>wood(b,wet))}
+       }
+    })
+ }
+ function views(g,img){
+   if(!cache.has(img))cache.set(img,prepare(g,img));
+   return cache.get(img)
+ }
+ function panes(g,img,s,t){
+   const days=views(g,img);
+   for(const [i,x] of [78,229].entries()){
+     if(Math.abs(x-s.cam.x)>285)continue;
+     g.save();g.beginPath();
+     for(const a of [x-32,x+3])for(const [y,h] of [[20,15],[38,26],[67,17]])g.rect(a,y,a===x-32?30:29,h);
+     g.clip();
+     g.imageSmoothingEnabled=false;
+     g.drawImage(days[i].shot(t,true),3,0,144,120,x-32,20,64,64);
+     g.fillStyle=i?'#30213c32':'#41233827';g.fillRect(x-32,20,64,64);
+     g.restore()
+   }
+ }
+ function board(g,img,s,t){
+   if(s.fx?.kind!=='past43')return false;
+   const f=s.fx,day=views(g,img)[f.index?1:0];
+   g.save();g.imageSmoothingEnabled=false;
+   g.scale(g.canvas.width/416,g.canvas.height/312);
+   g.drawImage(day.shot(f.u*5.5,false),44,36,328,240);g.drawImage(day.wood(),0,0);
+   g.restore();return true
+ }
+ return {panes,board}
 })();

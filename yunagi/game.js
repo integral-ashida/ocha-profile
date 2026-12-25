@@ -4,7 +4,7 @@
  const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
  if(typeof Kan==='undefined'||!Array.isArray(Kan['１階'])||!Array.isArray(Kan.明莉の返事))throw new Error('kan-serifu.js　の「１階」と「明莉の返事」を確認してください。');
  if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
- for(const key of ['冒頭','合流前のてる','合流前の雑談','後ろからの声','さなと合流','合流後のてる','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
+ for(const key of ['冒頭','合流前のてる','合流前の雑談','髪留め','後ろからの声','さなと合流','合流後のてる','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
    const section=Serifu[key];
    if(!Array.isArray(section))fail(key);
    for(const [j,line] of section.entries()){
@@ -101,12 +101,7 @@
    else if(s.mode==='recall')info=touch?'タップ　戻る':'Space　戻る';
    else if(s.menu?.layout==='bag')info=touch?'タップ　使う':'↑↓←→　選択｜Space　使う｜Ｅ　閉じる';
    else if(s.menu)info=touch?'タップ　決定':'↑↓　選択｜Space　決定';
-   else if(s.board){
-     const b=s.board.type;
-     info=b==='august26'?'←→　窓を移る　｜　Space　調べる　｜　X　閉じる':
-          'Space　戻る';
-
-   }
+   else if(s.fx?.kind==='film35')info=touch?(s.line?'タップ　進む':''):(s.line?'Space　進む｜':'')+'X　再生をやめる';
    else if(s.exposure&&s.mode==='play')info=touch?'タップ　移動｜移動中にタップ　止まる':'↑↓←→　移動｜X　メニュー';
    else if(s.mode==='credits'&&s.t-s.creditAt>2.5)info=touch?'タップ　スキップ':'Space　スキップ';
    else if(s.tag31&&s.mode==='play')info=touch?'タップ　移動・調べる':'↑↓←→　移動｜Space　調べる'+(s.autoRun?'':'｜+Shift　走る')+'｜E　持ち物｜X　メニュー';
@@ -188,11 +183,6 @@
    const pt=point(e);
    if(s.menu?.title&&s.menuAlpha<.45)return;
 
-   else if(s.board){
-     let b=s.board;
-     if(b.type==='august26')game.boardKey(pt[0]<269?'left':b.i===2?'ok':'right');
-     else game.boardKey('ok')
-   }
    else if(s.menu){let i=renderer.hit(...pt);if(i>=0)game.choose(i)}
    else{
      const [x,y]=renderer.world(...pt),p=s.kids[0];
@@ -208,10 +198,6 @@
     if(e.ctrlKey||e.metaKey||e.altKey||!(/^(Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Key[WASDZMXFE]|Space|Enter|Escape|Backspace)$/.test(e.code)))return;
     e.preventDefault();if(e.repeat)return;Sound.unlock();
     const k=e.code;
-    if(s.board){
-      const a={Space:'ok',Enter:'ok',KeyZ:'ok',KeyX:'back',Escape:'back',Backspace:'back',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyS:'down',KeyW:'up'}[k];
-      if(a)game.boardKey(a);return
-    }
     if(k==='KeyE'){clearMoves();game.inventory();return}
     if(k.startsWith('Shift'))held.add(k);
     else if(k==='KeyM')Sound.toggle();

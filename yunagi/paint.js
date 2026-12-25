@@ -65,7 +65,7 @@ const Afterlight=(()=>{
     if(m.key==='court'){
        const light=d.rescued?'#977c971c':'#ef894747';
        halo(211,123,100,light);
-       if(!d.rescued)spark(g,215,75,t);
+       if(!d.rescued&&d.latch25)spark(g,215,60,t);
        if(k==='help25')halo(216,65,33,'rgba(255,217,182,'+.45*Math.abs(Math.sin(PI*3*u))+')')
     }
 
@@ -80,7 +80,7 @@ const Afterlight=(()=>{
    else if(k==='breath31'){
      WindowArt.board(ctx,img,s,t);Watcher.breath(ctx,img,u,s)
    }else if(k==='song')ToyRoom.board(ctx,img,s,t);
-   else if(k==='open25')Sunset.board(ctx,img,s,t)
+   else if(k==='open25'||k==='pane40')Sunset.board(ctx,img,s,t)
  }
  return {prop,cross,over,board}
 })();

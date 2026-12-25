@@ -1,5 +1,5 @@
 'use strict';
-// 西窓と姿見。窓枠、庭、映り込む部屋は一度だけ描く。人影と窓ガラスは別々に動く。
+// 西窓と姿見。窓枠、奥の小部屋、映り込む部屋は一度だけ描く。人影と窓ガラスは別々に動く。
 const Sunset=(()=>{
  const {floor:F,round:R,ceil:C,sin:S,cos:K,hypot:H,sqrt:Q,PI,abs:A,max:M,min:N}=Math;
  const sat=x=>M(0,N(1,x)),ease=(u,a,b)=>{let v=sat((u-a)/(b-a));return v*v*(3-2*v)};
@@ -49,61 +49,72 @@ const Sunset=(()=>{
    }
    return {box,dot,line,chain,oval,grad,halo,frame,rhomb,stud,rnd,star}
  }
- function yard(g){
-   const {box,dot,line,oval,grad,halo,rnd,chain}=brush(g);
-   box(0,0,320,236,grad(0,24,0,146,'#1b1d43','#5b4478','#c1586c','#fe865b','#ffcc73'));
-   halo(114,126,128,'#ff7c3577');
-   for(let i=0;i<56;i++){
-     const x=rnd()*320,y=53+rnd()*68,L=6+rnd()*52;
-     box(x,y,L,1+rnd()*2,['#ca63824d','#d7636364','#ffd8924a','#c5566759'][i%4]);box(x+L*.3,y-2,L*.5,2,'#ef876358')
+ // 両開きの室内窓の奥。入ってきた戸の枠と蝶番だけ残り、戸の幅だけ煉瓦が詰まっている。
+ // 廊下・近景・救出後ともに同じ小部屋。照が出ると彼の立っていた床も見える。
+ function blockedDoor40(g){
+   const {box,grad,halo,rnd,line,oval,dot,frame,chain}=brush(g,141);
+   const {fill}=WindowArt.pen(g);
+   box(0,0,320,236,grad(0,23,0,232,'#0a0a19','#272139','#393048','#161426'));
+   for(let x=0;x<320;x+=11){
+      box(x,0,1,174,'#a7766835');box(x+1,0,1,174,'#110f1877');
+      for(let y=0;y<116;y+=15){
+        dot(x+6,y,'#96758350');line(x+5,y+2,x+6,y+3,'#21182d86')
+      }
    }
-   for(let x=0;x<320;x++){
-     const y=R(130+6*S(x*.045)+3*K(x*.136)+rnd()*1.3);box(x,y,1,99,'#ad4753');dot(x,y,'#f67047')
+   for(let x=0;x<320;x+=27){
+     box(x,119,27,54,'#231924');frame(x+3,122,21,45,'#513037');frame(x+4,123,19,43,'#130e1b',2);
+     box(x,117,27,4,'#0c0b14');box(x,117,27,1,'#895947')
    }
-   halo(113,118,43,'#ffc851a8');oval(113,119,11,11,'#fff9c4');
-   for(let j=0;j<3;j++){
-     for(let x=0;x<320;x++){
-       const y=142+9*j-.165*A(x-119)+5*S(x*.034+j*2)+3*S(x*.056+j)+rnd()*3;
-       box(x,y,1,172-y,['#903951','#71314c','#4b253e'][j]);
-       for(let i=0;i<4;i++)dot(x,y+2+rnd()*18,'#ffa35a26')
-     }
+   box(0,168,320,8,'#1b101d');box(0,169,320,1,'#714039');
+   // 狭い床と斜めに入る窓の光。
+   for(let j=0;j<6;j++){
+     const y=[176,181,188,196,205,216,231];
+     box(0,y[j],320,y[j+1]-y[j]-1,j%2?'#422833':'#4e3037');
+     box(0,y[j],320,1,'#815040');
+     for(let i=0;i<49;i++)box(rnd()*289,y[j]+1+rnd()*(y[j+1]-y[j]-2),rnd()*21,1,i%2?'#bd825328':'#120e1d6b');
+     for(let x=44+37*(j%2);x<320;x+=79)box(x,y[j],1,y[j+1]-y[j],'#241421')
    }
-   // 細い参道の反射。鉄柵は先に現れる色ガラスの遠景と同じ。
-   box(0,161,320,75,grad(0,160,0,230,'#7a3744','#382033','#181127'));
-   for(let i=0;i<70;i++){
-     const x=153+7*S(i*.147)-i*.2,y=161+i,w=3+i*.69;
-     box(x-w,y,w*2,1,grad(0,160,0,226,'#e78154','#723042','#371e39'));
-     for(let k=0;k<4;k++)box(x-w+2*w*rnd(),y,rnd()*6,1,'#ffd6683d')
+   for(let r=0;r<2;r++){
+     g.save();if(r){g.translate(320,0);g.scale(-1,1)}
+     fill([0,0,53,0,53,176,0,229],'#140f20');
+     fill([0,109,53,119,53,173,0,218],'#211724');
+     for(let i=3;i<54;i+=10)line(i,0,i,223-i,'#8d535425');
+     line(0,115,53,121,'#633439',2);line(0,222,53,173,'#4a3038',2);
+     line(53,20,53,174,'#0a0914',4);
+     g.restore()
    }
-   for(let j of [-1,1]){
-     const x=i=>160+j*i;
-     for(let i=16;i<160;i+=6){
-       box(x(i),141,2,27,'#271527');dot(x(i),141,'#d97645');
-       chain([x(i)-1,141,x(i),138,x(i)+2,141],dusk)
-     }
-     for(let h of [145,152,163]){box(x(16),h,151*j,2,'#30192b');box(x(16),h,j*146,1,'#bd6151')}
-     for(let d of [15,78,141]){
-       box(x(d)-4,141,9,31,dusk);box(x(d)-3,142,6,29,'#4d2833');box(x(d)-6,138,13,3,dusk);box(x(d)-5,138,10,1,'#c16447');
-       oval(x(d),134,3,4,dusk);dot(x(d)-1,132,gold)
-     }
-     for(let i=0;i<55;i++){
-       const dx=27+i*2.6,xx=x(dx),y=163+rnd()*15,w=(i+7)*(.45+rnd()*.34);
-       const col=i<16?'#58233f':i<30?'#392039':'#201734';
-       for(let k=0;k<w;k++){const kx=F((k/w)*(.9+rnd()*.36)*w*.18);box(xx-kx,y-w+k,2*kx+1,1,col);if(rnd()<.72)dot(xx-j*kx,y-w+k,'#fe83563c')}
-     }
-     // 風を受けた枝と葉のかたまり。縁だけ夕陽がのる。
-     for(let i=0;i<69;i++){
-       const dx=90+rnd()*80,cy=42+(90-dx)*.19+rnd()*65;
-       oval(x(dx),cy,15,11,'#331836');for(let i=0;i<26;i++)oval(x(dx+rnd()*32-19),cy+rnd()*23-10,1+rnd()*4,1+rnd()*3,rnd()>.76?'#66223e':'#27162e')
-     }
-     for(let i=0;i<105;i++){
-       const dx=rnd()*128+39,cy=174+rnd()*50,w=4+rnd()*10;
-       oval(x(dx),cy,w,w*.74,'#211325');oval(x(dx),cy-w*.33,w*.85,w*.41,'#492036');
-       for(let i=0;i<18;i++)box(x(dx+12*rnd()-6),cy-w*.5-5*rnd(),1+rnd()*3,1,rnd()>.35?'#743443':'#ca5850')
+   for(let x of [64,148]){
+      box(x,55,13,124,'#120d17');box(x+2,56,9,119,'#643832');box(x+3,55,2,118,'#9a5c45');
+      box(x+6,61,1,110,'#23141d');box(x+8,61,1,113,'#ac734e');
+      box(x-1,169,14,10,'#2a1521');box(x,169,12,2,'#9b5940')
+   }
+   box(60,45,105,14,'#1b0f20');box(61,47,103,9,'#674037');box(61,46,103,2,'#925649');
+   box(64,52,96,2,'#3d222a');box(64,55,96,1,'#ae654a');
+   box(76,59,72,117,'#16111b');
+   for(let row=0;row<10;row++){
+     const y=63+row*11;
+     for(let k=-1;k<=3;k++){
+        const a=76+k*24+row%2*12,x=M(77,a),w=N(147,a+22)-x+1;
+        if(w<2)continue;
+        const mat=['#965141','#7a4140','#804342','#86463e'][F(rnd()*4)];
+        box(x,y,w,10,mat);box(x+1,y,w-1,1,'#b46952');box(x,y+9,w,1,'#442132');
+        box(x,y+1,1,7,'#a75b48');
+        for(let b=0;b<8;b++)dot(x+rnd()*(w-1),y+1+rnd()*6,b%2?'#ecaa7933':'#42193172')
      }
    }
-   for(let i=0;i<15;i++)box(69+rnd()*71,118+rnd()*19,rnd()*34,1,'#fff5c262');
-   for(let i=0;i<64;i++)dot(22+rnd()*270,30+rnd()*57,'#fff6cf70')
+   box(77,59,71,117,grad(77,62,147,62,'#140c1b9b','#200f1b23','#1e12222d','#0b0914bc'));
+   for(let y of [85,151]){
+      box(71,y,12,4,'#1d1721');box(73,y,7,1,'#c08152');box(74,y-1,2,6,'#956241')
+   }
+   box(77,174,71,3,'#291521');box(77,175,71,1,'#ad694c');
+   for(let i=0;i<15;i++){
+     const x=75+75*rnd(),y=178+rnd()*6,w=1+3*rnd();
+     oval(x,y,w,1,'#23151f');box(x-w,y-2,w*1.6,2,'#834034');box(x-w,y-2,w,1,'#b3734e')
+   }
+   chain([132,64,128,75,120,78,121,84],'#351923');
+   box(0,0,320,224,grad(0,37,0,193,'#08081bce','#0f11252a','#14112228','#0e0b1c30'));
+   halo(198,144,91,'#ec894849');
+   fill([92,177,149,177,131,224,47,224],'#fdac6d1b');fill([156,177,218,177,230,224,143,224],'#fdac6d28')
  }
  function carvedFrame(g){
    const {box,line,rhomb,grad,chain,frame,stud,dot,rnd}=brush(g);
@@ -175,23 +186,20 @@ const Sunset=(()=>{
    });
    g.drawImage(sprite,R(x-size/2),R(y-size),R(size),R(size));
    let mouth=y-16*a;
-   box(x-a,mouth,2*a,a*(1.4+.5*m),'#8a3c36');box(x-.69*a,mouth+a,1.4*a,a*.55,'#ff9866');
+   box(x-.7*a,mouth,1.4*a,a*(.52+.92*m),'#8a3c36');
    for(let j of [-1,1]){
-     const X=x+j*a*(5.6+.65*m),Y=mouth+(1.3+(j===1?.87:.1)-2.6*m+6*lower)*a;
+     if(j===1){box(x+3.5*a,y-11*a,2*a,3*a,'#54212a');box(x+3.58*a,y-11*a,1.55*a,2.67*a,'#ffbc84');continue}
+     const X=x+j*a*(5.6+.65*m),Y=mouth+(2.1-2.4*m+4.7*lower)*a;
      const bx=x+j*a*4.8,by=y-11*a;
      line(bx-a,by-a,X-a,Y-a,'#502032',R(a*2.3));
      line(bx-.65*a,by-.55*a,X-.65*a,Y-.55*a,'#db925b',R(a*1.55));
      box(x+j*4.9*a-a,y-a*13,2.2*a,2.3*a,id==='teru'?'#e5972e':'#ecd5b9');
-     oval(X,Y,(1.9+.42*m)*a,(2.2+.28*m)*a,'#582936');
-     oval(X,Y,(1.52+.4*m)*a,(1.86+.28*m)*a,'#ee9a60');
-     oval(X,Y-.54*a,(1.47+.4*m)*a,(1.2+.27*m)*a,'#ffd18f');
+     oval(X,Y,(1.48+.21*m)*a,(1.78+.24*m)*a,'#582936');
+     oval(X,Y,(1.15+.21*m)*a,(1.48+.24*m)*a,'#ee9a60');
+     oval(X,Y-.54*a,(1.08+.21*m)*a,(.90+.27*m)*a,'#ffd18f');
      for(let d of [-1,1])line(X+d*.61*a,Y-1.43*a,X+d*.61*a,Y-.3*a,'#ba684a',M(1,F(.48*a)));
      if(m>0){
        halo(X,Y,5*a,'#ffe29d69');
-       for(let q=0;q<7;q++){
-         const z=q*2*PI/7,r=(2.8+m)*a,b=(3.1+m*1.8)*a;
-         line(X+r*K(z),Y+r*S(z),X+b*K(z),Y+b*S(z),'#fffac6',M(1,F(.48*a)))
-       }
      }
    }
  }
@@ -218,32 +226,18 @@ const Sunset=(()=>{
    if(u<.51&&u>.4){halo(X,Y,28,'#ffe38da6');star(X-7,Y-6,4,shine)}
    g.restore()
  }
- function blindWall(g){
-   const {box,dot,grad,rnd,halo}=brush(g);
-   box(0,0,320,236,'#130e19');
-   for(let r=0;r<12;r++)for(let i=-1;i<10;i++){
-     const x=i*47+(r%2)*23,y=r*21;
-     box(x,y,45,19,['#43303b','#56343d','#51343c','#533440'][F(rnd()*4)]);
-     box(x+1,y,42,2,'#795157');box(x+1,y+17,43,2,'#311f2b');
-     box(x+1,y+1,2,15,'#ffffff12');
-     for(let k=0;k<30;k++)box(x+3+rnd()*36,y+2+rnd()*13,1+rnd()*5,1,k%2?'#ffc7510c':'#0304122c')
-   }
-   box(0,0,320,236,grad(0,0,0,217,'#070818ee','#110f1b78','#231a2866','#190f1ac1'));
-   halo(162,118,105,'#e49a6333')
- }
  function windowScene(g,img,u,t,small,open){
    const {box,halo,oval,grad}=brush(g);
    const spread=open?1:ease(u,.594,.889);
-   const knocks=[.09,.17,.25],tap=small?[.11,.185,.26]:knocks;
-   const v=small?(t*.34)%1:u;
+   const knocks=[.09,.17,.25],tap=u<0?[.11,.185,.26]:knocks;
+   const v=u<0?(t*.22)%1:u;
    const bump=small?0:tap.reduce((m,b)=>M(m,pulse(v,b-.018,b,b+.021)),0);
-   const rise=ease(u,.60,.96),x=205-36*rise,y=197+15*rise;
+   const rise=ease(u,.60,.96),x=214-45*rise,y=195+17*rise;
    g.save();g.beginPath();g.rect(22,18,276,201);g.clip();
-   if(open)g.drawImage(tile(g,'blindWall',320,236,blindWall),0,0);
-   else g.drawImage(tile(g,'yard',320,236,yard),0,0);
+   g.drawImage(tile(g,'sealedRoom40',320,236,blockedDoor40),0,0);
    if(!open){
-     oval(x,y-1,31+7*rise,4,'#09051b9c');halo(x,y-55,62,'#ffad487a');
-     const size=small?86:114+16*rise;
+     oval(x,y-6,23+5*rise,4,'#09051b9c');halo(x,y-55,62,'#ffad487a');
+     const size=small?93:108+14*rise;
      if(u<.74)knock(g,img,'teru',x,y,size,v,tap,ease(u,.58,.74));
      else person(g,img,'teru',x,y,size,0,u<.96?[1,0,1,2,1][N(4,F((u-.74)*24))]:1)
    }
@@ -395,7 +389,14 @@ const Sunset=(()=>{
    oval(210,251,151,7,'#080514b0');halo(mx,114,152,'#a3c0ff2a');
    g.drawImage(tile(g,'reflected',416,312,reflected),0,0);
    g.save();clip(g);
-   if(!d.dawn27)ghost(g,img,mx-36,154,100,.42+.11*S(t*1.45));
+   if(!d.dawn27){
+      const b=kids.find(a=>a.id===1);
+      if(d.count43&&b){
+         const xx=mx+off(b)-8,yy=M(151,N(227,231-(b.y-o.y)*.74));
+         const x=mx+Math.tanh((xx-mx)*.026)*39;
+         ghost(g,img,x,M(149,yy-34),110,.76+.06*S(t*1.45))
+      }else ghost(g,img,mx-36,154,100,.42+.11*S(t*1.45))
+   }
    for(let a of d.dawn27?[]:kids){
      const y=M(151,N(227,231-(a.y-o.y)*.74)),h=M(59,N(89,93-(a.y-o.y)*.25));
      const dir={up:0,down:3,left:1,right:2}[a.dir]||0;
@@ -407,27 +408,27 @@ const Sunset=(()=>{
    g.restore();endFrame(g);g.restore()
  }
  function board(g,img,s,t){
-   const kind=s.fx?.kind,u=s.fx?.u||0;if(kind!=='open25')return false;
+   const kind=s.fx?.kind,u=s.fx?.u||0;if(kind!=='open25'&&kind!=='pane40')return false;
    const {box,grad,halo,dot,rnd}=brush(g);
    const k=g.canvas.width/416;
    g.save();g.imageSmoothingEnabled=false;g.scale(k,k);box(0,0,416,312,'#070611');
    {
      g.drawImage(tile(g,'mirrorRoom',416,312,room),0,0);
      halo(172,143,183,'#ff7b4552');
-     g.save();g.translate(48,29);windowScene(g,img,u,t,false,false);g.restore();
+     g.save();g.translate(48,kind==='pane40'?0:29);windowScene(g,img,kind==='pane40'?-1:u,t,false,false);g.restore();
      for(let i=0;i<50;i++)dot(50+rnd()*320,41+(rnd()*210+u*44)%223,'#fff8a960')
    }
    const v=g.createRadialGradient(207,149,98,207,145,248);v.addColorStop(0,'#05070e00');v.addColorStop(1,'#05040ac9');box(0,0,416,312,v);
    g.restore();return true
  }
  function prop(g,img,s,t,o){
-   const {halo,star}=brush(g);
+   const {halo}=brush(g);
    const x=R(o.x),y=R(o.y);
    if(o.id==='lockWindow'){
      g.save();g.imageSmoothingEnabled=false;
      halo(x,y-22,93,'#ef824647');
      g.translate(x-62,y-90);g.scale(124/320,90/236);windowScene(g,img,-1,t,true,s.dusk.rescued);
-     g.restore();if(!s.dusk.rescued)star(x,y-38,R(2+2*S(t*3)),shine);
+     g.restore();
    }else if(o.id==='lastGlass')hall(g,img,s,t,o);
    else return false;
    return true
