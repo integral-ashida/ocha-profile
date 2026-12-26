@@ -423,14 +423,189 @@ const Finale=(()=>{
      bird(v,t,Field.path(733)+83-camera.x,733-11-camera.y);
      treeLights(v,t,camera,true)
    }
+   // 白い返事を置いたあと。窓の下を通る人は見えず、足元から影だけが伸びる。
+   // 背景と窓枠は初回に描き、影の重なりは一面で合成する。
+   let yard46;
+   function scene46(){
+     const g=make(W,H),frame=make(W,H),cast=make(W,H);
+     const {poly:p,dot:d,oval:o,line:l}=tools(g);
+     let seed=16266;
+     const rnd=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+     function grad(g,top,bottom,colors){
+        const b=g.createLinearGradient(0,top,0,bottom);colors.forEach((c,i)=>b.addColorStop(i/(colors.length-1),c));return b
+     }
+     blend(g,grad(g,0,260,['#342236','#744041','#d28153','#efb361','#b46149','#5c3241']));
+     glow(g,244,86,174,'#ffdc89d9');
+     // 生垣の向こうの木立と逆光。枝は根から枝先へ細くする。
+     function bush(x,y,w,h,pal,ct){
+        for(let i=0;i<ct;i++){
+           const angle=rnd()*PI*2,r=Math.sqrt(rnd()),xx=x+w*r*C(angle),yy=y+h*r*S(angle);
+           const k=Math.min(pal.length-1,Math.floor((.45*rnd()+.54*(.5-.5*r*S(angle)))*pal.length));
+           const col=pal[k],a=1+Math.floor(rnd()*3);
+           d(col,xx,yy,a,1);d(col,xx-1,yy+1,a,1);
+           if(rnd()>.75)d(pal[Math.min(k+1,pal.length-1)],xx-1,yy-1,1,1)
+        }
+     }
+     function tree(x,y,h,lean,a,palette,depth){
+        const xx=x+lean,yy=y-h;
+        l(a,[x,y,x+lean*.46,y-h*.42,xx,yy],depth*2-1);
+        if(depth===1){bush(xx,yy,16,12,palette,89);return}
+        for(let j of [-1,1])tree(xx,yy,h*(.46+rnd()*.39),lean*.46+j*h*(.22+.44*rnd()),a,palette,depth-1)
+     }
+     for(let i=0;i<28;i++){
+        const x=25+13*i,hi=24+rnd()*56;
+        tree(x,131,hi,rnd()*30-15,'#8b464073',['#733640','#8f473d','#b95a3a','#d67e45'],3)
+     }
+     glow(g,228,68,150,'#ffbc5f99');
+     for(let i=-5;i<20;i++){
+        const x=i*24,y=97+3*S(i*3);
+        d('#5b3238',x,y,4,36);d('#99533d',x+1,y,1,33);d('#482734',x-1,y+1,6,2);
+        for(let a of [9,19]){l('#562d33',[x,y+a,x+24,y+a-3],3);l('#b56741',[x,y+a-1,x+24,y+a-4])}
+     }
+     const hedge=['#332130','#492737','#6e343a','#974838','#c17541'];
+     for(let i=0;i<38;i++){
+        const x=10+11*i,y=125+4*S(i);
+        o('#512631',x,y,19,13);bush(x,y-4,22,14,hedge,218)
+     }
+     for(const x of [48,87,341,369]){
+        const side=x<200?1:-1;
+        tree(x,141,86,8*side,'#301d2b',hedge,4);
+        p('#321c28',[x-21,145,x-8,118,x-5,82,x-7,20,x+7,20,x+4,71,x+9,118,x+22,142]);
+        for(let i=0;i<14;i++){
+           const nx=x+side*(rnd()*13-6);
+           l(i%3?'#402431':'#6c3431',[nx,63+rnd()*36,nx+2,126,nx+side*7,140])
+        }
+     }
+     // 日の残った砂利道。中央を明るく残し影の輪郭を読ませる。
+     p(grad(g,122,258,['#8d4437','#d8864c','#ffcd7a','#ed994e','#b45840','#683344']),
+        [0,163,92,148,174,137,250,125,327,129,416,126,416,278,0,286]);
+     for(let i=0;i<4300;i++){
+        const x=rnd()*W,y=135+135*rnd();
+        if(y<143-17*S((x-125)*.011))continue;
+        d(['#ffdc9433','#ffb65942','#62203c27','#b95f3d22'][i%4],x,y,1+Math.floor(rnd()*5),1)
+     }
+     for(let i=0;i<19;i++){
+        const x=rnd()*412,y=160+rnd()*76;
+        p('#5d304328',[x,y,x+50,y-6,x+14,y-3,x+9,y+2,x-76,y+8]);
+     }
+     glow(g,215,168,175,'#ffdc8099',.56);
+     for(let j=0;j<51;j++){
+        const x=2+9*j,y=257+10*S(j)-17*(1-S(j*.071));
+        bush(x,y+5,24,11,hedge,85)
+     }
+     for(let j=0;j<2;j++){
+       const pal=['#171526','#25182e','#452534','#74323c','#ab493c'];
+       for(let i=0;i<14;i++){
+          const x=j?358+i*3:67-i*3,y=125+10*i;
+          o('#281a2c',x,y,29,15);bush(x,y-8,34,23,pal,300)
+       }
+       for(let i=0;i<9;i++){
+          const x=(j?337:80)+(rnd()-.5)*48,y=229+22*rnd();
+          o('#23182b',x,y,11,9);bush(x,y-2,12,9,['#34233c','#53304a','#8c4656','#df8065'],75)
+       }
+     }
+     glow(g,228,74,101,'#ffb4657a');
+     for(let i=0;i<22;i++){
+        const a=165+rnd()*113;
+        p('#ffda8d0c',[a,56,a+1+rnd()*12,56,a-33,189,a-90,189])
+     }
+     // 窓は少し持ち上げられている。真鍮の掛け金と木の桟、手前の窓台。
+     const {dot:q,line:w,poly:f,oval:e}=tools(frame);
+     const trim=(x,y,b,h,col='#281826')=>{
+       q('#100e19',x,y,b,h);q(col,x+1,y+1,b-2,h-2);
+       w('#643134',[x+1,y+1,x+b-2,y+1,x+b-2,y+h-2]);q('#180f1c',x+2,y+h-3,b-4,2)
+     };
+     for(const x of [0,355]){
+       trim(x,0,61,312);trim(x+11,0,36,312,'#432330');
+       for(let i=0;i<100;i++)q(i%2?'#461e2b83':'#150d1b92',x+3+rnd()*52,rnd()*266,1,rnd()*69);
+       q('#b76942',x?354:60,0,1,251);q('#47202b',x?351:61,0,3,253)
+     }
+     trim(48,0,318,39);trim(49,9,316,23,'#482430');
+     for(const x of [108,293]){trim(x,37,10,61);q('#bf7043',x+9,37,1,61)}
+     trim(53,94,310,16);trim(57,96,302,11,'#603034');
+     q('#da8451',62,107,291,1);q('#281321',61,110,293,2);
+     trim(191,94,34,14,'#553331');q('#c87b45',193,95,30,1);
+     for(const x of [196,219]){e('#221623',x,100,2,2);q('#be8249',x-1,99,2,1)}
+     e('#210f18',207,100,6,5);e('#895033',207,99,5,4);
+     w('#3d2026',[207,99,214,93,224,93],4);w('#dfa460',[206,99,213,92,224,92],2);q('#ffdb85',215,92,6,1);
+     q('#0e0e19',0,249,416,63);
+     f(grad(frame,250,282,['#542835','#9b4b38','#522437','#2c1725']),[53,249,361,249,407,284,4,284]);
+     for(let i=0;i<320;i++)q(i%3?'#ff9a5a21':'#210d2154',40+rnd()*306,250+rnd()*32,2+rnd()*24,1);
+     w('#f2a45e',[55,249,360,249]);w('#351a26',[36,270,382,270]);w('#a54e39',[37,271,384,271]);trim(5,283,405,8);
+     glow(frame,222,259,98,'#ffac4559',.18);
+     return {g,frame,cast}
+   }
+   function garden46(t){
+      if(!yard46)yard46=scene46();
+      const {g,frame,cast}=yard46;
+      v.drawImage(g.canvas,0,0);
+      cast.clearRect(0,0,W,H);
+      const {dot:d,line:l,oval:o,poly:p}=tools(cast);
+      const ink='#301930';
+      const mx=R(3+205*ease(t,.28,5.25)+207*ease(t,8.33,12.07));
+      const sway=(1-ease(t,4.62,5.28))+ease(t,8.32,8.85)*(1-ease(t,11.4,12.1));
+      const gait=sway+(1-ease(t,7.41,7.98))*ease(t,5,5.7)*(1-sway);
+      const walk=mx*.119,bob=R(A(S(walk))*2*sway);
+      const hand=R(23*ease(t,5.03,6.35));
+      const join=ease(t,4.81,7.95),girl=R(-20+181*join+mx-208);
+      function person(x,y,clock,big,arms,motion=sway){
+         const a=big?11:8,b=big?39:25,pace=R(S(clock)*(big?9:6)*motion);
+         o(ink,x,y,a,a+1);o(ink,x-2,y+3,a+1,a);
+         if(big){
+           o(ink,x-10,y-4,6,6);p(ink,[x-14,y-1,x-16,y+7,x-11,y+1]);
+           const side=t>5.26&&t<8.41?-1:1;
+           o(ink,x+side*10,y+1,2,1);o(ink,x+side*7,y+6,3,3);
+           p(ink,[x-7,y+7,x-3,y+16,x+4,y+16,x+6,y+8])
+         }else{
+           p(ink,[x-8,y-1,x+6,y-7,x+9,y+6,x+7,y+9,x-10,y+8]);
+           l(ink,[x-5,y-3,x-11,y-8,x-12,y-4,x-6,y-3],2)
+         }
+         d(ink,x-4,y+6,8,10);
+         const base=y+a+3;
+         p(ink,[x-5,base-2,x-a,base+3,x-a+3,base+b*.56,x-a-(big?8:5),base+b,x-3,base+b+4,x+a+(big?8:5),base+b,x+a-3,base+b*.6,x+a,base+3,x+4,base-2]);
+         for(let i of [-1,1]){
+           const s=x+i*(a-2),end=arms[(i+1)/2];
+           const ex=end?end[0]:x+i*(a+3)+pace*i,ey=end?end[1]:base+b*.85;
+           l(ink,[s,base+3,(s+ex)*.5-i,base+5+(ey-base)*.53,ex,ey],big?5:3);
+           o(ink,ex,ey,2,2);o(ink,s,base+4,big?4:3,4);
+           const ankle=x+i*(big?6:4)+i*pace*1.56;
+           const knee=x+i*4+i*pace*.73+motion*3;
+           l(ink,[x+i*4,base+b-4,knee,base+b+13,ankle,base+b+33],big?6:4)
+         }
+      }
+      const right=[mx+24,201+bob],left=[mx-10-hand,213-R(hand*.55)];
+      person(mx,159+bob,walk,true,[left,right]);
+      person(mx+43,188+R(A(S(walk*1.25))*2*sway),walk*1.25,false,[right,null]);
+      if(t>4.81){
+         const k=ease(t,6.92,7.94);
+         person(girl,188+R(A(S(girl*.21))*2*gait),girl*.21,false,[null,[mix(girl+10,left[0],k),mix(215,left[1],k)]],gait)
+      }
+      v.save();v.globalAlpha=.78;v.drawImage(cast.canvas,0,0);v.restore();
+      dust(v,t);v.drawImage(frame.canvas,0,0);
+      const {oval}=tools(v);
+      function paper(x,white,y,width){
+         oval('#36192cba',x-4,267,width*.67,2);
+         v.drawImage(Letters33.fold(v,white),x-(width>>1),y,width,R(width*21/19))
+      }
+      paper(225,true,240,24);
+      if(t>=10.74){
+         const z=ease(t,10.74,11.45);
+         v.save();v.globalAlpha=ease(t,10.74,11.27);
+         paper(191,false,267-R(27*z+S(PI*z)*3),24);v.restore()
+      }
+      const edge=v.createRadialGradient(211,164,107,211,164,229);
+      edge.addColorStop(0,'#100b1b00');edge.addColorStop(.56,'#100b1b42');edge.addColorStop(1,'#080812f6');blend(v,edge)
+   }
+
    return (ctx,s)=>{
      const {cut,u,ending}=s.cine;
      if(!uncovered||uncovered.teru!==(img.bareTeru||img.teru))uncovered={...img,teru:img.bareTeru||img.teru};
      baseArt=s.dusk?.rescued&&!s.dusk?.returned?uncovered:img;
-     const light=ending==='true'||ending==='special';
+     const light=ending==='true'||ending==='walk46';
      const t=s.t||0;
      v.save();v.setTransform(1,0,0,1,0,0);
-     if(cut==='window')witness(8*sat(u));
+     if(cut==='garden46')garden46(13*sat(u));
+     else if(cut==='window')witness(8*sat(u));
      else if(cut==='path')path(7*sat(u),ending==='bad');
      else if(cut==='home')home(8*sat(u));
      else house(t,light);

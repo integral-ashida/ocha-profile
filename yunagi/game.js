@@ -1,8 +1,8 @@
 'use strict';
 (async()=>{
  // 編集したセリフの誤記を、該当箇所が分かるように案内する。
- const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください。')};
- if(typeof Kan==='undefined'||!Array.isArray(Kan['１階'])||!Array.isArray(Kan.明莉の返事))throw new Error('kan-serifu.js　の「１階」と「明莉の返事」を確認してください。');
+ const fail=where=>{throw new Error('serifu.js の「'+where+'」を確認してください')};
+ if(typeof Kan==='undefined'||!Array.isArray(Kan['１階'])||!Array.isArray(Kan.明莉の返事))throw new Error('kan-serifu.js　の「１階」と「明莉の返事」を確認してください');
  if(typeof Serifu==='undefined')fail('引用符・カンマ・括弧');
  for(const key of ['冒頭','合流前のてる','合流前の雑談','後ろからの声','さなと合流','合流後のてる','合流後のさな','ベンチ','あじさい','赤い花','館の前','数え終わり']){
    const section=Serifu[key];
@@ -21,12 +21,12 @@
  const prologueOnly=/iPhone|iPod|iPad|Android|Windows Phone/i.test(navigator.userAgent+' '+navigator.platform)||
     (navigator.maxTouchPoints>1&&/MacIntel|Macintosh/.test(navigator.platform+' '+navigator.userAgent))||
     navigator.userAgentData?.mobile===true;
- if(prologueOnly)display.setAttribute('aria-label','窓の外は夕暮れ。タップで移動と会話。スマートフォンでは序章を遊べます。');
+ if(prologueOnly)display.setAttribute('aria-label','窓の外は夕暮れ　タップで移動と会話　スマートフォンでは序章を遊べます');
  const assets={},entries=Object.entries(Field.assets).filter(([k])=>!prologueOnly||(!(k in House.assets))),pending=new Map(),boot=window.madoBoot;
  let done=0,idx=0,backup=null,backupMode=new URL(location.href).searchParams.has("retry");
  const note=()=>{
     const first=pending.keys().next().value||'画像';
-    boot.progress(backupMode?'画像を復元中':'読み込み中',first+' の読み込みに時間がかかっています。',done/entries.length)
+    boot.progress(backupMode?'画像を復元中':'読み込み中',first+' の読み込みに時間がかかっています',done/entries.length)
  };
  function loadImage(path,url,ms){
    return new Promise((resolve,reject)=>{
@@ -37,7 +37,7 @@
        finished=true;clearTimeout(timer);clearInterval(poll);
        pending.delete(path);img.onload=img.onerror=null;
        if(ok)resolve(img);
-       else{img.removeAttribute('src');reject(new Error('画像を読み込めませんでした。　'+path))}
+       else{img.removeAttribute('src');reject(new Error('画像を読み込めませんでした　'+path))}
      }
      const check=()=>{if(img.complete&&img.naturalWidth>0)settle(true)};
      const timer=setTimeout(()=>settle(false),ms),poll=setInterval(check,150);
@@ -72,7 +72,7 @@
            const url=(await reserve())[path];
            if(!url)throw new Error(path);
            assets[k]=await loadImage(path,url,4000)
-         }catch(e){throw new Error('画像を読み込めませんでした。　'+path)}
+         }catch(e){throw new Error('画像を読み込めませんでした　'+path)}
       }
       done++;note()
     }
@@ -118,7 +118,7 @@
    if(s.mode==='play'&&!s.menu&&!s.line&&s.cue?.kind==='notebook'&&!s.searching&&!s.chase)info=info.replace('調べる','セーブ');
    const pack=el('pocket');
    if(pack)pack.hidden=prologueOnly||!touch||s.mode!=='play'||!!(s.rush||s.exposure||s.searching||s.chase||s.menu||s.dusk.pick!=null);
-   const cue=s.mode==='notice'?'この物語はフィクションです。突然の音や光　流血表現を含みます。アイテムは自動で使用されません。':s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
+   const cue=s.mode==='notice'?'この物語はフィクションです　突然の音や光　流血表現を含みます　アイテムは自動で使用されません':s.mode==='over'?'ゲームオーバー':prologueOnly&&s.mode==='threshold'&&s.t-s.thresholdAt>=1.35?'続きはＰＣでプレイ':s.line?.[1]||s.menu?.rows[s.menu.index]?.[0]||
       (s.mode==='goal'?Yoi.目的:s.mode==='ring'?'着信　瀬底　紗名':'');
    const id=[info,cue,s.title].join('/');
    if(id===old)return;
@@ -216,5 +216,5 @@
 })().catch(err=>{
  console.error(err);
  const msg=err&&err.message||'';
- window.madoBoot.fail(/^((kan-)?serifu\.js|画像)/.test(msg)?msg:'ゲームの起動に失敗しました。もう一度お試しください。')
+ window.madoBoot.fail(/^((kan-)?serifu\.js|画像)/.test(msg)?msg:'ゲームの起動に失敗しました　もう一度お試しください')
 });

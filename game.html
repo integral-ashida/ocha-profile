@@ -2,19 +2,19 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>窓の外は夕暮れ　v1.1.2｜お茶。</title>
-<meta name="description" content="夏の朝　いつものように　てるとふたりで館に遊びに来た。探索ゲーム『窓の外は夕暮れ』かくれんぼ。">
+<title>窓の外は夕暮れ　v1.0｜お茶。</title>
+<meta name="description" content="夏の朝　いつものように　てるとふたりで館に遊びに来た　探索ゲーム『窓の外は夕暮れ』かくれんぼ">
 <meta name="theme-color" content="#0a0b0c">
-<link rel="stylesheet" href="yunagi/style.css?v=112720343a66ff6">
+<link rel="stylesheet" href="yunagi/style.css?v=10r720343a66ff6">
 </head>
 <body>
 <main>
 <div id="stage">
 <div id="cover" aria-hidden="true"><canvas id="gameOfFeathers" width="224" height="168"></canvas></div>
-<canvas width="1248" height="936" id="screen" aria-label="窓の外は夕暮れ。方向キーで移動　スペースで調べる　Ｅで持ち物　Ｘでメニュー。"></canvas>
+<canvas width="1248" height="936" id="screen" aria-label="窓の外は夕暮れ　方向キーで移動　スペースで調べる　Ｅで持ち物　Ｘでメニュー"></canvas>
 <canvas width="1248" height="936" id="logo" aria-hidden="true"></canvas>
 <a id="author" href="https://integral-ashida.github.io/ocha-profile/index.html" target="_blank" rel="noopener" hidden>制作　お茶。</a>
-<div id="loading" role="status"><span id="progress">読み込み中<noscript>　プレイにはJavaScriptが必要です。</noscript></span><div id="bar"><i></i></div><button id="retry" type="button" hidden>もう一度読み込む</button></div><div id="announce" aria-live="polite"></div>
+<div id="loading" role="status"><span id="progress">読み込み中<noscript>　プレイにはJavaScriptが必要です</noscript></span><div id="bar"><i></i></div><button id="retry" type="button" hidden>もう一度読み込む</button></div><div id="announce" aria-live="polite"></div>
 </div>
 <footer><span id="guide"></span><button id="pocket" hidden type="button">持ち物</button><a hidden id="homepage" aria-label="お茶。のホームページを開く" href="https://integral-ashida.github.io/ocha-profile/index.html" target="_blank" rel="noopener">ＨＰ　↗</a><button id="full" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg></button></footer>
 
@@ -154,7 +154,7 @@ function summerRally(canvas,sky,players){
     if(ratio!=null)document.querySelector("#bar i").style.transform="scaleX("+ratio+")";
     if(done||failed)return;
     clearTimeout(deadline);label.textContent=text;
-    deadline=setTimeout(function(){report(waitMessage||'読み込みに時間がかかっています。')},16000)
+    deadline=setTimeout(function(){report(waitMessage||'読み込みに時間がかかっています')},16000)
   }
   button.onclick=function(){
     var url=new URL(location.href);
@@ -163,49 +163,49 @@ function summerRally(canvas,sky,players){
   };
   function missed(e){
     var t=e.target;
-    if(t&&t.tagName==='SCRIPT'&&!t.hasAttribute('data-optional'))report(t.src.split('/').pop().split('?')[0]+' を取得できませんでした。');
-    else if(e.filename&&e.filename.indexOf('/yunagi/')>=0)report(e.filename.split('/').pop().split('?')[0]+' の起動に失敗しました。')
+    if(t&&t.tagName==='SCRIPT'&&!t.hasAttribute('data-optional'))report(t.src.split('/').pop().split('?')[0]+' を取得できませんでした');
+    else if(e.filename&&e.filename.indexOf('/yunagi/')>=0)report(e.filename.split('/').pop().split('?')[0]+' の起動に失敗しました')
   }
   window.addEventListener('error',missed,true);
   window.madoBoot={progress:progress,fail:report,finish:function(){
     done=true;clearTimeout(deadline);window.removeEventListener('error',missed,true);
     document.getElementById("cover").classList.add("complete");panel.hidden=true;panel.style.display='none'
   }};
-  progress('読み込み中','ゲームの準備に時間がかかっています。')
+  progress('読み込み中','ゲームの準備に時間がかかっています')
 })();
 </script>
 
-<script defer src="yunagi/sound.js?v=11294678a07a053"></script>
-<script defer src="yunagi/rooms.js?v=11296c03f5ff4c3"></script>
-<script defer src="yunagi/supper.js?v=112792123717847"></script>
-<script defer src="yunagi/mirror.js?v=1120ee94e3d0728"></script>
-<script defer src="yunagi/veil.js?v=112e8798d177d02"></script>
-<script defer src="yunagi/uniform.js?v=1121c5f313fa18f"></script>
-<script defer src="yunagi/hunter.js?v=112f54b0f2f896f"></script>
-<script defer src="yunagi/hallway.js?v=112bfa869159257"></script>
-<script defer src="yunagi/pocket.js?v=112cdf48198f429"></script>
-<script defer src="yunagi/atelier.js?v=112af244e731ed2"></script>
-<script defer src="yunagi/finale.js?v=112399f0e1a4c90"></script>
-<script defer src="yunagi/story.js?v=1127a0296f4b53f"></script>
-<script defer src="yunagi/venom.js?v=112906632fa5bce"></script>
-<script defer src="yunagi/thresholds.js?v=112692e71d2da77"></script>
-<script defer src="yunagi/window-art.js?v=112ad096025121a"></script>
-<script defer src="yunagi/eclipse.js?v=112746038a6e393"></script>
-<script defer src="yunagi/watcher.js?v=1127e8ed8f4eac7"></script>
-<script defer src="yunagi/playroom.js?v=112b27ca83b5344"></script>
-<script defer src="yunagi/sunset.js?v=112c3c5cefce5ee"></script>
-<script defer src="yunagi/paint.js?v=112990f945bd817"></script>
-<script defer src="yunagi/star26.js?v=112560c74c5b550"></script>
-<script defer src="yunagi/moon26.js?v=112681a42e74c0f"></script>
-<script defer src="yunagi/sun26.js?v=112b815c4b1dd66"></script>
-<script defer src="yunagi/peril26.js?v=112ac40cc637f55"></script>
-<script defer src="yunagi/fourth.js?v=1126319793d49bc"></script>
-<script defer src="yunagi/inside.js?v=11230c4d35484af"></script>
-<script defer src="yunagi/kan-serifu.js?v=1127713cee3ee1e"></script>
-<script defer src="yunagi/field.js?v=1127cc1c7834769"></script>
-<script defer src="yunagi/serifu.js?v=11259e58a1f0d70"></script>
-<script defer src="yunagi/title.js?v=112dc4882641c4d"></script>
-<script defer src="yunagi/walk.js?v=112ff9faf7a2610"></script>
-<script defer src="yunagi/stage.js?v=112378b797bdc2a"></script>
-<script defer src="yunagi/game.js?v=112e79a0db91330"></script>
+<script defer src="yunagi/sound.js?v=10r94678a07a053"></script>
+<script defer src="yunagi/rooms.js?v=10rf66a55bee843"></script>
+<script defer src="yunagi/supper.js?v=10r3379e21d0f45"></script>
+<script defer src="yunagi/mirror.js?v=10r0ee94e3d0728"></script>
+<script defer src="yunagi/veil.js?v=10re8798d177d02"></script>
+<script defer src="yunagi/uniform.js?v=10r1c5f313fa18f"></script>
+<script defer src="yunagi/hunter.js?v=10rf54b0f2f896f"></script>
+<script defer src="yunagi/hallway.js?v=10rff10a1c0abf9"></script>
+<script defer src="yunagi/pocket.js?v=10r427dd2469f8c"></script>
+<script defer src="yunagi/atelier.js?v=10raf244e731ed2"></script>
+<script defer src="yunagi/finale.js?v=10rac1168eec703"></script>
+<script defer src="yunagi/story.js?v=10r9e2932e3e4ea"></script>
+<script defer src="yunagi/venom.js?v=10r906632fa5bce"></script>
+<script defer src="yunagi/thresholds.js?v=10r692e71d2da77"></script>
+<script defer src="yunagi/window-art.js?v=10rad096025121a"></script>
+<script defer src="yunagi/eclipse.js?v=10r746038a6e393"></script>
+<script defer src="yunagi/watcher.js?v=10r7e8ed8f4eac7"></script>
+<script defer src="yunagi/playroom.js?v=10rb27ca83b5344"></script>
+<script defer src="yunagi/sunset.js?v=10rc3c5cefce5ee"></script>
+<script defer src="yunagi/paint.js?v=10r0298e3969537"></script>
+<script defer src="yunagi/star26.js?v=10r560c74c5b550"></script>
+<script defer src="yunagi/moon26.js?v=10r681a42e74c0f"></script>
+<script defer src="yunagi/sun26.js?v=10rb815c4b1dd66"></script>
+<script defer src="yunagi/peril26.js?v=10rcaac4652c4f1"></script>
+<script defer src="yunagi/fourth.js?v=10r132d70a94050"></script>
+<script defer src="yunagi/inside.js?v=10re1878856bf22"></script>
+<script defer src="yunagi/kan-serifu.js?v=10rd21861191053"></script>
+<script defer src="yunagi/field.js?v=10r7cc1c7834769"></script>
+<script defer src="yunagi/serifu.js?v=10r16cd41d8740e"></script>
+<script defer src="yunagi/title.js?v=10rdc4882641c4d"></script>
+<script defer src="yunagi/walk.js?v=10r84bded84c5c3"></script>
+<script defer src="yunagi/stage.js?v=10r45c620d3879c"></script>
+<script defer src="yunagi/game.js?v=10r3e7826d288cb"></script>
 </body></html>

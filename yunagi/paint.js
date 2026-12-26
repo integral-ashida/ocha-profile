@@ -31,8 +31,9 @@ const Afterlight=(()=>{
     ['.....o...','...o.r.o.','o..r.r.r.','.r.r.r.r.','.rrrrrrr.','..rrdrr.o','..r.drrr.','..rrrdr..','...drr...','...dr....']
  ];
  function cross(g,img,s,t){
-   if(!s.dusk.prints27)return;
-   const at=s.wall28,coords=[[124,228],[145,219],[168,232]];
+   const east=s.room==='east';
+   if(!(east?s.dusk.taps46:s.dusk.prints27))return;
+   const at=east?s.portrait46:s.wall28,coords=east?[[578,51],[592,40],[605,55]]:[[124,228],[145,219],[168,232]];
    const {dot,box}=WindowArt.pen(g);
    for(let i=0;i<3;i++){
      if(at&&i>=at.n)break;

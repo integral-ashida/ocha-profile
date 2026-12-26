@@ -177,7 +177,71 @@ const SupperArt=(()=>{
    '..KKKKKK......'
  ];
  // 座面と背もたれの間に影、真鍮の鋲。空席のときも椅子はそのまま残す。
- function chair(b,x,y,id,back,pleased){
+ // 横顔を一拍だけ挟む。耳の根元は動かさず先をしならせる。
+ function glance47(elapsed){
+   if(elapsed<0)return 0;
+   if(elapsed<.024)return 1;
+   if(elapsed<.056)return 2;
+   if(elapsed<.098)return 3;
+   if(elapsed<.128)return 4;
+   if(elapsed<.162)return 2;
+   if(elapsed<.203)return 5;
+   return 2
+ }
+ const bunnySide47=[
+    '.....KK..KK....',
+    '....KwlKKlmK...',
+    '....KwlmKlmK...',
+    '....KllmKllK...',
+    '.....KllmlmK...',
+    '....KllwwlllK..',
+    '...KllwlllllmK.',
+    '..KllwlllklllK.',
+    '..KmlllllklmllK',
+    '..KmmllllqqllnK',
+    '...KammmmmmmmK.',
+    '....KbrppprbK..'
+ ];
+ function turned47(b,x,y,pose){
+   const {sprite,rect,dot,span}=b;
+   if(pose===6){
+     sprite(x,y-19,rabbit,[
+        '...KK.......KK.',
+        '..KwlK.....KlK.',
+        '..KwlmK...KmwK.',
+        '..KllmK..KmlK..',
+        '...KmlKKKlmK...',
+        ...dolls[1].back.slice(5)
+     ]);
+     return
+   }
+   if(pose===1){
+     sprite(x,y-19,rabbit,[...bunnySide47,...dolls[1].back.slice(12)]);
+     return
+   }
+   // 座面に残る縫い目としっぽ。頬を右に寄せて中央の出口を見る。
+   const rows=dolls[1].front.slice(5,11);
+   rows[2]='.KllllklllkllK.';rows[3]='.KmlllklllkllK.';
+   rows[4]='.KmqqlllnlqqmK.';
+   sprite(x,y-19,rabbit,[...Array(5).fill(''),...rows,'...KbrppprbK...',...dolls[1].back.slice(12)]);
+   const spread=pose===3||pose===5;
+   for(const side of [-1,1]){
+      const bent=side===1&&spread||side===-1&&pose===5;
+      const soft=side===1&&pose===4||side===-1&&pose===3;
+      const ear=bent?
+         ['.....KKK','...KKllK','..KleeK.','.KlemK..','KllmK...']:
+         soft?['...KK..','..KllK.','.KlelK.','.KlemK.','KllmK..']:
+              ['..KK..','.KllK.','.KlelK','.KlelK','KllmK.'];
+      for(let i=0;i<ear.length;i++){
+        for(let j=0;j<ear[i].length;j++){
+          const c=rabbit[ear[i][j]];
+          if(c)dot(x+side*(1+j),y-28+i,c)
+        }
+      }
+   }
+   span(x,y-24,-1,1,rabbit.K);
+ }
+ function chair(b,x,y,id,back,pleased,glance){
    const {rect,dot,span,sprite}=b;
    const edge='#1b1019',mahogany='#643729',gloss='#ac7141',velvet='#521e31';
    for(let i=0;i<5;i++)rect(x-9-i,y-10,20+i*2,9+i,'#0a071925');
@@ -211,7 +275,8 @@ const SupperArt=(()=>{
      span(x,y-11,-7,7,'#240f20ab');span(x,y-10,-5,6,'#240f2084');
      const flip=a=>a.map(row=>Array.from(row).reverse().join(''));
      if(id===2)sprite(x+(back?-6:6),y-18,squirrel,back?flip(tail):tail);
-     sprite(x+(id===2?(back?2:-2):0),y-10-Math.ceil(rows.length/2),animal.ink,back&&id===0?flip(rows):rows)
+     if(glance)turned47(b,x,y,glance);
+     else sprite(x+(id===2?(back?2:-2):0),y-10-Math.ceil(rows.length/2),animal.ink,back&&id===0?flip(rows):rows)
      if(id===2&&!back&&!pleased){
        sprite(x+2,y-13,squirrel,curled);
        span(x,y-15,-5,-3,squirrel.q);span(x,y-15,0,2,squirrel.q)
@@ -397,13 +462,15 @@ const SupperArt=(()=>{
    const source=images.littleKey;
    let cache=layers.get(source);
    if(!cache){cache=new Map();layers.set(source,cache)}
-   const stamp=[idx,id,back,gone].join('/');
+   const glance=back&&id===1&&d.key&&!d.mealReturns&&!d.dawn27?
+      (s.rabbitAt47!=null?glance47(t-s.rabbitAt47):s.mode==='play'&&s.rabbitNear47?6:0):0;
+   const stamp=[idx,id,back,gone,glance].join('/');
    let c=cache.get(stamp);
    if(!c){
      c=g.canvas.ownerDocument?.createElement('canvas')||new g.canvas.constructor(52,72);
      c.width=52;c.height=72;
      const b=tools(c.getContext('2d'));
-     chair(b,26,31,id,back,id===[1,2,0][idx]);
+     chair(b,26,31,id,back,id===[1,2,0][idx],glance);
      table(b,26,68,idx,gone);
      cache.set(stamp,c)
    }
@@ -411,9 +478,9 @@ const SupperArt=(()=>{
    // 一瞬だけ入口をうかがって、明莉が近づく前に引っ込む。
    if(gone&&idx===0&&d.mealReturns===1&&s.mealPeekAt!=null){
      const elapsed=t-s.mealPeekAt;
-     if(elapsed>=0&&elapsed<1.48){
-       const peek=Math.max(0,Math.min(1,(1.48-elapsed)/.17));
-       const top=o.y-66-Math.round(7*peek);
+     if(elapsed>=0&&elapsed<2.13){
+       const peek=Math.max(0,Math.min(1,(2.13-elapsed)/.19));
+       const top=o.y-66-Math.round(9*peek);
        const flick=elapsed>.70&&elapsed<.82?1:0;
        const b=tools(g);
        b.sprite(o.x-3-flick,top+4+flick,rabbit,ears[0]);

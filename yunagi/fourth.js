@@ -1,7 +1,7 @@
 'use strict';
 // 四階の記憶。序章で立ち止まったベンチの先を、窓に残った側から見る。
 // t はこのカットの冒頭からの秒数。ロードや再生中断の後にも同じ絵を返す。
-const MORNING_LENGTH=11.28;
+const MORNING_LENGTH=9.94;
 const morning26=(()=>{
   const W=416,H=312,cache=new WeakMap();
   const round=Math.round,sin=Math.sin,cos=Math.cos;
@@ -95,49 +95,7 @@ const morning26=(()=>{
     edges.addColorStop(0,'#06051400');edges.addColorStop(.6,'#03030d3f');edges.addColorStop(1,'#030209ef');
     d(edges,0,0,W,H)
   }
-  // 曇りは窓ガラスの座標系で描き、庭と同じ寄り・振動を最後に一度だけ掛ける。
-  // 紗名が振り向き終えてから室内側のガラスが曇る。水滴はガラスに固定。
-  function breath45(create){
-    const x=102,y=116,w=210,h=138,N=w*h;
-    const pane=create(w,h),g=pane.getContext('2d'),fog=g.createImageData(w,h);
-    const density=new Uint8Array(N),arrival=new Float32Array(N);
-    let seed=1487;
-    const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216;
-    const grains=Float32Array.from({length:64*64},()=>noise()-.5);
-    const cell=(x,y)=>grains[(y&63)*64+(x&63)];
-    function n(x,y){
-      const i=x|0,j=y|0,u=ease(x,i,i+1),v=ease(y,j,j+1);
-      return (cell(i,j)*(1-u)+cell(i+1,j)*u)*(1-v)+(cell(i,j+1)*(1-u)+cell(i+1,j+1)*u)*v
-    }
-    const drops=[];
-    for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k++){
-      const a=n(i*.049,j*.049),b=n(i*.12,j*.12),q=a+.53*b+.24*n(i*.27,j*.27);
-      const u=(i-111+.14*(j-60)+8*q)/96,v=(j-59+5*b)/(j<59?56:72);
-      const r=Math.hypot(u,v)+.13*q,dust=noise()-.5;
-      const thick=(1-ease(r,.13,1.04))*(.71+.16*q+.2*dust);
-      const light=157+24*q+22*dust;
-      fog.data[4*k]=light-18;fog.data[4*k+1]=light+5;fog.data[4*k+2]=light+13;
-      density[k]=Math.max(0,Math.round(thick*239));
-      arrival[k]=8.92+.80*Math.pow(Math.max(0,r),1.56)+.09*q+.083*dust;
-      if(thick>.23&&noise()<.005)drops.push([i,j,arrival[k]+.46+.52*noise()])
-    }
-    return (ctx,t)=>{
-      if(t<8.78)return;
-      for(let i=0;i<N;i++){
-        const age=t-arrival[i];
-        fog.data[i*4+3]=density[i]*ease(age,0,.44)*(1-.48*ease(age,.69,2.67))
-      }
-      g.putImageData(fog,0,0);
-      for(const [i,j,d] of drops){
-         if(t<d)continue;
-         g.globalAlpha=ease(t,d,d+.28)*.36;
-         g.fillStyle='#152938';g.fillRect(i,j,1,1);
-         g.fillStyle='#e8f8fa';g.fillRect(i,j+1,1,1)
-      }
-      g.globalAlpha=1;
-      ctx.drawImage(pane,x,y)
-    }
-  }
+  // 廊下から見える庭は固定し、庭の人物だけを動かす。
   function init(ctx,images){
     function create(w,h){
       if(typeof document==='undefined')return new ctx.canvas.constructor(w,h);
@@ -148,9 +106,7 @@ const morning26=(()=>{
     const surround=create(W,H);windowFrame(surround.getContext('2d'));
     const light=g.createRadialGradient(176,56,12,168,48,181);
     light.addColorStop(0,'#fff1a53b');light.addColorStop(1,'#ffe8b100');
-    const breath=breath45(create);
-    const frame=create(W,H),view=frame.getContext('2d');
-    view.imageSmoothingEnabled=g.imageSmoothingEnabled=false;
+    g.imageSmoothingEnabled=false;
     const chill=g.createLinearGradient(0,0,0,265);
     chill.addColorStop(0,'#0706209c');chill.addColorStop(.45,'#0e153339');
     chill.addColorStop(.78,'#081726aa');chill.addColorStop(1,'#0d1122b0');
@@ -179,24 +135,12 @@ const morning26=(()=>{
          g.fillStyle=falloff;g.fillRect(0,0,W,H);
          g.globalAlpha=1
       }
-      breath(g,t);
       g.drawImage(surround,0,0);
 
-      // 内側の埃。窓をたたく瞬間は、窓全体が一度だけ小さくきしむ。
+      // 窓枠と画角を動かさずに待つ。紗名だけがこちらを見る。
       for(let i=0;i<27;i++){
         g.fillStyle='rgba(234,219,176,'+(.21+.18*cos(t*1.6+12*i))+')';
         g.fillRect(round((i*173+13+6*t)%416),round((i*97+2.5*t+6*sin(i+t))%312),1,1)
-      }
-      let dx=0,dy=0,dw=W,dh=H;
-      if(t>7.91){
-        const j=t-7.92;
-        const kick=j<0?0:round(2.4*cos(51*j)*Math.exp(-j*16));
-        const z=1+.14*ease(t,7.91,10.88);
-        const x=round(204*(1-z)),v=round(145*(1-z));
-        view.drawImage(canvas,0,0);
-        g.fillStyle='#04040b';g.fillRect(0,0,W,H);
-        dx=x+kick;dy=v-kick;dw=round(W*z);dh=round(H*z);
-        g.drawImage(frame,dx,dy,dw,dh)
       }
       if(t>MORNING_LENGTH-.32){
         g.globalAlpha=ease(t,MORNING_LENGTH-.32,MORNING_LENGTH);
@@ -534,7 +478,7 @@ const Fourth26=(()=>{
     }
     if(m.key==='court'&&!s.dusk.rescued&&s.dusk.caseOpen)halo(216,69,30,'#ffc08c56');
     if(m.key==='arch26'){
-       // 狭い柱で一瞬だけ視界を遮る。二人が離れたままだと、髪留めが反対側へ移る。
+       // 髪留めをつけたほうが柱の脇の一枚に取り残される。
        const a=s.kids[0],b=s.kids[1],d=s.dusk;
        g.save();g.beginPath();g.rect(144,20,411,63);g.clip();
        for(const p of [a,b]){
@@ -544,13 +488,18 @@ const Fourth26=(()=>{
           const sheet=p===a?(d.changed&&d.dawn27?img.noPin26:img.akari):(d.returned?img.teru:img.bareTeru);
           // 柱から出ても、向こう側の明莉はついて来られない。こちらの子だけが先へ進む。
           const delay=stays?Math.max(0,t-(s.parted32??t-2)):0;
-          const X=stays?384+Math.min(13,delay*43):p.x,Y=stays?51:Math.max(38,Math.min(50,47-(p.y-118)*.16));
-          g.globalAlpha=stays?.53:.43;
-          g.drawImage(sheet||img.akari,(stays?1:col)*32,(stays?0:dir)*32,32,32,R(X)-16,R(Y),32,32);
-          if(stays&&delay>.35){
-             const y=R(Y+15+sin(Math.min(1.8,delay)*5)*2);
-             box(386,y,4,3,'#deaa86');line(387,y-2,387,y,'#f7ce9b');
-             dot(389,y-1,'#f1cc95');dot(389,y+3,'#fcdfbf')
+          const turn=stays&&d.found46?Math.min(1,Math.max(0,(t-(s.glassRun46??t-1))/.91)):0;
+          const X=stays?384+Math.min(13,delay*43)-turn*91:p.x,Y=stays?51:Math.max(38,Math.min(50,47-(p.y-118)*.16));
+          const stride=turn>0&&turn<1?[0,1,2,1][F(turn*12)%4]:1;
+          g.globalAlpha=stays?.64:.43;
+          g.drawImage(sheet||img.akari,(stays?stride:col)*32,(stays?(turn>0&&turn<1?1:0):dir)*32,32,32,R(X)-16,R(Y),32,32);
+          if(stays&&delay>.35&&!(turn>0&&turn<1)){
+             let h=R(X),dt=delay-.58;
+             const taps=(dt>=0&&dt<.48)?Math.sin(dt*2*Math.PI/.24):0;
+             const y=R(Y+15+taps*2);
+             box(h-10,y,4,3,'#deaa86');line(h-9,y-2,h-9,y,'#f7ce9b');
+             dot(h-8,y-1,'#f1cc95');dot(h-8,y+3,'#fcdfbf')
+             g.globalAlpha=.96;box(h-7,Y+7,4,1,'#d53835');box(h-6,Y+8,3,1,'#ff7350');
           }
        }
        g.restore();
@@ -2150,8 +2099,8 @@ const Letters33=(()=>{
       line(8,16,10,16,outline);dot(9,17,outline);dot(8,15,reverse);
     })
  }
- function icon(g,x,y){
-    g.save();g.imageSmoothingEnabled=false;g.drawImage(fold(g,false),x-13,y-15,26,29);g.restore()
+ function icon(g,x,y,white=false){
+    g.save();g.imageSmoothingEnabled=false;g.drawImage(fold(g,white),x-13,y-15,26,29);g.restore()
  }
  function paper(g,o,s,t){
     const {x,y}=o,{oval,box,dot,line,halo}=pen(g);
@@ -2162,7 +2111,7 @@ const Letters33=(()=>{
     box(x-9,y-11,19,5,ink);box(x-7,y-10,15,2,'#623931');line(x-5,y-9,x+4,y-9,'#a2694b');
     box(x-11,y-16,23,6,ink);box(x-10,y-15,21,4,'#815442');box(x-10,y-13,21,1,brass);
     box(x-9,y-15,19,2,'#b07b58');
-    if(s.dusk.rabbit33&&!s.dusk.letter33)return;
+    if(s.dusk.reply46||s.dusk.rabbit33&&!s.dusk.letter33)return;
     const a=s.fx?.kind==='take33'?s.fx.u:0,white=!!s.dusk.letter33;
     const Y=y-14-R(12*ease(a/.7)),X=x+R(3*a);
     halo(x,Y-5,19,white?'#ffd99634':'#ff69433c');
@@ -2390,7 +2339,7 @@ const Letters33=(()=>{
     }
     g.restore()
  }
- return {paper,icon,coat,portrait,board}
+ return {paper,icon,coat,portrait,board,fold}
 })();
 
 // のぞき窓の部屋。録画のラベルに描かれたリボンは、庭の女の子と同じ色。

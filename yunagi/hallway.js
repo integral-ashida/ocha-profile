@@ -7,6 +7,20 @@ const Hallway=(()=>{
  function side(g,img,s,t,o){drawCloset(g,img,s,t,o)}
  function door(g,img,s,t){
     // 寝室に入る人影は暗い敷居に一度重なって消える。他の扉を閉じ込め演出に使わない。
+    if(s.room==='upper'){
+      // カーテンに身を隠したあとで初めて向こうから戸が開く。
+      if(s.fx?.kind!=='curtainFall')return;
+      const k=ease(s.fx.u,.02,.055)*(1-ease(s.fx.u,.111,.169));
+      if(k>0){
+         // 戸の框は残し、戸板だけを奥へ開く。
+         const w=Math.round(34-27*k);
+         rect(g,311,28,34,67,'#070512');
+         g.drawImage(img.oakDoor,6,12,34,67,345-w,28,w,67);
+         rect(g,345-w,28,1,67,'#51343b');
+         rect(g,311,93,34-w,2,'#2a1e27')
+      }
+      return
+    }
     if(s.room!=='east'||s.fx?.kind!=='follow')return;
     const k=s.fx.door;
     if(k<=0)return;
@@ -146,12 +160,12 @@ const Hallway=(()=>{
  }
  function atCurtain(g,img,f,t){
     const u=f.u,c=f.cx;
-    if(u>=.052&&u<.763){
+    if(u>.042&&u<.763){
        const step=sat((u-.12)/.232),reach=ease(u,.620,.66);
-       const x=328-(328-c+39)*step+39*reach,y=102+31*ease(u,.055,.109)-25*ease(u,.673,.696);
-       g.save();g.globalAlpha=ease(u,.052,.085)*(1-ease(u,.725,.763));
-       if(u<.12)Hunter.girl(g,img,x,y,t,0,y-102);
-       else if(u<.352)Hunter.run(g,img,x,y,step*164,t,-1);
+       const x=328-(328-c+39)*step+39*reach,y=87+46*ease(u,.044,.119)-25*ease(u,.673,.696);
+       g.save();g.globalAlpha=ease(u,.042,.068)*(1-ease(u,.725,.763));
+       if(u<.12)Hunter.girl(g,img,x,y,t,0,y-87);
+       else if(u<.352)Hunter.run(g,img,x,y,46+step*(328-c+39),t,-1);
        else if(u<.504)Hunter.girl(g,img,x,y,t,0);
        else if(u<.663)Hunter.girl(g,img,x,y,t,2,reach*39);
        else Hunter.girl(g,img,x,y,t,3);
@@ -204,8 +218,9 @@ const Hallway=(()=>{
    }
    if(s.room==='east'){
       if(['press','slam'].includes(f?.kind))Hunter.trace(g,img,s,t);
-      if(s.chase){
-         const h=s.chase;
+      Afterlight.cross(g,img,s,t);
+      if(s.chase||f?.kind==='turn46'){
+         const h=s.chase||f.hunter;
          if(!h.stride)Hunter.girl(g,img,h.x,h.y,t);
          else Hunter.girl(g,img,h.x,h.y,t,h.facing??1,h.stride)
       }
@@ -216,15 +231,7 @@ const Hallway=(()=>{
    if(f?.kind==='hide')drawCloset(g,img,s,t,closet,true);
    if(f?.kind==='gone')return depart(g,img,s,t);
    if(f?.kind==='letIn')return opened(g,img,s,t);
-   if(s.searching){
-      const q=sat(s.searching.time/s.searching.limit);
-      if(q>.77){
-         const k=ease(q,.77,1);g.save();g.globalAlpha=ease(k,0,.23);
-         Hunter.girl(g,img,328,95+26*k,t,0,k*26);
-         g.restore()
-      }
-      shade(g,t,.45+.45*q)
-   }
+   if(s.searching)shade(g,t,.45-.22*ease(s.searching.time,0,.5))
  }
  return {side,floor,door,curtain,cover:()=>1}
 })();

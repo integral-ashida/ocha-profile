@@ -294,8 +294,8 @@ function interior(images,create,person){
       let q=g.createRadialGradient(center,a.y-37,61,center,a.y-37,269);
       q.addColorStop(0,'#080a1c00');q.addColorStop(1,'#01051291');rect(g,x,y,W,H,q)
    }
-   if(s.chase||s.fx?.kind==='slam'){
-      g.save();g.globalAlpha=s.chase?1:s.fx.u;
+   if(s.chase||s.fx?.kind==='turn46'||s.fx?.kind==='slam'){
+      g.save();g.globalAlpha=s.fx?.kind==='slam'?s.fx.u:1;
       const radius=202+5*Math.sin(t*6),q=g.createRadialGradient(a.x-15,a.y-18,40,a.x-15,a.y-18,radius);
       q.addColorStop(0,'#160d1a00');q.addColorStop(.72,'#1b0c242c');q.addColorStop(1,'#090518ab');
       rect(g,x,y,W,H,q);g.restore()
@@ -478,6 +478,53 @@ function interior(images,create,person){
    g.restore();
    if(lit)glow(g,126,78,20,'#ffd99459')
  }
+ // 窓際のローテーブル　片方の麦茶だけ少し多く残っている
+ function tea46(g,img,x,y,linked){
+   const c=WindowArt.tile(g,'tea46:'+linked,56,26,b=>{
+     const {box,dot,line,rand}=WindowArt.pen(b);
+     // 元の脚と天板の木目を残す
+     b.drawImage(img,0,4,56,22,0,4,56,22);
+     for(const i of [12,35])b.drawImage(img,22,4,9,9,i,4,9,9);
+     for(let j=0;j<20;j++)box(4+rand()*40,6+rand()*6,1+rand()*7,1,j%3?'#4f26141a':'#ffc77d22');
+     // グラスの底についた水の輪　指でなぞると一筋につながる
+     for(const [i,j] of [[17,10],[37,9]]){
+       box(i-4,j-2,9,5,'#52291d3c');
+       for(const d of [-1,1]){
+          box(i-3,j+2*d,7,1,'#5a291dbd');
+          dot(i+4*d,j+1,'#532622');dot(i+4*d,j-1,'#744022');
+          dot(i+5*d,j,'#4d271ed0')
+       }
+       box(i-3,j+1,3,1,'#e3af729c');dot(i+4,j,'#ffdc8e');
+       dot(i-5,j+1,'#d9a774');box(i+1,j+1,2,1,'#e7bb7d')
+     }
+     if(linked){
+        line(21,11,30,11,'#572e22');line(30,11,33,10,'#572e22');
+        box(23,10,5,1,'#e5b479a8');dot(32,10,'#e5b479')
+     }
+     function glass(x,y,depth){
+       box(x-4,y-1,9,3,'#381a1b99');box(x-3,y,4,1,'#af652e');
+       box(x+2,y-1,5,2,'#32181750');dot(x+6,y,'#df8e4a')
+       // 透けた木の色　飲み口　氷の浮いた琥珀色の液面
+       box(x-3,y-9,7,9,'#372632');box(x-2,y-10,5,11,'#3a2630');
+       box(x-2,y-9,5,8,'#9b8880');box(x-1,y-9,3,7,'#7e675a');
+       box(x-2,y-10,5,1,'#685855');box(x-1,y-10,3,1,'#efe0be');
+       dot(x-3,y-9,'#e3dbbb');dot(x+3,y-9,'#d3d1b6');
+       box(x-2,y-8,5,1,'#b4aaa1');box(x-2,y-8,2,1,'#edead4');
+       const top=y-depth;
+       box(x-2,top,5,depth-1,'#853b18');box(x-1,top+1,3,depth-2,'#672516');
+       box(x-1,top-1,3,1,'#ad5e27');box(x-2,top,5,1,'#df812a');
+       box(x-2,top-1,2,1,'#f8daa0');dot(x-1,top,'#f4ba63');
+       dot(x+1,top,'#ffb84e');dot(x+2,top-1,'#f1d8a0');
+       box(x-3,y-8,1,7,'#868181');box(x+3,y-8,1,7,'#635758');
+       box(x-3,y-7,1,2,'#fff2d8');dot(x-3,y-4,'#f7ac56');
+       dot(x+3,y-6,'#e5d3b2');box(x+2,y-3,1,2,'#c77428');
+       box(x-2,y-2,4,1,'#e8933d');box(x-2,y-1,5,1,'#aca498');
+       box(x-1,y,3,1,'#87705b');dot(x-2,y-1,'#fff5dc');dot(x+2,y-1,'#ecd6b7')
+     }
+     glass(15,10,6);glass(39,10,4)
+   });
+   g.drawImage(c,x,y)
+ }
  function render(g,s,t){
    if(s.fx?.kind==='return32'){
       // 通路そのものを再描画。見下ろすカット中にゲーム内の座標と履歴は変えない。
@@ -538,7 +585,7 @@ function interior(images,create,person){
    if(m.key==='lantern27')landing33(g,s);
    Moon26.under(g,images,s,t,m);
    Thresholds.under(g,images,s,t,m);
-   let personStack=s.fx?.kind==='caught31'&&s.fx.u>.37||s.fx?.kind==='poison'||['fifthMeal','crush26'].includes(s.fx?.kind)?[]:[...s.kids];
+   let personStack=s.fx?.kind==='caught31'&&s.fx.u>.37||s.fx?.kind==='poison'||s.fx?.kind==='fifthMeal'?[]:[...s.kids];
    if(m.key==='arch26'&&s.trace31?.echo)personStack.push(s.trace31.echo);
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
    const floorY=o=>o.stair||o.flat||o.id==='mirror'&&s.fx?.kind==='climb29'?0:o.y;
@@ -549,7 +596,7 @@ function interior(images,create,person){
        if(o.reflection31){Passage31.figure(g,images,o);continue}
        if(o.id===0&&((s.fx?.kind==='oil27'&&s.fx.u>.49)||(s.fx?.kind==='pinch27'&&s.fx.u>.516)))continue;
        if(o.id===0&&s.fx?.kind==='maw27')continue;
-       if(['lift43','reach43'].includes(s.fx?.kind))continue;
+       if(['lift43','reach43'].includes(s.fx?.kind)||s.fx?.kind==='try46'&&o.id===0)continue;
        if(o.id===0&&s.fx?.kind==='blackGlass27'&&s.fx.u>.385)continue;
        const held=m.key==='supper'&&s.dusk.pick!=null&&o.id===0;
        if(held&&o.dir==='up')SupperArt.hold(g,s,o);
@@ -586,7 +633,8 @@ function interior(images,create,person){
      const img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height-(o.lift||o.raise||0)+(o.flat?17:0);
      const seen=s.examined[m.key+'/'+o.id]||0;
      if(o.key==='stairs')rect(g,sx,0,img.width,sy,'#08070b');
-     if(o.id==='menuCard')SupperArt.card(g,o.x,50,!!s.dusk.gone,s);
+     if(o.id==='coffee')tea46(g,img,sx,sy,seen>=2);
+     else if(o.id==='menuCard')SupperArt.card(g,o.x,50,!!s.dusk.gone,s);
      else if(o.id==='uniform')NightDuty.draw(g,images,s,t,o);
      else if(o.key==='notebook'){Pocket.journal(g,o,t,s.cue?.id===o.id)}else if(m.shadow&&['shelf','sofa','pew','gram','chest','stool'].includes(o.key)){
        const ratio={shelf:.83,sofa:.79,pew:.72,gram:.74,chest:.79,stool:.78}[o.key];
@@ -603,7 +651,7 @@ function interior(images,create,person){
         rect(g,sx+18,sy+25,1,3,'#6d3126');
         rect(g,sx+17,sy+24,1,1,'#77482c')
      }
-     if(o.id==='sick'&&s.fx?.kind==='follow')Hallway.door(g,images,s,t);
+     if(o.id==='sick'&&s.fx?.kind==='follow'||o.id==='east'&&m.key==='upper')Hallway.door(g,images,s,t);
      
      if(m.shadow&&o.key==='oakDoor'){
         if(m.key==='orangery27')WinterGarden27.gate(g,s,t,o);
@@ -641,6 +689,15 @@ function interior(images,create,person){
          px(4,-34,8,2,'#705335');px(5,-32,6,1,'#493025');px(6,-35,4,1,'#4b3724');
          px(4,-34,4,1,'#c29258');px(8,-33,4,1,'#996d42')
        }
+     }
+     if(m.key==='foyer'&&o.key==='window'&&(s.dusk.sill46||s.fx?.kind==='sill46')){
+       const u=s.dusk.sill46?1:clamp((s.fx.u-.18)/.55,0,1);
+       const x=o.x-6,y=o.y-16;
+       g.save();g.globalAlpha=u;
+       glow(g,o.x,o.y-11,23,'#ffdb8f66');
+       rect(g,x-1,y+12,14,2,'#331c22');
+       g.drawImage(Letters33.fold(g,true),x+Math.round((1-u)*3),y+Math.round(14*(1-u)**2),12,13);
+       g.restore()
      }
      if(!m.shadow&&o.key==='wardrobe'&&!s.found&&!s.opened){
        g.drawImage(images.hem,o.x-6,o.y-15)
@@ -700,7 +757,6 @@ function interior(images,create,person){
       if(py>38)rect(g,px,py,1,1,'#ffedb650')
    }
    if(m.floor>=3)for(const v of [Star26,Sun26,Moon26,Fourth26]){g.save();v.over(g,images,s,t,m,x,y);g.restore()}
-   g.save();Peril26.over(g,images,s,t,m,x,y);g.restore();
    if(s.fx?.kind==='fifthMeal')SupperArt.fifth(g,images,s);
    if(s.fx?.kind==='poison')Venom.paint(g,images,s,t);
    if(m.key==='rose')Gallery29.over(g,s,t,m);
@@ -1088,15 +1144,20 @@ const Attic43=(()=>{
     function cap(x,y,r=3){
        g.drawImage(img.teru,32,r*32,32,18,x-16,y-31,32,18)
     }
-    if(f.kind==='reach43'){
-       const k=band(.11,.60,.91,1.45),dy=R(k*2),x=267,y=112;
-       oval(x,y,8,2,'#0e061672');
-       if(!k){figure(g,img.akari,x,y,3);return}
-       skirt(x,y,0,0);
-       const py=y-dy,tx=262-R(5*k),ty=py-9-R(14*k);
+    if(f.kind==='reach43'||f.kind==='try46'){
+       const jump=f.kind==='try46',x=270,y=106;
+       // 軽く膝を曲げる　空中では足が伸び　着地で少し沈む
+       const bend=jump?band(.08,.29,.32,.48)+band(.78,.94,.99,1.32):0;
+       const flight=jump?Math.max(0,1-((u-.658)/.214)**2):0;
+       const k=jump?band(.28,.55,.72,1.11):band(.11,.60,.91,1.45);
+       const toes=y-R(7*flight),py=toes-R(2*k)+R(3*bend);
+       oval(x,y,8-R(2*flight),2,'#0e061672');
+       if(!k&&!bend){figure(g,img.akari,x,y,3);return}
+       skirt(x,toes,.62*bend,0);
+       const tx=x-6-R(3*k),ty=py-9-R(15*k);
        box(x-3,py-13,6,3,ivory);
-       limb(x-5,py-12,x-8-R(2*k),py-10-R(7*k),tx,ty);
-       limb(x+4,py-12,x+5,py-10,x+6+R(2*k),py-9);
+       limb(x-5,py-12,x-7-R(3*k),py-10-R(7*k),tx,ty);
+       limb(x+4,py-12,x+5+R(3*flight),py-10,x+6+R(2*k+3*flight),py-9);
        sleeve(x+5,py-12,1,false);sleeve(x-5,py-12,-1,false);
        hair(x,py);grasp(tx,ty,-1);
        return
@@ -1203,7 +1264,7 @@ const Attic43=(()=>{
  }
  function finish(g,img,s,t,m){
     if(m.key==='loft26'){
-        if(s.fx?.kind==='reach43'||s.fx?.kind==='lift43')reach(g,img,s,t);
+        if(['reach43','try46','lift43'].includes(s.fx?.kind))reach(g,img,s,t);
     }
     if(m.key==='watchRoom26'){
        const {dot,halo}=pen(g);

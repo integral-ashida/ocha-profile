@@ -167,7 +167,7 @@ const Pocket=(()=>{
    })
  };
  function icon(g,id,x,y){
-    if(id==='rabbit33'){Letters33.icon(g,x,y);return}
+    if(id==='rabbit33'||id==='reply46'){Letters33.icon(g,x,y,id==='reply46');return}
     if(ToyRoom.icon(g,id,x,y,32))return;
     const tiles=art[id];if(!tiles)return;
     for(const [a,b,w,c] of tiles){g.fillStyle=c;g.fillRect(x+a,y+b,w,1)}
