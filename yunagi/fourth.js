@@ -492,15 +492,12 @@ const Fourth26=(()=>{
           const X=stays?384+Math.min(13,delay*43)-turn*91:p.x,Y=stays?51:Math.max(38,Math.min(50,47-(p.y-118)*.16));
           const stride=turn>0&&turn<1?[0,1,2,1][F(turn*12)%4]:1;
           g.globalAlpha=stays?.64:.43;
-          g.drawImage(sheet||img.akari,(stays?stride:col)*32,(stays?(turn>0&&turn<1?1:0):dir)*32,32,32,R(X)-16,R(Y),32,32);
           if(stays&&delay>.35&&!(turn>0&&turn<1)){
-             let h=R(X),dt=delay-.58;
-             const taps=(dt>=0&&dt<.48)?Math.sin(dt*2*Math.PI/.24):0;
-             const y=R(Y+15+taps*2);
-             box(h-10,y,4,3,'#deaa86');line(h-9,y-2,h-9,y,'#f7ce9b');
-             dot(h-8,y-1,'#f1cc95');dot(h-8,y+3,'#fcdfbf')
-             g.globalAlpha=.96;box(h-7,Y+7,4,1,'#d53835');box(h-6,Y+8,3,1,'#ff7350');
-          }
+             const dt=delay-.35;
+             const frame=dt<.18?[1,2,3,9][Math.floor(dt/.045)]:
+                 (dt<.28||dt>.42&&dt<.53)?10:9;
+             Behind48.gesture(g,img,R(X),R(Y)+31,frame,true)
+          }else g.drawImage(sheet||img.akari,(stays?stride:col)*32,(stays?(turn>0&&turn<1?1:0):dir)*32,32,32,R(X)-16,R(Y),32,32);
        }
        g.restore();
        g.globalAlpha=1;
@@ -1875,7 +1872,7 @@ const Passage31=(()=>{
      box(k-1,j-1,3,3,c2+'5c')
    }
  }
- function court(g){
+ function court(g,railing){
    const {box,line,rand,dot,disc,gradient,halo,fill,oval}=pen(g);
    // 視線の抜け。階下の扇形の色窓を、ひとつ上の階から小さくのぞく。
    box(114,184,148,60,'#110e1b');box(114,184,148,60,gradient(114,188,114,242,['#130f1b','#282037','#20152b']));
@@ -1893,7 +1890,7 @@ const Passage31=(()=>{
    for(let X of [112,255]){
      box(X,180,10,66,'#100d20');box(X+1,181,3,65,'#5a3c3c');box(X,181,1,65,'#926348')
    }
-   rail(g,114,262,184);
+   railing(114,262,184,rail);
    // 階段から来て左手奥に、子供の遊んだ道筋が残る。
    runner(g,30,153,42,139,'#243342','#7a6250');
 
@@ -1912,10 +1909,10 @@ const Passage31=(()=>{
    box(x-36,90,73,6,'#1b111a');box(x-35,90,71,1,'#ac6150');
    halo(396,71,92,'#f679472b');
  }
- function room(g,img,m,a){
+ function room(g,img,m,a,railing){
    g.save();g.imageSmoothingEnabled=false;
    const {box,gradient,halo,line,dot,fill,rand}=pen(g);
-   if(m.key==='court'){court(g);g.restore();return}
+   if(m.key==='court'){court(g,railing);g.restore();return}
    runner(g,42,116,83,243,'#4d2030','#875438');
    // 西廊下の腰壁の細い明かり。窓の反対側は黒い板張り。
    for(let i=0;i<3;i++){

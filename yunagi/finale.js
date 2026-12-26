@@ -139,7 +139,7 @@ const Finale=(()=>{
    const portrait=make(143,120);
    function drawChild(g){
      const {line:l,dot:d,poly:p}=tools(g);
-     const ink='#130f1c',lock='#271824',front='#412229',lit='#7d4030',rim='#c97744';
+     const ink='#190f1b',lock='#402426',front='#5a3029',lit='#9f5432',rim='#c97744';
      // 後ろ髪
      p(ink,[35,89,38,83,37,70,39,61,44,55,50,52,59,51,66,54,72,59,76,67,77,81,80,88,84,89,81,92,77,92,79,96,71,100,43,99,34,96,36,92,32,92]);
      p(lock,[38,88,41,79,41,70,51,55,63,54,73,62,75,76,77,85,80,91,73,90,75,96,53,91,40,96,36,94,43,89]);
@@ -176,11 +176,13 @@ const Finale=(()=>{
      l('#211320',[46,87,47,92,46,94,43,95]);
      l('#724133',[43,75,47,70,50,69,54,65]);
      l('#643124',[54,73,58,71,61,68]);
-     // 留め具。赤はここだけ。
-     l('#2c1422',[42,66,44,69,48,70],4);
-     l('#b82422',[42,66,44,69,49,70],3);
-     l('#fc4932',[42,65,44,68,49,69],2);
-     d('#ffd191',46,68,2);
+     // 耳の下に残る外はねとブラウスの丸い襟。髪留めは前髪に埋もれる大きさに留める。
+     p('#482327',[44,82,46,89,43,96,39,99,35,97,39,96,36,94,42,93]);
+     l('#8e4d35',[41,83,43,90,41,93,38,95]);l('#ae5c36',[71,92,75,96,80,95]);
+     l('#4b2529',[43,66,47,68],3);l('#b8372b',[43,66,47,68],2);d('#ed8254',44,66,2);
+     p('#d5b38c',[48,96,52,94,57,99,53,101,51,100]);
+     p('#d8af87',[58,99,63,94,67,96,64,101,61,101]);
+     for(const y of [105,111]){d('#714344',59,y,2,2);d('#f1ca95',59,y)}
    }
    drawChild(portrait);
    function swipe(t){
@@ -194,7 +196,7 @@ const Finale=(()=>{
      const count=Math.floor(64*sat((t-3.37)/1.16));
      if(count===lastStroke)return;
      lastStroke=count;
-     g.clearRect(0,0,143,120);g.drawImage(mist.canvas,0,0);
+     g.clearRect(0,0,143,120);g.save();g.globalAlpha=.92;g.drawImage(mist.canvas,0,0);g.restore();
      const {oval:o}=tools(g);
      if(!count)return;
      g.save();g.globalCompositeOperation='destination-out';
@@ -221,9 +223,9 @@ const Finale=(()=>{
      p(ink,[x-5,y+4,x+4,y+3,ax+5,ay,80,113,72,114,ax-5,ay+2]);
      p(shade,[x-3,y+3,x+3,y+3,ax+4,ay,78,112,73,113,ax-4,ay]);
      p(pink,[x+1,y+6,x+3,y+5,ax+4,ay,78,112,75,113,ax,ay]);
-     g.save();g.translate(x,y);g.scale(-1,1);
+     g.save();g.translate(x,y);
      p(ink,[-5,-2,4,-3,5,2,3,7,-2,8,-5,4]);
-     for(const [u,v,w,z] of [[-4,1,-5,-4],[-2,0,-3,-7],[0,-1,0,-8],[2,0,4,-6],[3,3,7,-1]]){
+     for(const [u,v,w,z] of [[-4,1,-5,-4],[-2,0,-3,-6],[0,-1,0,-7],[2,0,2,-6],[3,3,6,0]]){
        const finger=[u,v,w,z+tap];
        l(ink,finger,3);l('#a15f4d',finger,2);d('#e19a6f',w,z+tap,1,2)
      }
@@ -239,10 +241,12 @@ const Finale=(()=>{
      const {line:l,dot:d}=tools(pane);
      for(let x of [51,62]){
        const a=x+slide,b=78+rise;
-       l('#58252b',[a-2,b-3,a+1,b-4]);
-       d('#2e1823',a-2,b,5);
-       d('#1b111d',a-1,b,3,5);
-       d('#281623',a-1,b+4,3);d('#f7c28f',a,b+1);
+       const q=t<5.85?1:0;
+       l('#6e3534',[a-2,b-2,a+1,b-3]);
+       if(t>4.92&&t<5.09){l('#50232a',[a-2,b+2,a+1,b+2]);continue}
+       d('#3c1d23',a-2,b,4);
+       d('#291b21',a-1+q,b,2,5);d('#542830',a+q,b+4);
+       d('#fad199',a-1+q,b+1);d('#e7a262',a+1,b+5);
      }
      hand(pane,t);
      glass(breath,t);
@@ -356,23 +360,6 @@ const Finale=(()=>{
      }
    }
    // 鏡の外へ出たほうには髪留めがない。通常の歩行シートは上書きしない。
-   let substitute;
-   function cast(bad){
-     if(!bad)return baseArt;
-     if(!substitute||substitute.teru!==baseArt.teru){
-       const sheet=make(96,128);
-       sheet.drawImage(img.akari,0,0);
-       for(let i=0;i<3;i++){
-         const u=i*32,dy=i===1?0:1;
-         box(sheet,'#814935',u+10,7+dy,1,2);
-         box(sheet,'#94573f',u+11,8+dy);
-         box(sheet,'#8c523d',u+14,72+dy,3,1);
-         box(sheet,'#73432f',u+16,73+dy);
-       }
-       substitute={...baseArt,akari:sheet.canvas};
-     }
-     return substitute
-   }
    function path(t,bad){
      const kids=[];
      for(let id=0;id<2;id++){
@@ -387,12 +374,13 @@ const Finale=(()=>{
          ? !id||t<4.58?'down':t<4.86?'left':'up'
          : id?t<6.32?'down':'left':t<6.64?'down':'right';
        const p=child(id,y,side,dir,q>0&&q<1&&(!stop||t<4.45),y-269+(id?5:0));
+       if(bad&&id===0)p.noPin26=true;
        p.alpha=ease(t,start-.05,start+.12);kids.push(p)
      }
      const door=ease(t,.22,.64)-ease(t,1.36,1.79);
      const x=320+(kids[0].x+kids[1].x-640)*.42;
      const y=(kids[0].y+kids[1].y)/2-37*(1-ease(t,.45,3.55));
-     const camera=field({x,y},kids,door,t,cast(bad));
+     const camera=field({x,y},kids,door,t);
      treeLights(v,t,camera,true)
    }
    function bird(g,t,x,y){
@@ -412,16 +400,278 @@ const Finale=(()=>{
      }
      g.restore()
    }
+   // 同じ朝の道。照が立ち止まり、明莉が一歩前へ。母を呼ぶ声のほうへ弟が先に駆ける。
    function home(t){
-     const k=sat(t/3.26),arrive=ease(t,3.05,6.18);
-     const y=616+112*(1-(1-k)**1.5),z=y-6+12*ease(t,1.3,3.24);
-     const a=child(0,y,-11,'down',t<3.19,y-580);
-     const b=child(1,z,13,t>=3.24&&t<4.16?'left':'down',t<3.19,z-571);
-     const n=child(2,952-186*arrive,2+14*arrive,'up',t>=3.24&&t<6.14,186*arrive);
-     const kids=t>2.6?[a,b,n]:[a,b];
-     const camera=field({x:Field.path(y+16),y:y+8+17*ease(t,2,6)},kids,0,t);
+     const walk=616+112*(1-(1-sat(t/3.26))**1.5);
+     const arrive=(150*(1-(1-sat((t-2.22)/2.25))**1.23)+27*ease(t,4.62,5.63))/177;
+     const guard=ease(t,4.55,5.08),part=ease(t,6.92,7.67);
+     const run=Math.max(0,t-6.87)*107,follow=Math.max(0,t-8.18)*66,join=Math.max(0,t-8.7)*66;
+     const y=walk+15*guard+follow,z=walk-6+12*ease(t,1.3,3.24)+run;
+     const a=child(0,y,-11+13*guard-12*part,t>=7.32&&t<7.77?'left':'down',t<3.19||t>4.55&&t<5.08||follow>0,y-580);
+     const b=child(1,z,13+3*guard-11*ease(t,7.57,8.63),t>=3.24&&t<4.46?'left':'down',t<3.19||run>0,z-571);
+     const n=child(2,959-177*arrive+join,11-17*arrive-6*part+25*ease(t,7.72,8.19),
+         t<6.04?'up':t<6.21||t>7.72&&t<8.13?'right':t>=8.13&&t<8.55?'up':'down',
+         t>=2.22&&t<4.45||t>4.62&&t<5.61||t>7.72&&t<8.19||join>0,177*arrive+part*6+25*ease(t,7.72,8.19)+join);
+     const cy=walk+8+22*ease(t,2,4.45)+23*ease(t,6.91,9.6);
+     const camera=field({x:Field.path(cy+11),y:cy},[a,b,n],0,t);
      bird(v,t,Field.path(733)+83-camera.x,733-11-camera.y);
      treeLights(v,t,camera,true)
+   }
+   // 「お昼までには帰ってね」　朝、館に置いてあった麦茶はふたつ。家では三人分用意してある。
+   // 室内は原寸で一度描き、木漏れ日、レースの裾、風鈴の短冊だけを動かす。
+   let summer49;
+   function summerRoom49(hat){
+     const bg=make(W,H),table=make(W,H),light=make(W,H),veil=make(61,168),leaves=make(W,H);
+     let seed=4858;
+     const rnd=()=>((seed=1664525*seed+1013904223>>>0)/4294967296);
+     const ri=n=>Math.floor(n*rnd());
+     const grad=(g,x,y,X,Y,...a)=>{
+       const b=g.createLinearGradient(x,y,X,Y);
+       a.forEach((c,i)=>b.addColorStop(i/(a.length-1),c));return b
+     };
+     const {dot:d,poly:p,line:l,oval:o}=tools(bg);
+     function wood(g,x,y,w,h){
+        const {dot:d}=tools(g);
+        d(grad(g,x,y,x+w,y,'#482c27','#a86a3e','#76442e','#9a5c38','#472a27'),x,y,w,h);
+        for(let i=0;i<w*2;i++)d(i%3?'#451e152e':'#fff8ad27',x+ri(w),y+ri(h),1,4+ri(56));
+        d('#ffc97e97',x+w-2,y,1,h);d('#392126',x,y,1,h)
+     }
+     // 壁と腰板
+     d(grad(bg,10,114,106,25,'#866f59','#c4ad84','#fae6b2'),0,0,174,194);
+     for(let i=0;i<1975;i++)d(i%2?'#603d2512':'#fff1d32e',ri(135),ri(133),ri(3)+1,1);
+     p('#5d47373a',[0,0,108,0,0,81]);
+     p('#fff3bf98',[0,99,108,20,108,47,0,126]);
+     for(let i=0;i<13;i++)wood(bg,i*34,137,34,86);
+     d('#27192391',0,144,W,61);
+     d('#5a3529',0,129,134,13);d('#99603a',0,129,127,8);d('#dda55a',0,129,136,2);
+     for(let z of [-13,108])wood(bg,z,0,20,155);
+     // 掛け時計。文字は針の先に重ならない長短の目盛りにする。
+     const cx=56,cy=61;
+     for(const [r,c,dx,dy] of [[34,'#37232a5f',-4,6],[34,'#49322c',0,0],[33,'#956442',0,0],[32,'#764430',0,1],[30,'#392628',0,0],[29,'#b9966b',0,0],[27,'#fff2cd',0,1]]){
+         o(c,cx+dx,cy+dy,r,r)
+     }
+     const point=(t,n)=>[cx+R(n*S(t*PI/30)),cy-R(n*C(t*PI/30))];
+     for(let i=0;i<60;i++)l(i%5?'#927551':'#634433',[...point(i,i%5?23:20),...point(i,24)],i%15?1:2);
+     l('#4f3028',[...point(59.35,-2),...point(59.35,15)],2);l('#412424',[...point(53,-4),...point(53,21)],2);
+     o('#392725',cx,cy,2,2);d('#e5b074',cx,cy);
+     p('#fffbea46',[36,43,47,36,71,36,30,67,29,59]);l('#fcce85',[43,31,51,28,63,28,72,32]);
+     bg.save();bg.beginPath();bg.rect(127,0,289,149);bg.clip();
+     // 緑の向こうにだけ、積雲と家の屋根が見えている。
+     d(grad(bg,0,-2,0,141,'#69acc2','#a3dad6','#ffe9a0'),130,0,300,157);
+     for(let i=0;i<36;i++){
+       const x=170+ri(208),y=51-23*Math.exp(-((x-242)**2)/1400)+ri(12);
+       o('#fcf7d1c4',x,y,6+ri(20),4+ri(10))
+     }
+     p('#7caca0',[122,77,175,50,202,53,270,83,331,39,420,27,420,130,120,130]);
+     const clump=(g,x,y,w,h,pal,n)=>{
+       const {dot:b,oval:a}=tools(g);
+       for(let j=0;j<n;j++){
+         const q=rnd()*2*PI,r=Math.sqrt(rnd()),xx=R(x+w*r*C(q)),yy=R(y+h*r*S(q)),z=ri(6)+1;
+         const c=Math.floor(sat(.23-.26*S(q)*r+.51*rnd())*(pal.length-1));
+         a(pal[c],xx,yy,z+2,1+R(z*.57));
+         for(let k=0;k<8;k++)b(pal[Math.min(pal.length-1,c+(k<6?1:2))],xx+ri(2*z+4)-z-2,yy-ri(z+2),ri(4)+1,1+ri(2))
+       }
+     };
+     for(let x=146;x<448;x+=28)clump(bg,x,82+ri(27),43,29,['#45786c','#5a8f73','#7fbd7e','#a5cb75','#d4e491'],71);
+     p('#d89968',[201,126,201,93,238,74,299,97,299,131]);
+     p('#fff0b0',[216,126,216,95,240,77,264,95,264,130]);
+     p('#4c7177',[199,100,232,71,279,71,315,100,261,100,236,79,208,100]);
+     l('#739196',[202,98,233,71,281,71,312,98],2);
+     for(let i=0;i<5;i++)l('#b4cdc37a',[246+5*i,77+5*i,282+6*i,77+5*i]);
+     d('#617674',230,93,14,14);d('#eab578',236,93,2,14);
+     for(let i=0;i<3;i++)l('#345f6255',[129,59+i*4,239,67+i*4,314,63+i*4,415,54+i*4]);
+     for(let i=0;i<8;i++)clump(bg,140+44*i,144-ri(16),52,26,['#275451','#356554','#5a8740','#8ba747','#b2c85c','#dfdf82'],126);
+     // 奥の枝。葉脈に沿って小さい光を残す。
+     for(const j of [1,-1]){
+        const x=j===1?131:405;
+        l('#49543b',[x,145,x+9*j,95,x+26*j,49,x+58*j,9],7);
+        l('#a28c4c',[x,145,x+9*j,95,x+26*j,49,x+58*j,9],2);
+        l('#485137',[x+6*j,100,x+34*j,83,x+70*j,80],3);
+        l('#495136',[x+38*j,82,x+47*j,60,x+80*j,42],2);
+        for(let i=0;i<9;i++){
+           const u=x+j*(ri(i<6?57:84)),v=ri(i<6?95:53);
+           clump(bg,u,v,34,22,['#245446','#35724c','#6a9e43','#91b93e','#bace49','#f0e97c'],82)
+        }
+     }
+     bg.restore();
+     // 窓の木枠、硝子の反射、白い花瓶。
+     for(const u of [175,281,323])p('#fffee526',[u,0,u+19,0,u-31,132,u-58,132]);
+     wood(bg,119,0,14,151);wood(bg,267,0,9,147);wood(bg,394,0,16,155);
+     d('#643825',128,130,292,18);d('#bb7443',126,131,294,7);
+     d('#ffedb6',127,130,293,2);d('#ebaa62',129,137,294,1);
+     d('#583628',263,109,6,17);d('#b18555',262,109,5,15);d('#f1d296',262,108,4);
+     d('#5b3a31',259,114,11,3);d('#ecc585',259,113,10);
+     d('#633d2a',97,146,319,22);d('#d99b5b',98,145,318,8);d('#fff1ac',100,145,316,2);d('#efb05c',100,153,316,2);
+     d('#422a26',98,161,318,2);
+     o('#3b292b8c',344,151,34,3);
+     for(let i=0;i<18;i++){
+        const x=350+ri(51)-24,y=89+ri(35),s=x<351?-1:1;
+        l('#406634',[352,127,x,y],2);
+        p(i%2?'#466d34':'#76963e',[x,y+6,x-4*s,y-4,x+12*s,y-10,x+8*s,y+1]);
+        l('#adbc54',[x,y+4,x+8*s,y-6])
+     }
+     for(const [x,y] of [[360,79],[336,88],[356,94]]){
+        o('#5d628a',x,y,13,10);
+        for(let i=0;i<32;i++){
+           const q=rnd()*6.283,z=Math.sqrt(rnd()),u=x+12*z*C(q),v=y+10*z*S(q);
+           const c=v>y?'#8583ba':'#aeb9dd';
+           d(c,u-2,v-1,5,3);d(c,u-1,v-2,3,5);d(v<y?'#fef0e3':'#b7c1df',u-1,v-2,2,2);
+           d('#efd193',u,v)
+        }
+     }
+     p(grad(bg,335,109,366,106,'#2c4d58','#528080','#a2cdc1','#ffefb5','#678f8d'),[343,108,360,108,359,119,368,127,367,142,361,149,343,149,336,142,336,128,345,119]);
+     d('#315059',342,108,19,3);d('#e7ffce',342,107,19,2);
+     l('#e5ffee',[360,122,364,127,364,133],2);l('#456678',[338,137,364,137]);
+     // 椅子の背と照の帽子。拾えなかった記録のときは空席のまま。
+     for(const x of [30,117])wood(bg,x,141,15,75);
+     for(let x=54;x<=99;x+=21)wood(bg,x,166,10,40);
+     for(let i=0;i<5;i++) l(['#402528','#ad6132','#925031','#663626','#432429'][i],[34,149+4*i,72,145+4*i,125,149+4*i],5);
+     l('#ffbc69',[34,148,72,144,125,148],2);
+     for(const x of [37,124]){o('#5d3128',x,141,9,11);o('#99532d',x+1,140,7,9);o('#ecad58',x+4,137,2,4)}
+     if(hat){
+       p('#1d2924',[21,159,25,132,36,119,54,110,72,109,86,116,104,130,111,149,108,160,114,166,135,181,133,186,112,186,73,177,59,168,32,169]);
+       p(grad(bg,18,159,95,104,'#182e2e','#2b4532','#55703a','#abb65a'),[24,157,26,136,34,125,49,115,64,110,81,114,95,124,107,141,109,154,103,158,56,164,26,166]);
+       l('#223f2c',[63,112,54,120,48,134,47,158]);l('#778448',[64,112,56,121,51,134,50,155]);
+       l('#303e28',[68,112,85,121,93,133,96,148]);l('#9da950',[69,112,85,120,95,133,98,148]);
+       o('#392925',65,110,6,3);o('#e6c179',65,109,5,2);d('#fff9c6',66,107,3);
+       for(let x of [39,67,91]){o('#9f9957',x,128,2,2);o('#1c3024',x,127,1,1)}
+       p('#172722',[42,161,89,144,105,150,120,166,135,182,132,185,105,184,79,177,66,167]);
+       p('#3b5632',[43,161,88,146,104,149,116,165,134,182,106,182,80,175,64,164]);
+       p('#516835',[53,159,89,146,105,149,116,166,126,176,104,173]);
+       l('#abb24e',[89,146,104,149,117,164,134,182]);l('#808842',[75,168,102,177,130,180]);
+       for(let i=0;i<220;i++)d('#fff38119',34+ri(60),126+ri(23),1+ri(2),1)
+     }
+     // 生成りの薄いレース。裾の透かしと二本の織り線。
+     {
+        const {dot:d,line:l}=tools(veil);
+        for(let x=0;x<60;x++){
+           const w=R(4*C(x*.37)),y=142-R(x*.17)+w;
+           const a=C(x*.33);
+           d(a>.6?'#fffae7df':a<-.44?'#a8ae9eab':'#ece9d1c4',x,0,1,y);
+           d(a>.6?'#fffbea':'#dae0c8',x,y-4,1,4);
+           d('#f8fff0',x,y-7,1,1);d('#718e977f',x,y-11,1,2);
+           d('#638c927f',x,y-14,1,1);
+           for(let i=4;i<y-20;i+=4)d('#edeccd42',x,i,1,1)
+        }
+        for(let j=0;j<12;j++)l('#f8fceae5',[j*5,0,1+j*5,117])
+     }
+     // 木の天板。斜めに映る窓枠と葉の陰。
+     {
+        const {poly:p,line:l,dot:d,oval:o}=tools(table);
+        p(grad(table,22,199,348,307,'#855134','#c88446','#d4a35f','#bd7940','#955b39'),[0,203,416,170,416,312,0,312]);
+        for(let i=0;i<970;i++){
+           const x=ri(W+70)-70,y=204+ri(159)-x*.079;
+           l(i%3?'#53291219':'#ffef9926',[x,y,x+32,y-3,x+48,y-4,x+53+ri(19),y-5])
+        }
+        for(let y of [204,247,294,345]){
+           l('#54272177',[0,y-1,415,y-34]);l('#ffd37a8e',[0,y,415,y-33])
+        }
+        for(const pts of [[184,190,277,183,189,312,50,312],[289,182,390,173,346,312,211,312]]){
+           p('#ffed9980',pts)
+        }
+        for(let u of [27,140,358,406]){
+           for(let j=0;j<17;j++){
+              const x=u+ri(62)-30,y=211+ri(125),w=8+ri(24);
+              p('#ffe9874f',[x,y,x+w,y-3,x+w-4,y+1,x-5,y+6])
+           }
+        }
+        // 麦茶と氷。底に集まる光と、水滴が落ちたあとの半月。
+        function tea(x,y,h,w,shade,level){
+           const a=y-h,k=w-3,b=a+level;
+           o('#54242152',x-14,y+7,w+13,9);
+           p('#6327193a',[x-w+1,y-1,x+w-1,y+2,x-18,y+21,x-43,y+26,x-56,y+22]);
+           p('#933e1575',[x-w+2,y,x+w-1,y,x-21,y+19,x-43,y+22,x-53,y+18]);
+           p('#fd9a27bd',[x-15,y+6,x+4,y+3,x-26,y+18,x-43,y+20,x-49,y+16]);
+           l('#ffe370c4',[x-19,y+8,x-42,y+17,x-34,y+16]);
+           l('#ffea8fde',[x-46,y+17,x-38,y+17,x-26,y+14,x-19,y+9]);d('#ffeab2',x-29,y+13,5);
+           for(let j=0;j<24;j++){
+             const u=x+R((w+1)*C(j*.205)),v=y+R(8*S(j*.205));d('#8151328c',u,v,3);d('#ffe5a08e',u,v+1,3)
+           }
+           for(let i=0;i<4;i++){
+             const q=x+ri(w*3)-w-5,r=y+5+ri(8);
+             o('#773d248a',q,r,2,1);d('#fffaca',q+1,r)
+           }
+           o('#412b26',x,y,k,5);
+           p(grad(table,x-w,a,x+w,a,'#57463b','#ded6a1','#b3b18a','#eaefc1','#4d594b'),[x-w,a,x+w,a,x+k,y,x-k,y]);
+           o('#eece87',x,y-1,k-1,4);o('#9c4f1e',x,y-3,k-3,4);
+           o('#c1d3ac',x,a,w,6);o('#fff8c9',x,a,w-1,6);o('#917852',x,a,w-2,5);o('#e7c686',x,a+1,w-3,4);
+           p(grad(table,x-w,b,x+w,y-5,'#351920','#6c2718','#a24516','#ff9a1e'),[x-w+2,b,x+w-2,b,x+k-2,y-6,x+k-4,y-3,x-8,y-2,x-k+2,y-5]);
+           for(let i=0;i<4;i++)l(i%2?'#9e4318':'#fb9518',[x-k+4+i,y-5,x-3,y-5+i,x+7,y-4,x+k-3,y-6]);
+           o('#57231b',x,b,w-2,5);o('#b45c20',x,b,w-4,4);
+           for(let j of [0,2,1]){
+              const u=x+(j-1)*(w-5),v=b-5+(j===1?5:0);
+              p('#fdf5c195',[u-6,v,u-4,v-4,u+5,v-5,u+6,v+2,u+4,v+6,u-4,v+5]);
+              p('#fff9c989',[u-5,v-1,u-3,v-4,u+4,v-4,u+2,v-1]);
+              p('#8d491b85',[u+3,v,u+6,v-2,u+5,v+3,u+2,v+6]);
+              l('#ffe7a3',[u-5,v+4,u-5,v,u+2,v-1]);d('#fffce0',u+3,v-4,2)
+           }
+           // 側面の反射を水面で切らない。
+           l('#fdfde9bd',[x-w+1,a,x-w+3,y-3]);l('#fff6ca',[x+w-1,a,x+w-3,y-3]);
+           l('#fff6ba83',[x+w-4,a+1,x+w-6,y-5],2);l('#fffcba52',[x-9,a+6,x-8,y-6],2);
+           l('#fffee8',[x-w,a-1,x-w+2,a+2,x-5,a+6,x+6,a+6,x+w-2,a+2,x+w,a]);
+           l('#fffbea',[x-9,a-5,x+1,a-6,x+9,a-5]);d('#fcf7da',x-5,y+2,8);
+           l('#f9b14c',[x+6,y-3,x+11,y-5]);d('#ffffdd',x+w-4,a+1,2,4);
+           for(let i=0;i<16;i++){
+              const l=x+ri(2*w-10)-w+5,u=b+6+ri(h-level-14);
+              d('#74251076',l,u,2,2);d('#ffe59ba3',l+1,u,1,1+ri(2));
+           }
+           // 同じ柄で色の異なる小さな花。
+           const z=y-16;
+           for(let i=0;i<5;i++)o(shade,x+R(3*S(i*PI*.4)),z+R(3*C(i*PI*.4)),1,1);
+           d('#fff4a2',x-1,z-1,2,2)
+        }
+        tea(209,218,52,16,'#abc5ff',16);
+        tea(127,251,60,19,'#ff8662',19);
+        tea(287,256,60,19,'#c0d86c',13)
+     }
+     // 風に揺らぐ日だまりの層
+     {
+       const {poly:p,oval:o}=tools(leaves);
+       for(let j=0;j<100;j++){
+         const x=ri(W),y=217+ri(123);
+         if(x>85&&x<332&&y<275)continue;
+         const w=6+ri(15),h=4+ri(10);
+         p('#48233124',[x-w,y+2,x-2,y-h,x+w,y-4,x+2,y+3]);
+         o('#7b3c1f12',x-w,y+1,9,3)
+       }
+       glow(light,241,42,218,'#ffef9530');
+       glow(light,363,8,101,'#fffdc53a');
+       const vign=light.createRadialGradient(221,138,100,221,138,283);
+       vign.addColorStop(0,'#25132700');vign.addColorStop(.65,'#27172a26');vign.addColorStop(1,'#1c16277e');blend(light,vign)
+     }
+     return {hat,bg,veil,table,light,leaves}
+   }
+   function kitchen49(t,hat){
+      if(!summer49||summer49.hat!==hat)summer49=summerRoom49(hat);
+      const {bg,veil,table,light,leaves}=summer49;
+      const {line:l,poly:p,dot:d,oval:o}=tools(v);
+      v.drawImage(bg.canvas,0,0);
+      const breeze=S(t*1.65)+.43*S(t*2.3);
+      for(let j=0;j<149;j++){
+         const dx=R((5*breeze+4*S(j*.055-t*2)+4)*(j/148)**1.65);
+         v.drawImage(veil.canvas,0,j,61,1,118+dx,j,61,1);
+         v.drawImage(veil.canvas,0,j,61,1,386-dx,j,61,1)
+      }
+      // 風鈴
+      const dx=R(4*breeze),x=307,y=34;
+      l('#524633',[x,0,x,y-11]);o('#eefbdfad',x,y,13,13);o('#6dbea67a',x,y,12,12);
+      l('#fffbd5',[x-12,y+6,x-13,y-2,x-9,y-10,x-2,y-13,x+6,y-12,x+11,y-7,x+13,y+3,x+11,y+7]);
+      d('#faf9c7',x-9,y-6,2,6);d('#ffffe0',x-7,y-9,2,2);
+      o('#f1f0d1',x,y+8,11,3);o('#5065589e',x,y+8,10,2);
+      // 金魚を描いたガラス。
+      o('#c65d35',x+4,y,3,2);d('#863127',x+5,y-1);
+      p('#c44830',[x+1,y,x-3,y-3,x-2,y,x-4,y+2]);d('#e6914f',x+2,y-2,2);d('#f2ead2',x+8,y-4,2);
+      d('#defae5',x-6,y+4,2);d('#fffdf3',x+5,y-7);
+      l('#603532',[x,y,x+dx,y+22]);d('#6e3823',x+R(dx*.5)-1,y+10,4,4);
+      const u=x+dx,q=u+dx+R(S(t*1.72-.43)*3),b=y+21;
+      p('#e3efcf',[u-4,b,u+4,b,q+4,b+34,q-4,b+35]);l('#8eb7bc',[u+3,b,q+3,b+33]);
+      for(let i=0;i<4;i++)d('#548999',u+R((q-u)*(.34+.14*i))-1,b+10+i*5,2,3);
+      v.drawImage(table.canvas,0,0);v.drawImage(leaves.canvas,dx,0);
+      for(let i=0;i<26;i++){
+         const X=132+((i*83+6*t)%236),Y=172-((i*43+t*6)%143);
+         d('#fffce1aa',X,Y,1+Number(i%9===0),1)
+      }
+      v.drawImage(light.canvas,0,0)
    }
    // 白い返事を置いたあと。窓の下を通る人は見えず、足元から影だけが伸びる。
    // 背景と窓枠は初回に描き、影の重なりは一面で合成する。
@@ -607,7 +857,8 @@ const Finale=(()=>{
      if(cut==='garden46')garden46(13*sat(u));
      else if(cut==='window')witness(8*sat(u));
      else if(cut==='path')path(7*sat(u),ending==='bad');
-     else if(cut==='home')home(8*sat(u));
+     else if(cut==='home')home(12*sat(u));
+     else if(cut==='porch49'||cut==='quiet'&&ending==='true')kitchen49(t,!!s.dusk?.returned);
      else house(t,light);
      v.restore();
      ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(v.canvas,0,0,1248,936);ctx.restore()

@@ -80,6 +80,42 @@ const Behind48=(()=>{
    box(start,0,across,h,gradient(0,0,0,h,['#19091cc9','#5d18220b','#13061867','#110b18ad']));
    g.restore()
  }
+ // ひじの高さ、手首、指先を別の軌道に。袖から先を入れ替えて腕を二重にしない。
+ // 鏡の中の本人は手を振り返さず、片手でガラスを叩く。
+ const poses49=[
+   null,[21,20,22,21,0],[22,20,24,19,0],[22,19,25,17,1],
+   [22,19,25,15,1],[22,19,24,14,1],[22,19,23,14,0],[22,19,22,14,0],
+   [22,19,22,15,-1],[22,19,22,16,0],[22,18,22,15,0]
+ ];
+ function gesture(g,img,x,y,frame,real=false){
+   const pic=real?img.akari:(img.noPin26||img.akari);
+   if(!frame){g.drawImage(pic,32,0,32,32,x-16,y-31,32,32);return}
+   const sheet=WindowArt.tile(g,'arm49_'+Number(real)+'_'+frame,32,32,c=>{
+     c.drawImage(pic,32,0,32,32,0,0,32,32);
+     c.clearRect(20,18,5,5);c.clearRect(19,19,1,3);
+     const {box,line,dot}=WindowArt.pen(c);
+     const border='#362029',skin='#efaf84',light='#ffcf9e',shade='#ae6450';
+     box(19,19,1,3,border);dot(20,22,border);dot(19,21,'#793834');
+     const [ex,ey,px,py,lean]=poses49[frame];
+     function sweep(a,b,w,col){for(let j=-w;j<=w;j++)for(let k=-w;k<=w;k++)line(a[0]+j,a[1]+k,b[0]+j,b[1]+k,col)}
+     const joint=[ex,ey],base=[20,18],wrist=[px-lean,py+1];
+     sweep(base,joint,1,border);sweep(joint,wrist,1,border);
+     sweep(base,joint,0,skin);sweep(joint,wrist,0,skin);
+     line(ex,ey-1,px-lean,py,light);dot(ex,ey,shade);
+     box(19,17,2,2,'#ffebc9');dot(20,19,'#cf9c7c');dot(21,18,'#d3a988');
+     if(frame<3){box(px-1,py-1,3,3,border);dot(px,py,light);dot(px-1,py,skin);dot(px,py-1,skin);return}
+     box(px-1,py-1,4,3,border);box(px+lean-1,py-2,4,2,border);
+     box(px,py-1,2,2,skin);box(px+lean,py-1,2,1,light);
+     dot(px,py,light);dot(px-lean,py+1,skin);
+     if(!real){dot(px-1,py,skin);dot(px-2,py,border);dot(px+lean,py-2,'#b9735d')}
+     else{dot(px+1,py,shade);dot(px-1,py,light)}
+   });
+   g.drawImage(sheet,x-16,y-31)
+ }
+ function beckon49(t){
+   const frames=[0,1,2,3,4,5,6,7,8,8,7,6,5,4,4,5,6,7,8,8,8,7,6,5,4,4,4,3,2,1];
+   return frames[Math.floor(t*14)%47]||0
+ }
  function reverse(g,img,s,t){
    const {box,line,gradient,halo,oval,fill,dot}=WindowArt.pen(g);
    const u=s.fx?.kind==='shut48'?s.fx.u:0,pull=s.dusk.sealed?1:ease(u,.14,.8);
@@ -107,14 +143,10 @@ const Behind48=(()=>{
    box(176,18,27,66,'#130d19');
    if(!s.dusk.dawn27&&pull<1){
       const v=ease(u,.23,.65),X=R(135-v*37),Y=R(79+7*v);
-      const wave=R(2.25*sin(t*5.9)),stride=v>0&&v<1?[0,1,2,1][Math.floor(v*8)%4]:1;
+      const stride=v>0&&v<1?[0,1,2,1][Math.floor(v*8)%4]:1;
       oval(X,Y,9,2,'#0b0514a0');
-      g.drawImage(img.noPin26||img.akari,32*stride,32*(v>.01?1:0),32,32,X-16,Y-31,32,32);
-      if(!v){
-         const x=X+10,y=Y-18+wave;
-         line(X+5,Y-11,x,y,ink);line(X+6,Y-10,x+1,y,ink);
-         line(X+6,Y-11,x,y,'#d88262');box(x-1,y-2,4,5,ink);box(x,y-1,2,3,'#e6ac86');dot(x,y-2,pale)
-      }
+      if(v)g.drawImage(img.noPin26||img.akari,32*stride,32,32,32,X-16,Y-31,32,32);
+      else gesture(g,img,X,Y,u?Math.max(0,5-Math.floor(u*33)):beckon49(t));
    }
    for(const x of [82,153,222,292]){
       box(x,16,3,75,'#110c17');box(x+3,16,1,74,'#89503c')
@@ -155,20 +187,24 @@ const Behind48=(()=>{
     g.save();g.beginPath();g.rect(x-w,y-56,2*w,43);g.clip();
     const {box,dot}=WindowArt.pen(g);
     box(x-6,y-56,12,43,'#050410');
-    g.globalAlpha=.52*open;
-    g.drawImage(img.sana,32,0,32,32,x-16,y-43+R((1-open)*9),32,32);
-    box(x-6,y-37,12,10,'#10091bda');dot(x-3,y-32,'#ffc794');dot(x+2,y-32,'#ffc794');
+    // 扉のすき間にあるのは空のハンガーだけ。
+    const h=x+R(2*sin(u*9));
+    box(x-6,y-51,13,1,'#785343');box(h,y-52,1,5,'#9e7d54');
+    const {line}=WindowArt.pen(g);
+    line(h,y-47,h-9,y-42,'#754836');line(h,y-47,h+9,y-42,'#754836');
+    box(x-7,y-41,15,1,'#53342e');
     g.restore();return true
  }
  function last(g,img,s,t){
-    // 同じ踊り場で影が一人増えた。その子は最後の角まで来て足を止める。
-    const p=s.kids[0],u=t-s.after48.at;if(u>4.9)return;
-    const dx=ease(u,.65,1.29),k=ease(u,0,.17)*(1-ease(u,2.95,3.72))*(1-ease(p.y,292,330));
+    // 角の先から差す明かりが、通り過ぎたあとだけ遮られる。
+    const p=s.kids[0],u=t-s.after48.at;
+    const k=ease(u,.12,.98)*(1-ease(u,1.45,2.76))*(1-ease(p.y,292,330));
     if(!k)return;
-    const x=R(162-61*dx),y=R(135+63*ease(u,0,.65));
-    const col=dx===1?1:[0,1,2,1][Math.floor(u*10)%4];
-    g.save();g.globalAlpha=k*.49;
-    g.drawImage(img.sana,col*32,(u<.65?0:u<1.35?1:0)*32,32,32,x-16,y-31,32,32);g.restore()
+    const {fill,gradient}=WindowArt.pen(g);
+    const edge=140+R(108*k);
+    g.save();g.globalAlpha=.69*k;
+    fill([142,124,182,124,160,edge,78,edge],gradient(157,135,113,edge,['#040315dd','#07051500']));
+    g.restore()
  }
- return {prop,latch,far,peek,last}
+ return {prop,latch,far,peek,last,gesture,beckon49}
 })();

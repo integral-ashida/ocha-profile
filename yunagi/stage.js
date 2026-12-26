@@ -253,14 +253,6 @@ function stageRenderer(canvas,images,create,layer=null){
    if(s.cine){
      ctx.save();Finale.paint(ctx,images,create,s);ctx.restore();
      camera={x:0,y:0};
-   }else if(s.room==='loft26'&&s.fx?.kind==='lift43'){
-      // 手足が見えるように扉へゆっくり寄る。移動が再開する前に元の画角へ。
-      const t=s.fx.u*6.50;
-      const ramp=u=>{const h=Math.max(0,Math.min(1,u));return h*h*(3-2*h)};
-      const k=ramp(t/1.76)*ramp((6.5-t)/1.32),z=1+2*k/3;
-      const tx=Math.round(624-3*(208+72*k)*z),ty=Math.round(468-3*(156-34*k)*z);
-      ctx.save();ctx.translate(tx,ty);ctx.scale(z,z);
-      camera={...scene(s,s.t),z,tx,ty};ctx.restore()
    }else camera=scene(s,s.t);
    for(const v of [August28,Afterlight,Star26,Sun26,Moon26,Fourth26]){ctx.save();v.board(ctx,images,s,s.t);ctx.restore()}
    title(s);
@@ -401,7 +393,7 @@ function stageRenderer(canvas,images,create,layer=null){
      }
    }
    if(s.menu){
-     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v1.0',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
+     if(s.menu.title&&s.menu.name===''){ctx.save();ctx.globalAlpha=.69*s.menuAlpha;word('v1.1',1204,893,24,'#d3c5aa','right',400);ctx.restore()}
      if(!layer&&s.menu.title){ctx.save();ctx.globalAlpha=s.menuAlpha;word("制作　お茶。",C,891,28,"#dbcdb4");ctx.restore()}
      ctx.save();if(s.menu.title)ctx.globalAlpha=s.menuAlpha;
      menu(s);
@@ -413,8 +405,7 @@ function stageRenderer(canvas,images,create,layer=null){
  }
  function hit(x,y){return boxes.findIndex(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)}
  function world(x,y){
-   const {z=1,tx=0,ty=0}=camera;
-   return [camera.x+(x-tx)/(3*z),camera.y+(y-ty)/(3*z)]
+   return [camera.x+x/3,camera.y+y/3]
  }
  return {paint,hit,world}
 }

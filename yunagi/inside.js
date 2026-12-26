@@ -7,7 +7,7 @@ function interior(images,create,person){
    const col=v.go?[0,1,2,1][Math.floor(v.distance/7)%4]:1;
    const row={down:0,left:1,right:2,up:3}[v.dir];
    const img=WindowArt.tile(g,'step48_'+row+'_'+col,32,32,c=>{
-     c.drawImage(images.sana,32*col,32*row,32,32,0,0,32,32);
+     c.drawImage(images.akari,32*col,32*row,32,32,0,0,32,32);
      c.globalCompositeOperation='source-in';rect(c,0,0,32,32,'#070813');
      c.globalCompositeOperation='source-over'
    });
@@ -258,7 +258,15 @@ function interior(images,create,person){
        box(x+b*a-3,h-11,7,29,'#1d141d');box(x+b*a-3,h-12,7,9,'#603b2b');box(x+b*a-2,h-12,5,1,'#e0b27b')
      }
    }
-   if(key==='rose'||key==='desk26')Gallery29.build(g,images,m);
+   // 吹き抜けの奥の柵も足元の高さで人物と重ねる。通行判定と調べる範囲は変えない。
+   const rails=[];
+   function railing(l,r,y,draw){
+      const left=l-8,top=y-40,panel=create(r-l+17,44);
+      const b=panel.getContext('2d');b.translate(-left,-top);
+      draw(b,l,r,y);
+      rails.push({x:(l+r)/2,y,w:panel.width/2,left,top,panel})
+   }
+   if(key==='rose'||key==='desk26')Gallery29.build(g,images,m,railing);
    // 柔らかい色調の環境光
    const lightmap=create(w,h+28),a=lightmap.getContext('2d');
    let vertical=a.createLinearGradient(0,0,0,h+28);
@@ -269,8 +277,8 @@ function interior(images,create,person){
      sh.addColorStop(0,'#0a102000');sh.addColorStop(1,'#0804148b');rect(a,0,0,w,h+28,sh)
    }
    Attic43.room(g,images,m);
-   if(key==='court'||key==='arch26')Passage31.room(g,images,m,a);
-   return {floor:c,lightmap}
+   if(key==='court'||key==='arch26')Passage31.room(g,images,m,a,railing);
+   return {floor:c,lightmap,rails}
  }
  function spark(g,x,y,t){
    let k=1+Math.round(3*Math.pow(Math.max(0,Math.sin(t*3.1)),5));glow(g,x,y,11,'#ffd67555');
@@ -439,16 +447,7 @@ function interior(images,create,person){
        g.save();g.beginPath();g.rect(0,99,352,143);g.clip();
        fill([x-w,y,x+w,y,232,108,177,108],gradient(x,240,x,109,['#ffdea8a4','#f6cf8d04']));
        fill([x-w,y,x-w+3,y,181,121,175,121],'#fee3af1b');
-       const k=clamp((u-.065)/.58,0,1),cx=Math.round(190-14*k),cy=Math.round(140+101*k);
-       const gait=[0,1,2,1][Math.floor(k*10)%4],id=s.ending==='bad'?'akari':'sana';
-       const body=WindowArt.tile(g,'foot32'+id+gait,32,32,c=>{
-          c.drawImage(images[id],gait*32,0,32,32,0,0,32,32);
-          c.globalCompositeOperation='source-in';rect(c,0,0,32,32,'#21151f');
-          c.globalCompositeOperation='source-over'
-       });
-       g.save();g.globalAlpha=.60*k;g.translate(cx,cy);
-       g.transform(1,0,-.21,1.25+.78*k,0,0);g.drawImage(body,-16,-31);
-       g.restore();g.restore()
+       g.restore()
     }
     box(154,241,44,2,'#1b1317');box(176-w,241,w*2,2,'#ffe7b4');
     if(u>.71){g.save();g.globalAlpha=.38*(1-clamp((u-.71)/.16,0,1));box(0,0,352,242,'#090711');g.restore()}
@@ -556,7 +555,7 @@ function interior(images,create,person){
    
    const m=House.rooms[s.room];
    if(!cache.has(m.key))cache.set(m.key,build(m));
-   const {floor,lightmap}=cache.get(m.key);
+   const {floor,lightmap,rails}=cache.get(m.key);
    // 廊下を左へ戻るときも玄関ホールと同じ位置でカメラを止める。
    const left=m.key==='hall'?(House.rooms.foyer.w-W)/2:-9;
    const x=m.w<=W?Math.round((m.w-W)/2):Math.round(clamp(s.cam.x-W/2,left,m.w-W+9));
@@ -611,12 +610,14 @@ function interior(images,create,person){
    Moon26.under(g,images,s,t,m);
    Thresholds.under(g,images,s,t,m);
    let personStack=s.fx?.kind==='caught31'&&s.fx.u>.37||s.fx?.kind==='poison'||s.fx?.kind==='fifthMeal'?[]:[...s.kids];
+   if(rails?.length)personStack.push(...rails);
    if(m.key==='arch26'&&s.trace31?.echo)personStack.push(s.trace31.echo);
    if(s.room==='foyer'&&s.found&&!s.dusk?.called)personStack.push({...House.meet,id:2,dir:'right',alpha:1});
    const floorY=o=>o.stair||o.flat||o.id==='mirror'&&s.fx?.kind==='climb29'?0:o.y;
    const sorted=m.items.filter(o=>!o.exit&&House.active(o,s)).concat(personStack).sort((a,b)=>floorY(a)-floorY(b));
    for(const o of sorted){
      if(Math.abs(o.x-(x+W/2))>W/2+Math.max(90,o.w||0)+10)continue;
+     if(o.panel){g.drawImage(o.panel,o.left,o.top);continue}
      if(!o.key){
        if(o.reflection31){Passage31.figure(g,images,o);continue}
        if(o.id===0&&((s.fx?.kind==='oil27'&&s.fx.u>.49)||(s.fx?.kind==='pinch27'&&s.fx.u>.516)))continue;
@@ -740,12 +741,13 @@ function interior(images,create,person){
        if(s.fx?.kind==='third32'){
           const u=s.fx.u;
           reflect(g,{...s,dusk:{...s.dusk,changed:false},kids:[]},sx,sy,o,floor);
-          const phase=clamp((u-.07)/.18,0,1);
-          // 鏡の銀面の中にだけ映る、玄関にいない子。
-          g.save();g.globalAlpha=phase*(s.ending==='bad'?.83:.51);
-          g.beginPath();g.rect(sx+9,sy+12,30,51);g.clip();
-          g.drawImage(s.ending==='bad'?images.akari:images.sana,32,0,32,32,sx+10,sy+33-Math.round(3*phase),28,28);
-          g.restore()
+          if(s.ending==='bad'){
+             const phase=clamp((u-.07)/.18,0,1);
+             g.save();g.globalAlpha=phase*.77;
+             g.beginPath();g.rect(sx+9,sy+12,30,51);g.clip();
+             Behind48.gesture(g,images,sx+24,sy+62-Math.round(3*phase),u<.24?0:u<.30?2:u<.35?3:u<.395||u>.48&&u<.53?10:9,true);
+             g.restore()
+          }
        }else reflect(g,s,sx,sy,o,floor);
        if(s.dusk?.open)drawMirrorDepth(g,images,s,t,o,sx,sy);
        else if(s.dusk?.called&&!s.dusk.escaped27)spark(g,o.x+5,o.y-21,t)
@@ -801,7 +803,7 @@ function interior(images,create,person){
          const py=373-Math.round(phase*39);
          g.beginPath();g.rect(36,290,41,72);g.clip();
          const echo=WindowArt.tile(g,'echoReturn32'+col,32,32,c=>{
-            c.drawImage(images.sana,32*col,96,32,32,0,0,32,32);
+            c.drawImage(images.akari,32*col,96,32,32,0,0,32,32);
             c.globalCompositeOperation='source-in';rect(c,0,0,32,32,'#130e20');
             c.globalCompositeOperation='source-over'
          });
@@ -862,7 +864,7 @@ const Gallery29=(()=>{
    for(const [x,y,W] of [[46,144,51],[590,160,60]])for(let j=x+1;j<x+W;j+=2)line(j,y,j,y+1+rand()*3,'#c7917287');
    g.restore()
  }
- function build(g,img,m){
+ function build(g,img,m,railing){
     const {rand,box,fill,edge,line,oval,disc,dot,gradient,halo}=pen(g);
     if(m.key==='desk26'){
         halo(147,112,107,'#655b493d');
@@ -892,8 +894,10 @@ const Gallery29=(()=>{
        for(let j=0;j<19;j++)box(x+rand()*37,234-rand()*12,3,8,'#08091a6b')
     }
     g.restore();
-    rail(g,149,310,202);rail(g,311,430,183);
-    post(g,310,199,33,true);
+    railing(149,310,202,(b,l,r,y)=>{
+      rail(b,l,r,y);post(b,r,y-3,33,true)
+    });
+    railing(311,430,183,rail);
     for(let x of [145,434]){
         for(let y=196;y<267;y+=12)post(g,x,y,14);
         box(x-2,184,5,83,ink);box(x-1,185,2,80,'#876449')

@@ -53,96 +53,70 @@ const Sun26=(()=>{
     }
     box(x,y,22,2,'#713b34')
  }
- // 排水溝は手前の縁から水面まで一段低い。奥の石積みと、落ちる雨水で深さを見せる。
- function gutter(g,s,t,o){
-    const {box,dot,line,fill,oval,gradient,halo}=pen(g),{x,y,w,h}=o;
-    const l=x-w,r=x+w-1,a=y-h,b=y-19;
-    box(l,a,2*w,h,ink);
-    box(l+1,a+1,2*w-2,h-2,'#4d4247');
-    box(l+1,a+1,2*w-2,1,'#8f7d70');
-    box(l+2,a+3,2*w-4,h-6,'#090b19');
-    // 奥壁上端の深い影。水際の石だけが青く照り返す。
-    const bricks=['#191827','#292537','#343443'];
-    for(let j=0;j<3;j++){
-       const Y=a+5+j*5;
-       for(let X=l+3-j%2*7;X<r-2;X+=14){
-          const L=max(l+3,X),W=min(X+13,r-2)-L;
-          if(W<1)continue;
-          box(L,Y,W,4,bricks[j]);box(L,Y,W,1,'#77758a32');
-          box(L+1,Y+2,W>>1,1,'#15132559')
-       }
+ // 靴箱の横。木製の掛け板と手前に反った真鍮のフック。
+ function peg(g,s,t,o){
+    const {box,line,edge,dot}=pen(g),x=o.x,y=o.y-23;
+    box(x-23,y-10,46,11,'#0f0d19b0');
+    box(x-22,y-12,44,11,ink);box(x-21,y-11,42,9,'#583035');
+    box(x-21,y-11,42,1,'#ac7753');box(x-20,y-9,40,6,'#633937');
+    for(const z of [-19,18]){
+       box(x+z,y-7,2,2,'#291720');dot(x+z,y-7,brass)
     }
-    for(const k of [-1,1]){
-       const X=k===1?l+2:r-2;
-       fill([X,a+3,X+5*k,b,X+5*k,y-7,X,y-4],k===1?'#14101f':'#221f31');
-       for(let i=0;i<3;i++)line(X,a+7+6*i,X+(1+i*2)*k,a+10+6*i,ink)
+    for(const dx of [-13,0,13]){
+       const a=x+dx;
+       box(a-2,y-8,5,6,'#291824');box(a-1,y-8,3,5,'#885133');
+       line(a,y-7,a,y-1,brass);dot(a,y-7,bone);
+       edge([a-1,y-3,a-1,y,a+2,y,a+2,y-4],ink);
+       edge([a,y-3,a,y-1,a+1,y-1,a+1,y-3],brass);dot(a+1,y-3,bone)
     }
-    fill([l+7,b,r-7,b,r-3,y-4,l+3,y-4],gradient(x,b,x,y-4,['#10172d','#274864','#355b76','#18293e']));
-    for(let j=0;j<9;j++){
-       const X=x-20+j*5,Y=b+3+(j*7)%11;
-       box(X+sin(2*t+j)*2-2,Y,3+j%4,1,j%3?'#8bcadb71':'#162940')
-    }
-    // 小さな排水管。水が落ちた位置から波紋が広がる。
-    const X=x-15,Y=b+6,v=(t*1.27)%1;
-    oval(X,a+10,5,4,'#0e101d');oval(X,a+11,4,3,'#60585e');oval(X,a+11,3,2,'#070a15');
-    box(X-2,a+9,3,1,'#938378');
-    line(X,a+12,X,Y-1,'#4a829e');line(X+1,a+12,X+1,Y-3,'#346080');
-    box(X,a+12+v*(Y-a-14),1,2,'#abd6de');
-    for(let k of [-1,1]){
-       dot(X+2*k,Y-1-2*sin(PI*v),'#afd5de');
-       box(X+(3+v*5)*k-1,Y,3,1,'#89b5ca');
-       box(X-2,Y+k*2*v,4,1,'#6899b3')
-    }
-    box(l+2,y-4,2*w-4,1,'#938274');box(l+2,y-3,2*w-4,1,'#71605a');
-    for(let i=0;i<3;i++){
-       const L=l+8+i*19;
-       box(L,a+1,1,2,'#322932');box(L+4,y-4,1,3,'#312631')
-    }
-    const u=s.fx?.kind==='fish31'?s.fx.u:-1;
-    if(u<0&&(s.dusk.boot31||s.dusk.sun))return;
-    const lift=smooth(u,.46,.89),bob=R((1-lift)*sin(t*3.5)*.72),sole=y-9+bob;
-    const bx=x-R(12*lift),by=sole-R(23*lift);
-    if(lift<.48){
-       oval(x,sole,7,1,'#11192a');box(x-2,sole+2,5,1,'#a34b57');
-       box(x-1,sole+4,2,1,'#874451')
-    }
-    boot(g,bx,by,1,lift>0);
-    // 持ち手を通す輪は、引き上げているあいだも長靴に付いたまま。
-    box(bx-2,by-13,1,3,brass);box(bx+1,by-13,1,3,bone);box(bx-2,by-14,4,1,bone);
-    box(bx-2,by-9,4,1,'#f34f39');dot(bx-1,by-6,bone);dot(bx,by-7,bone);
-    if(lift<.38){
-       box(x-6,sole,6,1,'#aeebf8');box(x+2,sole+1,6,1,'#81afcd');
-       box(x+5,sole-2,3,1,'#669bbe')
-    }
-    if(u<0){
-       const glint=max(0,sin(3*t))**8;
-       halo(x,by-12,11,'#ff90413a');
-       if(glint>.08){line(x-2*glint,by-14,x+2*glint,by-14,'#fff5ce');line(x,by-14-3*glint,x,by-14+3*glint,'#fff5ce')}
-    }else if(lift>0){
-       for(let i=0;i<3;i++){
-          const f=range(u,.53+i*.085,.69+i*.09);
-          if(f>0&&f<1)box(x-i*3-1,by+1+(y-10-by)*f,1,2,'#b2d8e0');
-          if(f===1&&u<.76+i*.1)box(x-6+i*3,y-8+i,5,1,'#7fadbf')
-       }
-    }
-    if(u>=0){
-       // 柄の曲がった先端を輪に通してから、傘ごと引き上げる。
-       const p=s.kids[0],ax=R(p.x)+5,ay=R(p.y)-12;
-       line(ax-4,ay+1,ax,ay,ink);line(ax-4,ay,ax,ay-1,'#f6bb92');box(ax-1,ay-1,2,2,'#ffcfaa');
-       const lower=smooth(u,.02,.35),pull=smooth(u,.35,.45);
-       const hx=bx-1-R(9*(1-lower))+R(2*(lower-pull)),hy=by-12-R(18*(1-lower));
-       const qx=hx-3,qy=hy+2;
-       const point=(u,v)=>[R(ax+(qx-ax)*u-(qy-ay)/27*v),R(ay+(qy-ay)*u+(qx-ax)/27*v)];
-       line(ax,ay+1,qx,qy+1,'#613d3a');line(ax,ay,qx,qy,brass);
-       fill([...point(.12,0),...point(.72,-3),...point(.77,0),...point(.72,3)],'#952037',ink);
-       line(...point(.14,0),...point(.71,-1),'#ec4b3c');
-       line(...point(.43,-1),...point(.43,1),wine);
-       line(qx,qy,hx-1,hy+2,brass);line(hx-1,hy+2,hx+1,hy,bone);line(hx+1,hy,hx+1,hy-1,bone)
-    }
+    box(x-3,y+16,9,1,'#170f1a6e');box(x-1,y+17,4,1,'#1b111c6f');dot(x+5,y+15,'#85534473');
+    if(!s.dusk.boot31&&!s.dusk.sun&&s.fx?.kind!=='unhook49')hanging(g,x,y,0)
+ }
+ function hanging(g,x,y,swing){
+    const {box,line,dot,halo}=pen(g),l=x+R(swing),b=y+18;
+    halo(l,b-6,21,'#ff7c4338');
+    // 生成りの輪は履き口の両側で縫い止められている。
+    line(x-2,y+1,l-3,y+9,'#211516');line(x+2,y+1,l+1,y+9,'#b97a4a');
+    line(x-1,y,l-2,y+8,'#efc487');line(x+1,y,l,y+8,bone);
+    box(x-1,y-1,3,1,bone);
+    boot(g,l,b,1,true);
+    box(l-3,b-10,6,1,'#f1ae5b');box(l-2,b-9,4,1,'#ec4039');
+    line(l-2,b-8,l-2,b-4,'#f75743');dot(l+1,b-7,'#ff9b70');
+    dot(l-1,b-7,bone);dot(l,b-7,bone);dot(l-1,b-6,'#ffeece');
+    dot(l+3,b-3,'#ffb27a')
+ }
+ function unhook(g,s,t,p,o,u){
+    const {box,dot,line,edge,fill}=pen(g);
+    const up=smooth(u,.02,.325),hook=smooth(u,.32,.39),lift=smooth(u,.4,.55),pull=smooth(u,.54,.72),down=smooth(u,.6,.96);
+    const x=o.x,y=o.y-23,dx=R(10*pull+3*sin(PI*down)-13*down*down),dy=R(-6*lift+32*down);
+    const hx=x+dx+R(16*(1-up)+3*(up-hook)),hy=y+dy+R(23*(1-up)+4*(up-hook));
+    // 手首から先を上げる。引き寄せる時は軸が手前を向く。
+    const px=R(p.x),py=R(p.y),arm=up+lift*.45-down*1.65;
+    const ax=px+7+R(2*arm),ay=py-12-R(5*arm);
+    const qx=hx-6,qy=hy+2,dd=Math.hypot(ax-qx,ay-qy)||1;
+    const vx=(ax-qx)/dd,vy=(ay-qy)/dd;
+    const len=Math.min(1,(dd+2.5)/34),at=(h,w=0)=>[R(qx+vx*h*len+vy*w),R(qy+vy*h*len-vx*w)];
+    const visible=smooth(u,0,.08)*(1-smooth(u,.95,1));
+    g.save();
+    g.globalAlpha=visible;
+    line(...at(0),...at(34),ink);line(...at(0,1),...at(34,1),brass);
+    fill([...at(5,-3),...at(6,0),...at(5,3),...at(15,3),...at(30),...at(14,-3)],'#a82336',ink);
+    line(...at(7,-2),...at(25),'#ee4840');line(...at(7,2),...at(24,1),'#61192d');
+    line(...at(14,-2),...at(14,2),'#5e1826');dot(...at(14,-1),brass);
+    edge([qx,qy,qx,hy-2,qx+2,hy-4,hx-1,hy-4,hx+1,hy-2,hx+1,hy,hx,hy+1],ink);
+    edge([qx+1,qy,qx+1,hy-2,qx+2,hy-3,hx-1,hy-3,hx,hy-2,hx,hy],brass);
+    box(qx+2,hy-4,3,1,bone);dot(hx,hy,bone);
+    // 肩の位置を固定したまま片手を伸ばす。
+    line(px+3,py-10,ax,ay+1,ink);line(px+3,py-11,ax,ay,'#c07e5e');
+    line(px+3,py-12,ax,ay-1,'#ffcca2');box(ax-1,ay-1,3,3,'#f8bf93');
+    box(px+1,py-13,4,3,'#ebd2ae');dot(ax,ay-1,bone);
+    g.restore();
+    hanging(g,x+dx,y+dy,2.4*sin(PI*pull)-1.5*sin(PI*down));
+    if(u<.44)dot(x+1,y-3,bone);
  }
  function entryProp(g,s,t,o,d,x,y,id){
     const {box,dot,line,edge,oval,disc,fill,halo,gradient}=pen(g);
-    if(id==='sunGutter31'){gutter(g,s,t,o);return true}
+    if(id==='sunPeg49'){peg(g,s,t,o);return true}
     if(id==='sunCan31'){
        oval(x,y-2,14,3,'#110f1f');box(x-11,y-20,22,18,'#1f1b2c');
        for(let i=-1;i<=1;i++){
@@ -393,10 +367,16 @@ const Sun26=(()=>{
  function over(g,img,s,t,m,left,top){
     const {box,dot,line,edge,oval,disc,fill,halo,gradient}=pen(g),d=s.dusk,p=s.kids[0];
     if(m.key==='time25'){
+       const can=m.items.find(o=>o.id==='sunCan31'),a=can.x+9,b=can.y-28;
        if(!d.can31&&!d.sun){
-          halo(295,90,12,'#ff88636f');line(294,90,296,84,'#ff5f38');line(296,84,298,87,'#ff9161')
+          halo(a,b,12,'#ff88636f');line(a-1,b,a+1,b-6,'#ff5f38');line(a+1,b-6,a+3,b-3,'#ff9161')
        }
-       halo(288,94,71,'#ffe9a121');halo(318,216,40,'#8fc9fe15');
+       halo(a-7,b+4,71,'#ffe9a121');
+       if(!d.boot31&&!d.sun&&s.fx?.kind!=='unhook49'){
+          const peg=m.items.find(o=>o.id==='sunPeg49');
+          halo(peg.x,peg.y-11,37,'#ffd48e23')
+       }
+       if(s.fx?.kind==='unhook49')unhook(g,s,t,p,s.fx.peg,s.fx.u);
        return
     }
     if(m.key!=='sunPorch31')return;
