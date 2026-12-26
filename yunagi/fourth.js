@@ -504,6 +504,7 @@ const Fourth26=(()=>{
        }
        g.restore();
        g.globalAlpha=1;
+       Behind48.far(g,s,t);
        for(let x of [162,353,544]){
           const w=x===353?24:10,k='#090811';
           fill([x-w-6,0,x+w+6,0,x+w+6,184,x+w+11,187,x+w+11,204,x-w-10,204,x-w-10,188,x-w-6,184],k);

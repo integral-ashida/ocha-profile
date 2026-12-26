@@ -2,6 +2,26 @@
 // 組み立て時は床・壁と光だけを固定。調べられるものは、影と絵と状態を個別に持つ。
 function interior(images,create,person){
  const cache=new Map(),W=416,H=312;
+ // 遅れて角を曲がる影。消えるときは輪郭の上から足元へ、画素ごとにほどく。
+ function thirdStep48(g,v){
+   const col=v.go?[0,1,2,1][Math.floor(v.distance/7)%4]:1;
+   const row={down:0,left:1,right:2,up:3}[v.dir];
+   const img=WindowArt.tile(g,'step48_'+row+'_'+col,32,32,c=>{
+     c.drawImage(images.sana,32*col,32*row,32,32,0,0,32,32);
+     c.globalCompositeOperation='source-in';rect(c,0,0,32,32,'#070813');
+     c.globalCompositeOperation='source-over'
+   });
+   const x=Math.round(v.x),y=Math.round(v.y);
+   g.save();g.globalAlpha=.79*clamp(v.age/.31,0,1)*(1-v.fade*v.fade);
+   rect(g,x-8,y-1,16,2,'#040413a0');
+   const drop=Math.floor(v.fade*v.fade*28);
+   if(!v.fade)g.drawImage(img,x-16,y-31);
+   else for(let i=4;i<28;i++){
+      const lost=Math.max(0,Math.floor(v.fade*34)-(i*53%7));
+      if(lost+drop<32)g.drawImage(img,i,lost,1,32-drop-lost,x-16+i,y-31+drop+lost,1,32-drop-lost)
+   }
+   g.restore()
+ }
  const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
  function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
  function glow(g,x,y,r,color){
@@ -578,11 +598,16 @@ function interior(images,create,person){
          g.restore()
       }
    }
-   if(m.key==='spine')Afterlight.cross(g,images,s,t);
+   if(m.key==='spine'){
+      Afterlight.cross(g,images,s,t);
+      const v=s.third48;
+      if(v&&s.dusk.dawn27)thirdStep48(g,v)
+   }
 
    if(m.key==='arch26'||m.key==='court')Passage31.under(g,s,t,m,x,y);
    if(m.key==='rose')Gallery29.under(g,s,t,m,images);
    if(m.key==='lantern27')landing33(g,s);
+   if(s.after48&&m.key==='passage')Behind48.last(g,images,s,t);
    Moon26.under(g,images,s,t,m);
    Thresholds.under(g,images,s,t,m);
    let personStack=s.fx?.kind==='caught31'&&s.fx.u>.37||s.fx?.kind==='poison'||s.fx?.kind==='fifthMeal'?[]:[...s.kids];
@@ -608,6 +633,7 @@ function interior(images,create,person){
      if(m.key==='rose'&&o.to==='court'){galleryDoor32(g,o,s);continue}
      if(o.side||o.id==="wetPane"||o.id==="filmRack")continue;
      if(o.art){
+        if(Behind48.prop(g,images,s,t,o))continue;
         if(Attic43.prop(g,images,s,t,o))continue;
         if(WinterGarden27.prop(g,images,s,t,o))continue;
         g.save();
@@ -628,7 +654,10 @@ function interior(images,create,person){
      }
      if(o.id==='floorKey'){SupperArt.key(g,images,s,t,o,spark);continue}
      if(o.id==='curtain26'){Hallway.curtain(g,images,s,t,o);continue}
-     if(o.id==='veil'){Hallway.side(g,images,s,t,o);continue}
+     if(o.id==='veil'){
+        if(!Behind48.peek(g,images,s,t,o))Hallway.side(g,images,s,t,o);
+        continue
+     }
      let key=House.look(m,s,o);
      const img=images[key],sx=o.x-Math.floor(img.width/2),sy=o.y-img.height-(o.lift||o.raise||0)+(o.flat?17:0);
      const seen=s.examined[m.key+'/'+o.id]||0;

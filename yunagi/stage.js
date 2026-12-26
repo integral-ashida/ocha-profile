@@ -120,7 +120,7 @@ function stageRenderer(canvas,images,create,layer=null){
    const previousGate=previous&&exits.filter(o=>o.to===entry.from)
       .sort((a,b)=>Math.hypot(a.x-entry.x,a.y-entry.y)-Math.hypot(b.x-entry.x,b.y-entry.y))[0];
    const tags=[], abbrev={foyer:'玄関',passage:'鏡の廊下',spine:'渡り廊下',rose:'回廊',basin25:'子守部屋',watch25:'寝室',
-      time25:'雨の昇降口',sunPorch31:'迎え廊下',court:'子供部屋前',lane26:'東廊下',watchRoom26:'のぞき窓',porch25:'風の間',dressing25:'鏡台',arch26:'窓廊下',duty:'小部屋',kiln27:'工房'};
+      time25:'雨の昇降口',sunPorch31:'迎え廊下',court:'子供部屋前',lane26:'東廊下',watchRoom26:'のぞき窓',porch25:'風の間',dressing25:'衣装部屋',lining48:'窓の裏',arch26:'窓廊下',duty:'小部屋',kiln27:'工房'};
    for(const o of exits){
       const forward=o===toward?.gate;
       if(!forward&&o!==previousGate&&!s.dusk.doors30?.[s.room+'/'+o.to+'/'+(o.pair||'')])continue;
@@ -163,7 +163,24 @@ function stageRenderer(canvas,images,create,layer=null){
  }
 
 
+ const dialogY=685;
+ function dialoguePanel(){panel(42,dialogY,1164,229)}
+ // 人形や食卓を隠さないように、問いと選択肢を同じ欄に並べる。
+ function choice(m){
+   dialoguePanel();
+   const yc=dialogY+115,x=960,step=m.rows.length===3?63:78;
+   const size=Math.min(42,Math.floor(599/Math.max(1,Array.from(m.name).length)));
+   word(m.name,89,yc+Math.round(size*.36),size,gold,'left',400);
+   ctx.save();ctx.translate(721,yc);ctx.rotate(Math.PI/2);rule(0,0,88);ctx.restore();
+   m.rows.forEach(([label],i)=>{
+     const y=yc+(i-(m.rows.length-1)/2)*step,sel=i===m.index;
+     boxes.push([x-213,y-step/2,426,step]);
+     if(sel){diamond(x-177,y,7,gold);diamond(x+177,y,7,gold)}
+     word(label,x,y+14,39,sel?'#ffe4aa':cream)
+   })
+ }
  function menu(s){
+   if(s.menu.layout==='choice'&&s.fx?.kind!=='offer35')return choice(s.menu);
    if(s.menu.layout==='bag')return Pocket.paint(ctx,images,create,s,boxes);
    if(s.menu.layout==='records')return records(s);
    let m=s.menu,top=590,step=80;
@@ -372,10 +389,10 @@ function stageRenderer(canvas,images,create,layer=null){
      shown.forEach((v,i)=>word(v,C-ctx.measureText(all[i]).width/2,y+i*60,42,'#fff8df','left',400));
      ctx.restore()
    }else if(s.line){
-     let [i,str]=s.line,a=s.visible.split('\n'),y=685;
+     // 会話と調べた結果は立ち位置にかかわらず下側にそろえる。
+     const [i,str]=s.line,a=s.visible.split('\n'),y=dialogY;
      const twoLines=str.includes('\n');
-     if(s.fx?.kind!=='pane40'&&s.fx?.kind!=='note33'&&!s.solvedPanes&&!s.cine&&s.kids.some(k=>k.alpha>.01&&k.y-camera.y>226))y=32;
-     panel(42,y,1164,229);
+     dialoguePanel();
      if(i!=null)word(s.fx?.kind==='pane40'&&i===1?'てる　（窓の向こうから）':s.voice?'さな　（１階から）':s.fromUp?'てる　（上の階から）':s.onPhone&&i===2?'さな　（電話）':names[i],94,y+65,45,(s.voice||s.onPhone&&i===2||s.fromUp)?'#c2dafa':'#ffda8d','left',400);
      a.forEach((l,j)=>word(i===null||str.startsWith('（')?l:(j===0?'「':'　')+l+(!s.typing&&j===a.length-1?'」':''),i==null?89:72,y+(i==null? (twoLines?97:130):126)+j*62,45,'#fffaf0','left',400));
      if(!s.typing&&(s.mode!=="count"||s.number<10||s.countDone)){

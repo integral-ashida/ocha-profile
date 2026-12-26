@@ -67,6 +67,7 @@ const Afterlight=(()=>{
        const light=d.rescued?'#977c971c':'#ef894747';
        halo(211,123,100,light);
        if(!d.rescued&&d.latch25)spark(g,215,60,t);
+       if(d.rescued&&!d.spare48&&!d.dawn27&&!d.sealed)Behind48.latch(g,t);
        if(k==='help25')halo(216,65,33,'rgba(255,217,182,'+.45*Math.abs(Math.sin(PI*3*u))+')')
     }
 
