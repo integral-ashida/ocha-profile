@@ -6,8 +6,8 @@ function interior(images,create,person){
  function thirdStep48(g,v){
    const col=v.go?[0,1,2,1][Math.floor(v.distance/7)%4]:1;
    const row={down:0,left:1,right:2,up:3}[v.dir];
-   const img=WindowArt.tile(g,'step48_'+row+'_'+col,32,32,c=>{
-     c.drawImage(images.akari,32*col,32*row,32,32,0,0,32,32);
+   const img=WindowArt.tile(g,'step48_'+(v.sana50?'s':'a')+row+'_'+col,32,32,c=>{
+     c.drawImage(v.sana50?images.sana:images.akari,32*col,32*row,32,32,0,0,32,32);
      c.globalCompositeOperation='source-in';rect(c,0,0,32,32,'#070813');
      c.globalCompositeOperation='source-over'
    });
@@ -378,64 +378,71 @@ function interior(images,create,person){
  function together40(g,s){
     const [a,b]=s.kids,u=s.fx.u;
     if(!a||!b)return;
-    const {box,line,oval,dot}=WindowArt.pen(g);
+    const {box,line,dot}=WindowArt.pen(g);
     const R=Math.round,at=(l,h)=>{const v=clamp((u-l)/(h-l),0,1);return v*v*(3-2*v)};
-    const close=at(.14,.36)-at(.78,.98);
-    const x=R(a.x+close),X=R(b.x-(2*close)),y=R(a.y),Y=R(b.y);
-    const lean=at(.06,.30)-at(.76,.94);
-    const dip=2*(at(.19,.42)-at(.72,.91));
-    const outline='#412521',flesh='#f8c698',gold='#ecaa4a';
-    function body(sheet,i,cx,cy,bow,tilt){
-       oval(cx,cy-1,7,2,'#100c1990');
-       // 靴を接地させたまま頭が少し下がる。
-       g.drawImage(sheet,32,i*32+17,32,15,cx-16,cy-14,32,15);
-       g.drawImage(sheet,32,i*32,32,17,cx-16+R(tilt),cy-31+R(bow),32,17)
-    }
-    function arm(ax,ay,el,ey,hx,hy,cloth){
-       const dx=R((ax+el)*.5),dy=R((ay+ey)*.5);
-       for(let p=0;p<2;p++){
-          const skin=p?flesh:outline,w=p?1:2;
-          const part=(x,y,z,v,col)=>line(x-w,y-w,z-w,v-w,col);
-          const stroke=(x,y,z,v,col)=>{
-             for(let j=0;j<w*2;j++)for(let i=0;i<w*2;i++)part(x+i,y+j,z+i,v+j,col)
-          };
-          stroke(el,ey,hx,hy,skin);stroke(ax,ay,el,ey,skin);stroke(ax,ay,dx,dy,p?cloth:outline)
+    const x=R(a.x),y=R(a.y),X=R(b.x),Y=R(b.y);
+    const offer=at(.03,.21),rise=at(.25,.54),land=at(.54,.67),release=at(.69,.88);
+    const lean=at(.24,.46)-at(.68,.86),bow=at(.22,.44)-at(.71,.90);
+    const dx=R(2*lean),dy=R(lean),tx=X-R(bow),ty=Y+R(4*bow);
+    const fitted=u>=.65;
+    // 髪や額の画素は持ち出さない。着用後と同じボタン・ひさし・縫い目を一行ずつ使う。
+    const cap=WindowArt.tile(g,'cap50',14,9,p=>{
+       const start=[16,14,13,10,9,9,12,18,20],end=[17,19,20,21,21,22,22,22,21];
+       for(let j=0;j<9;j++){
+          const w=end[j]-start[j]+1;
+          p.drawImage(images.teru,32+start[j],36+j,w,1,start[j]-9,j,w,1)
        }
-       box(hx-1,hy-1,2,2,flesh);dot(hx-1,hy,'#edaa7f')
+    });
+    // 肩だけを寄せ、靴底は動かさない。照は窓台を下りてから自分で頭を下げる。
+    function body(sheet,row,cx,cy,hx,hy){
+       box(cx-8,cy-2,16,3,'#14120c63');box(cx-6,cy-3,12,5,'#19150e47');
+       if(cx===hx&&cy===hy){
+          g.drawImage(sheet,32,row,32,32,cx-16,cy-31,32,32);return
+       }
+       const shoulder=R((cx+hx)*.5);
+       g.drawImage(sheet,32,row+22,32,10,cx-16,cy-9,32,10);
+       g.drawImage(sheet,32,row+17,32,6,shoulder-16,cy-14-Math.max(0,cy-hy),32,6);
+       g.drawImage(sheet,32,row,32,17,hx-16,hy-31,32,17)
     }
-    function hisShirt(){
-       box(X-1,Y-10,2,3,'#e2a23d');box(X-1,Y-8,2,1,'#845d34');box(X-1,Y-7,2,1,'#9d7a50')
+    body(fitted?images.teru:images.bareTeru,32,X,Y,tx,ty);
+    // 手元の帽子を手前から持ち上げ、頭頂まで来てからそっと下ろす。
+    const cx=R(x+4+4*offer+(tx-x-8)*at(.33,.57));
+    const cy=R(y-11-3*offer+(ty-y-15)*rise+2*land);
+    function held(){
+       g.drawImage(cap,cx-7,cy);
+       if(u<.55){
+          box(cx-4,cy+7,6,1,'#30291e');box(cx+1,cy+8,4,1,'#2d251d');
+          // 手元では窓の光がひさしの縁に乗る。
+          box(cx-5,cy+4,4,1,'#768255');box(cx-2,cy+5,4,1,'#38402c');
+          dot(cx+1,cy+2,'#778253');dot(cx,cy+3,'#65734a')
+       }
     }
-    body(images.akari,2,x,y,lean,lean);
-    if(u<.04){
-       body(images.bareTeru,1,X,Y,0,0);return
-    }
-    // 明莉が胸元から帽子を差し出す。照が頭を下げたら、かぶせてつばを直す。
-    const offer=at(.04,.21),lift=at(.29,.54),seat=at(.54,.68),take=at(.14,.28),out=at(.36,.57);
-    const brim=at(.48,.61)-at(.77,.88);
-    const hx=R(x+4+(X-x-4)*(.36*offer+.64*lift)),hy=R(Y-10-offer*2-14*lift+3*seat+dip);
-    const fitted=u>=.68;
-    body(fitted?images.teru:images.bareTeru,1,X,Y,dip,0);
-    if(!fitted&&u>.05){
-       // 歩行絵のつばが左を向いたコマから帽子の輪郭だけを切り出す。
-       const cap=WindowArt.tile(g,'heldCap40',14,8,p=>{
-          p.drawImage(images.teru,41,36,14,8,0,0,14,8);
-          p.clearRect(0,7,8,1);p.clearRect(0,6,2,1)
-       });
-       g.drawImage(cap,hx-7,hy-4)
-    }
-    if(u<.57){
-       hisShirt();
-       const rx=R(X+(hx+3-X)*take*(1-out)),ry=R(Y-8+Math.max(-6,hy+1-Y+8)*take*(1-out));
-       arm(X,Y-11,R(X+1-2*take),R(Y-8-3*lift*(1-out)),rx,ry,gold)
-    }
-    if(u<.96){
-       const z=1-at(.81,.96);
-       const aim=R((hx-3)*(1-brim)+(X-5)*brim);
-       const point=R(hy+1+brim*(1-2*at(.70,.80)));
-       const dx=R(x+(aim-x)*z),dy=R(y-9+(point-y+9)*z);
-       box(x-1,y-11,2,3,'#963e39');
-       arm(x,y-13,R((x+dx)/2)+2,R((y-13+dy)/2)+1,dx,dy,'#ffedcf')
+    if(u>.04&&u<.18)held();
+    body(images.akari,64,x,y,x+dx,y-dy);
+    if(u>=.18&&!fitted)held();
+    if(u>.04&&u<.88){
+       // 袖、ひじ、手首。元の下ろした腕は、スカートのひだで隠してから描く。
+       box(x-1,y-11,3,1,'#53312a');box(x-1,y-10,3,3,'#974c46');
+       box(x-1,y-10,1,3,'#84423b');box(x+1,y-10,1,3,'#ac5749');
+       const ink='#43281f',skin='#f7c299',shadow='#d78d69';
+       const sx=x+dx,sy=y-13-dy;
+       const grip=1-release;
+       const wristX=R(x+(cx-5-x+2*offer-3*rise)*grip);
+       const wristY=R(y-9+(cy+5-y+9)*grip);
+       const elbowX=R(.52*wristX+.48*sx+grip);
+       const elbowY=R(.50*wristY+.50*sy+1.6*grip);
+       function stroke(x0,y0,x1,y1,outer,col){
+          const t=outer?1:0;
+          for(let i=-t;i<=1+t;i++)for(let j=-t;j<=t;j++)line(x0+i,y0+j,x1+i,y1+j,col)
+       }
+       for(const outside of [true,false]){
+          stroke(sx,sy,elbowX,elbowY,outside,outside?ink:skin);
+          stroke(elbowX,elbowY,wristX,wristY,outside,outside?ink:skin);
+       }
+       dot(elbowX+1,elbowY+1,shadow);
+       box(sx-1,sy-1,3,3,'#d9bca2');box(sx,sy-1,2,2,'#ffedd6');
+       if(grip>.44){dot(sx+2,sy,'#f7e2c7');dot(sx+1,sy+1,'#aa7151')}
+       box(wristX,wristY-1,2,2,skin);dot(wristX,wristY,shadow);dot(wristX+1,wristY-1,'#ffd2a5')
     }
  }
  // 足音に少し遅れて、光の中の床だけが翳る。玄関が閉じても鏡にはひとり残る。

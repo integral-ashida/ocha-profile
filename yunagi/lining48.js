@@ -182,12 +182,23 @@ const Behind48=(()=>{
     if(u>=1.15)return false;
     const open=ease(u,.04,.64)*(1-ease(u,1,1.1)),x=o.x,y=o.y;
     if(open<.1)return false;
-    drawCloset(g,img,{fx:{kind:'closet',opening:.34*open}},t,o);
-    const w=R(open*6);
+    drawCloset(g,img,{fx:{kind:'closet',opening:(s.dusk.sealed&&!s.dusk.changed ? .47 : .34)*open}},t,o);
+    const real=s.dusk.sealed&&!s.dusk.changed;
+    const w=R(open*(real?8:6));
     g.save();g.beginPath();g.rect(x-w,y-56,2*w,43);g.clip();
     const {box,dot}=WindowArt.pen(g);
     box(x-6,y-56,12,43,'#050410');
-    // 扉のすき間にあるのは空のハンガーだけ。
+    // 操作中の明莉が本人のときだけ、あのワンピースの子がこちらを見ている。
+    if(real){
+       const ay=y-46+R((1-open)*8);
+       g.globalAlpha=.80*open;
+       g.drawImage(img.sana,32,0,32,32,x-16,ay,32,32);
+       const {gradient}=WindowArt.pen(g);
+       box(x-8,ay,16,31,gradient(x,ay,x,ay+31,['#050411d9','#0a0613aa','#1610292c','#06031299']));
+       if(open>.93){dot(x-3,ay+12,'#e1c0a1');dot(x+2,ay+12,'#e1c0a1')}
+       g.restore();return true
+    }
+    // もう入れ替わっていたら空のハンガーだけ。
     const h=x+R(2*sin(u*9));
     box(x-6,y-51,13,1,'#785343');box(h,y-52,1,5,'#9e7d54');
     const {line}=WindowArt.pen(g);

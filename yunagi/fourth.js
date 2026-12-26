@@ -551,7 +551,7 @@ const Fourth26=(()=>{
 
 'use strict';
 // 額縁の親子。座標は二人の中央、接地している靴の底。
-function pair26(g,x,y,walkDistance=0,turn=0,bow=true){
+function pair26(g,x,y,walkDistance=0,turn=0,bow=true,solo=false){
   const R=Math.round,step=walkDistance?Math.sin(walkDistance*.232):0, stride=walkDistance?Math.sin(walkDistance*.297):0;
   const ink='#180f1b',dark='#311a2a',wine='#551d35',red='#802941',coral='#b14b49',gold='#e7aa68',pale='#ffd6a0',skin='#db8a60',shade='#994d45',denim='#394269',blue='#566591',sky='#909fc0';
   g.save();g.translate(R(x)-30,R(y)-60);
@@ -581,6 +581,7 @@ function pair26(g,x,y,walkDistance=0,turn=0,bow=true){
   }
   // スカートの内側を交互に踏みかえる。奥の足は半歩前。
   for(const kid of [false,true])for(const z of [1,-1]){
+    if(solo&&!kid)continue;
     const b=kid?13:44,a=kid?stride:step;
     const s=R(b+z*(2+a*(kid?3:5)));
     const v=60-(z*a<-.45?1:0),near=z<0;
@@ -589,6 +590,7 @@ function pair26(g,x,y,walkDistance=0,turn=0,bow=true){
     d(ink,s-2,v-2,5,3);d(ink,s+3,v-1,3,2);d(near?'#64293a':'#412232',s-1,v-2,3);d(near?shade:dark,s+1,v-1,3)
   }
   const m=R(Math.abs(step)*.7),q=R(Math.abs(stride)*.7);
+  if(!solo){
   g.save();g.translate(0,m);
   // 母の裾と、向こう側の袖
   poly(ink,[45,18,52,21,55,28,54,33,56,40,52,41,48,34]);
@@ -632,18 +634,61 @@ function pair26(g,x,y,walkDistance=0,turn=0,bow=true){
   line(coral,39,22,41,24);line(red,35,32,29,37,2);line('#904039',35,27,38,29);
   g.restore();
 
+  }
   g.save();g.translate(0,q);
   // 娘の右袖、丸襟、青いワンピース
-  line(ink,15,40,21,39,5);line(blue,15,40,21,39,3);
+  if(solo){
+    line(ink,17,40,19,48,4);line(blue,17,40,18,44,3);d(skin,18,46,2,3)
+  }else{line(ink,15,40,21,39,5);line(blue,15,40,21,39,3)}
   poly(ink,[9,33,16,33,17,37,20,40,18,45,22,53,19,55,4,54,8,44,5,40,8,37]);
   poly(denim,[10,35,15,35,18,40,17,45,21,53,7,53,9,44,7,40]);
   poly(blue,[10,38,17,38,16,45,20,52,14,52,13,46,11,51,8,52,11,44]);
   line(sky,16,46,19,52);d('#28304d',10,44,8,2);d(sky,10,44,7);
   line('#e5b28b',8,53,19,53);line(pale,10,37,15,40);d(gold,15,41);
   const ax=7+R(stride*3);
+  if(solo&&bow&&!turn){
+    line(ink,8,40,4,39,4);line(denim,8,40,4,39,3);
+  }else{
   line(ink,8,40,ax,47,5);line(denim,8,40,ax,47,3);
   d(ink,ax-2,47,5,4);d(skin,ax-1,48,3,2);d(pale,ax-1,47,3);d(blue,7,40,3,4);
-  tile(4,22,turn<.5?[
+  }
+  if(solo&&turn<0)tile(4,22,[
+    '......kkkkkk',
+    '....kkmmmmmmkk',
+    '...khmsmmhmmsmk',
+    '..khmssmmmhmmmmk',
+    '..khmmhmmhmmmmhk',
+    '.khhsmmsmhmmssmhk',
+    '.khmssmmsmmsmhmhk',
+    '.khmmhhmmmmmhhmhk',
+    '.khhmhmmhmmhmhmhk',
+    '.khhmmmhhmmhmhmmk',
+    '.khmmhhhhhmmhhmmk',
+    '.khmhhhmhhhmhhhmk',
+    'khkmhhhmmhhmhhhmhk',
+    'khkhhhhmhhhhmhhkhk',
+    '.kkkhkkhkhhkhkkhk',
+    '...kk..k.kk.k..k'
+  ]);
+  else if(solo&&turn>0)tile(4,22,[
+    '......kkkkkk',
+    '....kkmmmmmmkk',
+    '...khmsmmmmsmhk',
+    '..khmmhmshhmmmhk',
+    '..kmmhmhhmmhmmhk',
+    '.khhmmhhhhmmhmhhk',
+    '.khhfhfhhfhfhfhhk',
+    '.khhfeeffeeeffhhk',
+    '.khheekeeeekeehhk',
+    '.khhfekeeeekefhhk',
+    '.khhueeeeeeeefhhk',
+    '.khhkfeeeeeefkhhk',
+    'khhmhkfeeuufkhmhhk',
+    'khkhhhkoeeokhhkhhk',
+    '.kkkhk.kook.khhkk',
+    '...kk........kk'
+  ]);
+  else tile(4,22,turn<.5?[
     '......kkkkkk',
     '....kkmmssmmkk',
     '...khmsmmhmmsmk',
@@ -689,6 +734,7 @@ function pair26(g,x,y,walkDistance=0,turn=0,bow=true){
     ])
   }
   g.restore();
+  if(solo){g.restore();return}
   // 白い二つの袖口の間に、重なった指を描く。
   line(ink,20,39+q,27,37+m,4);
   line(shade,21,39+q,27,37+m,2);d(skin,22,39+q,3,2);
@@ -702,6 +748,96 @@ function pair26(g,x,y,walkDistance=0,turn=0,bow=true){
 
 'use strict';
 // ４階、東廊下の三枚目。窓枠の内側にだけ、廊下にいない子がいる。
+// 同じ窓を通過するときだけ、室内の奥から窓枠にぶつかる。
+// 枠の外へ絵を出さず、姉弟を操作している画面の中だけで完結させる。
+function pane50(g,t,img){
+ if(t<0||t>1.26)return false;
+ const {box,line,oval,fill,dot,gradient,halo,edge}=WindowArt.pen(g);
+ const R=Math.round,clamp=x=>Math.max(0,Math.min(1,x));
+ const ease=(l,r)=>{const x=clamp((t-l)/(r-l));return x*x*(3-2*x)};
+ const strike=ease(0,.116),push=strike-ease(.40,.73);
+ const hit=Math.max(0,1-Math.abs(t-.128)*12, .62-Math.abs(t-.206)*8);
+ const bend=R(2*Math.sin((t-.12)*94)*hit);
+ const ink='#100c19',rim='#8c624a',skin='#ce9773',purple='#34212e';
+ g.save();
+ g.beginPath();g.rect(345,20,64,65);g.clip();
+ g.translate(377,20);
+ const far=1-ease(.02,.128)+ease(.74,1.26);
+ g.save();g.globalAlpha=far*.5;
+ g.drawImage(img.bareTeru||img.teru,32,0,32,32,-31,32,32,32);g.restore();
+ if(push>0){
+    box(-32,0,64,65,'rgba(6,5,14,'+push*.91+')');
+    const y=R(3*(1-ease(.07,.14))+4*ease(.22,.53));
+    const k=Math.round((.32+.68*push)*24)/24;
+    g.save();g.globalAlpha=Math.min(1,push*2.5);
+    g.translate(-14,61+y);g.scale(k,k);g.translate(14,-61);
+    // シャツの衿と胸ポケットの位置は照と同じ。こちらには帽子がない。
+    fill([-24,69,-22,47,-15,41,-10,40,-10,36,1,36,1,40,9,42,16,48,20,69],
+      gradient(-16,41,-1,64,['#ebb345','#bb7333','#522a27']),ink);
+    fill([-11,39,1,38,5,42,2,46,-4,47,-11,44],'#253334',ink);
+    fill([-9,37,-1,35,0,42,-3,44,-8,43],'#855044');
+    fill([3,49,10,50,9,57,6,58,3,56],'#27372c',ink);
+    edge([-16,49,-18,56,-15,65],'#714028');
+    // 片頬だけが枠に押しつけられる。
+    g.save();g.translate(-4,-2+R(2*hit));
+    fill([-16,19,-14,11,-3,6,9,10,13,17,12,31,9,37,2,41,-7,41,-15,36,-18,28],
+       gradient(-12,14,4,42,['#231627','#5b3136','#c2855e']),ink);
+    fill([-16,19,-13,11,-4,9,10,12,13,26,9,30,3,27,-7,29,-14,28],purple);
+    fill([-20,29,-17,24,-20,23,-18,11,-12,6,-10,4,-4,6,0,2,6,7,9,5,16,13,17,21,19,24,14,25,17,30,11,29,8,24,8,19,4,23,2,18,-2,24,-4,20,-13,25,-15,23,-17,31],
+       gradient(0,3,0,22,['#241625','#43242a','#1a111d']),ink);
+    edge([-18,16,-14,9,-8,8,-5,6,-4,8,0,6,4,9],'#634138');
+    edge([-16,19,-13,13,-9,11,-12,17,-5,12,-2,13,-4,16],'#523029');
+    edge([2,9,7,13,9,11,14,18],'#563031');
+    edge([-16,31,-14,35,-8,39,-5,39],'#efb578');
+    for(let j of [-9,6]){
+       oval(j,28,4,4,ink);line(j-4,25,j+3,24,ink);
+       dot(j-1,26,'#d8b089');box(j,27,1,2,'#ffedc2');
+       line(j+1,31,j+2,33,'#642b2b')
+    }
+    edge([-6,36,-4,35,1,35,4,36],'#4c2325');box(-3,35,5,1,ink);
+    g.restore();
+    g.restore();
+    // 左右の掌は扉の桟で隠れない大きさに描く。指先、次に手のひら、最後に前腕。
+    function palm(x,y,side,val){
+       if(val<=0)return;
+       g.save();g.globalAlpha=val;g.translate(x,y+R((1-val)*14));g.scale(side,1);
+       fill([-4,1,1,0,8,12,15,18,8,23,-1,12],gradient(-4,1,8,15,[skin,'#804338','#261528']),ink);
+       fill([6,14,14,11,20,19,10,26,6,22],'#995129',ink);
+       const fingers=[[-4,0,-6,-5],[-2,-2,-4,-10],[0,-2,0,-12],[2,-2,3,-10],[4,1,8,-3]];
+       for(const [a,b,c,d] of fingers){
+          for(let i=-1;i<=1;i++)line(a+i,b,c+i,d,ink);
+          line(a,b,c,d,skin);dot(c,d,'#ffdeb0')
+       }
+       fill([-5,-3,3,-5,5,-1,4,3,1,6,-3,5,-5,2],skin);
+       fill([-4,-2,-2,-4,3,-3,2,1,-2,0],'#f8c896');
+       edge([-3,1,0,2,3,0],'#9a5547');dot(1,4,'#f9c192');
+       g.restore()
+    }
+    const p=ease(.058,.117)-ease(.40,.64),q=ease(.133,.203)-ease(.5,.71);
+    palm(-24,33+R(ease(.21,.63)*12),1,p);palm(19,24+R(ease(.30,.68)*12),-1,q);
+ }
+ // 窓枠の振動と、指の跡がガラスに残る短い時間。
+ box(-32,0,64,65,gradient(0,1,0,65,['#7b214f18','#f6be8328','#260c207d']));
+ if(t>.116){
+    for(const [a,b,sign] of [[-24,29,1],[19,20,-1]]){
+       const residual=(1-ease(.69,1.26))*ease(sign>0?.113:.20,sign>0?.13:.22);
+       g.save();g.globalAlpha=residual*.34;
+       oval(a,b+5,5,6,'#c4c4c6');halo(a,b+3,16,'#d8e7ef83');
+       for(let j=-2;j<=1;j++){
+          const x=a+sign*3*j,y=b-7+(j===-2?4:Math.abs(j)*2);
+          line(x,y,x-sign*j,y+5,'#e2e3dc');
+          line(x+1,y+2,x+1,y+6+R(ease(.36,.64)*10),'#9dacb4')
+       }
+       g.restore()
+    }
+ }
+ box(-2+bend,0,5,65,'#160f1b');box(-1+bend,0,1,65,'#57303a');
+ box(-32,44-bend,64,3,'#281322');box(-32,44-bend,64,1,'#77463b');
+ line(-18,13,-30,38,'#f9b57536');
+ if(hit)halo(-16,23,39,'rgba(255,225,167,'+hit*.22+')');
+ g.restore();
+ return true
+}
 function thirdPane26(g,img,s,t){
  const {box,line,oval,halo,disc,gradient}=WindowArt.pen(g),f=s.fx,
  u=f?.kind==='otherSide26'?f.u:-1,
@@ -710,10 +846,12 @@ function thirdPane26(g,img,s,t){
  dist=Math.abs(s.kids[0].x-377),seen=m.pane26||dist<155;
  if(!m.rescued)return Attic43.distant(g,img,s,t);
  if(!seen)return;
+ if(s.touch50&&!m.pane26&&u<0&&pane50(g,t-s.touch50.at,img))return;
  const active=u>=0,open=ramp(.125,.24)-ramp(.413,.46),switched=u>.326;
  const entry=Math.min(1,Math.max(0,(t-(s.tap26??-10))/.64));
  function figure(x,y,child,brightness,size=32,step=1){
-    const f=child?(m.returned?img.teru:img.bareTeru):img.akari;
+    // 本人はもう帽子を返してもらっている。窓の中だけは救出前のまま。
+    const f=child?(img.bareTeru||img.teru):img.akari;
     g.save();g.globalAlpha=brightness;
     g.drawImage(f,32*step,0,32,32,r(x-size/2),r(y-size),size,size);g.restore()
  }
@@ -2671,5 +2809,6 @@ const FamilyFilm35=(()=>{
    g.save();g.imageSmoothingEnabled=false;scene(g,img,s.fx.at,now);g.restore();
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(frame,0,0,1248,936);ctx.restore()
  }
- return {paint}
+ // エンドのフィルムも同じネガと木立を通す。
+ return {paint,house,elm,atWindow}
 })();
